@@ -1,0 +1,11 @@
+# Research Knowledge & Manuscript Planning
+
+This directory contains sanitized technical inventories, manuscript positioning notes, and title proposals for `BPQMC-paper`.
+
+> **Public / Internal Boundary:** Public tracked files under `research/` contain zero private usernames, zero SSH host aliases, and zero cluster filesystem paths. Private cluster operations live exclusively in the gitignored file `research/local/hpc-operations.md`.
+
+## Contents
+
+- `title_candidates.md`: Concise, caveat-free PRL title candidates and rationale covering both the algorithmic breakthrough and the frustrated-boson physics discoveries.
+- `hpc-inventory.md`: Sanitized catalog of all historical production and benchmark datasets (`20251129_triangularU2map`, `20251227_triU2U1`, `20251111_U2map`, `20251219_KagU2U1`, plus supporting 1D/triangular/kagome benchmarks), legacy `RU1`/`RU2` to canonical `U1`/`U2` mappings, and exact mapping to planned paper figures and `reproducibility/data/`.
+- `local/hpc-operations.md` *(gitignored, local only)*: SSH access, Slurm queues, remote paths, `yyk_` job naming rules, and non-interference rules.

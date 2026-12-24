@@ -1,0 +1,45 @@
+# LaTeX build output
+/.build/
+/.latex-workshop/
+/pdf/
+/tmp/
+/main*.pdf
+/*.synctex.gz
+
+# Local figure previews generated from PDFs
+/figures/*.png
+
+# Local research materials, private HPC notes, and third-party reference cache
+/research/local/
+/research/**/output/
+/local_reference_pdfs/
+
+# Local assistant/tool state, except project-level skills
+/.agents/*
+!/.agents/skills/
+!/.agents/skills/**
+/.claude/
+/.codex/*
+!/.codex/skills/
+!/.codex/skills/**
+/.omo/
+/.opencode/*
+!/.opencode/skills/
+!/.opencode/skills/**
+/.playwright-cli/
+/.superpowers/
+/.codegraph/
+
+# Editor and OS files
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Reproducibility build products and raw Monte Carlo outputs
+/reproducibility/output/
+/reproducibility/.venv/
+/reproducibility/data/*/raw/
+/runs/
+__pycache__/
+*.pyc
