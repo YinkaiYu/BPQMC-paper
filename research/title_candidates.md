@@ -1,6 +1,6 @@
 # PRL Title Candidates for BPQMC
 
-All titles below obey `ORIGINAL_REQUEST.md` and `physics-prl-writing` standards: bold, concise, caveat-free, non-gimmicky, and strictly avoiding hype adjectives or restrictive caveats. Because the manuscript delivers **both** a foundational algorithmic breakthrough (sign-problem-free zero-temperature bosonic projector AFQMC with $\mathcal{O}(N_{\mathrm{site}}^2 N_\tau)$ scaling and a general $\Theta^2 = +I$ criterion) **and** new frustrated-boson quantum many-body physics (self-bound compressible superfluid droplets on the triangular lattice and pair-superfluid / hexagonal-collapse physics on the kagome lattice), we evaluate candidates across both emphases.
+All titles below obey `AGENTS.md` and `physics-prl-writing` standards: bold, concise, caveat-free, non-gimmicky, and strictly avoiding hype adjectives or restrictive caveats. Because the manuscript delivers **both** a foundational algorithmic breakthrough (sign-problem-free zero-temperature bosonic projector AFQMC with $\mathcal{O}(N_{\mathrm{site}}^2 N_\tau)$ scaling and a general $\Theta^2 = +I$ criterion) **and** new frustrated-boson quantum many-body physics (self-bound compressible superfluid droplets on the triangular lattice and pair-superfluid / hexagonal-collapse physics on the kagome lattice), we evaluate candidates across both emphases.
 
 ---
 

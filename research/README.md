@@ -7,5 +7,6 @@ This directory contains sanitized technical inventories, manuscript positioning 
 ## Contents
 
 - `title_candidates.md`: Concise, caveat-free PRL title candidates and rationale covering both the algorithmic breakthrough and the frustrated-boson physics discoveries.
+- `literature-audit.md`: Architectural citation audit (141 API-verified entries across all 5 communities), close-reading notes from `BAFQMC` and `arXiv:2410.18854`, OA PDF cache status, and M4 key-to-claim weaving map.
 - `hpc-inventory.md`: Sanitized catalog of all historical production and benchmark datasets (`20251129_triangularU2map`, `20251227_triU2U1`, `20251111_U2map`, `20251219_KagU2U1`, plus supporting 1D/triangular/kagome benchmarks), legacy `RU1`/`RU2` to canonical `U1`/`U2` mappings, and exact mapping to planned paper figures and `reproducibility/data/`.
 - `local/hpc-operations.md` *(gitignored, local only)*: SSH access, Slurm queues, remote paths, `yyk_` job naming rules, and non-interference rules.

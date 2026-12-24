@@ -47,11 +47,13 @@ This document is the **public, sanitized** inventory of historical BPQMC product
 
 ---
 
-## 3. Mapping to Planned Manuscript Figures
+## 3. Mapping to Finalized Manuscript Figures
 
-| Planned Figure | Content | Curated Dataset in `BPQMC-paper/reproducibility/data/` |
+| Finalized Figure | Content | Curated Dataset in `BPQMC-paper/reproducibility/data/` |
 |---|---|---|
-| `schematic.pdf` | Rank-1 / rank-2 projector schematic, $\Theta^2 = +I$ criterion, $\mathcal{O}(N^2 N_\tau)$ scaling | Analytical (no numerical dataset required) |
-| `benchmark.pdf` | Triangular ($L=2,3$) & Kagome ($L=2$) ED vs BPQMC ($E_{\mathrm{kin}}$, double occupancy, $S_{\mathrm{SF}}(\boldsymbol{K})$, $S_{\mathrm{PSF}}(\Gamma)$) | `benchmarks/ed_vs_bpqmc.json`, `benchmarks/observables.csv` |
-| `triangular_phase.pdf` | Triangular $U_1\text{--}n$ & $U_1\text{--}U_2$ phase diagrams, SF vs Droplet real-space correlations, droplet scaling $\xi \sim N^\alpha U_1^{-\beta}$ & data collapse | `triangular/tri_L36_phase_diagram.npz`, `triangular/phase_diagram.csv`, `triangular/tri_n2_U1_U2_L36.npz`, `triangular/tri_n2_U1_U2_L18.npz`, `triangular/n2_U1_U2_phase_diagram.csv`, `triangular/tri_droplet_scaling.json`, `triangular/droplet_scaling.csv`, `triangular/droplet_fit_summary.json`, `triangular/tri_corr_snapshots.npz` |
-| `kagome_phase.pdf` | Kagome $U_1\text{--}n$ & $U_1\text{--}U_2$ phase diagrams, PSF ($R_{\mathrm{PSF}}(\Gamma)$) vs Hexagonal Collapse ($C_{\mathrm{NN}}$, $(+,-,+,-,+,-)$ plaquette), $L$-scaling at $n=2$ | `kagome/kag_L12_phase_diagram.npz`, `kagome/phase_diagram.csv`, `kagome/kag_n2_U1_U2_L12.npz`, `kagome/U1_U2_phase_diagram.csv`, `kagome/kag_varyLU_*.npz`, `kagome/kag_varyL_*.npz`, `kagome/kag_corr_snapshots.npz` |
+| `triangular_phase.pdf` (Fig. 1) | Triangular $U_1\text{--}n$ & $U_1\text{--}U_2$ phase diagrams, 2D real-space QMC snapshots (SF vs. Droplet), radial decay, & droplet scaling $\xi (U_1/t)^{1/6}$ vs. $N_{\mathrm{tot}}$ | `triangular/tri_L36_phase_diagram.npz`, `triangular/tri_n2_U1_U2_L36.npz`, `triangular/tri_corr_snapshots.npz`, `triangular/droplet_scaling.csv`, `triangular/droplet_fit_summary.json` |
+| `kagome_phase.pdf` (Fig. 2) | Kagome $U_1\text{--}n$ & $U_1\text{--}U_2$ $\mathrm{IPR}$ phase diagrams, 2D QMC PSF snapshots ($C_{\mathrm{PSF}}/n^2$, $|C_{\mathrm{SF}}|/n$), & $L$-scaling of $R_{\mathrm{PSF}}(\Gamma)$ ($n=2$, $L \le 36$; high-$n$, $L \le 48$) | `kagome/kag_L12_phase_diagram.npz`, `kagome/kag_n2_U1_U2_L12.npz`, `kagome/kag_corr_snapshots.npz`, `kagome/kag_varyLU_n2.npz`, `kagome/kag_varyL_U1_0.1_n2e4.npz`, `kagome/kag_varyL_U1_1_n2e3.npz` |
+| `kagome_collapse.pdf` (Fig. 3) | Flat-band hexagonal compact localized state (CLS) interference mechanism, real-space QMC hexagonal collapse density correlation, & PSF vs. hexagonal radial correlation decay | `kagome/kag_corr_snapshots.npz` |
+| `benchmark.pdf` (SM Fig. S1) | Triangular ($L=3$) & Kagome ($L=2$) QuSpin ED vs. BPQMC ($E_{\mathrm{kin}}$, $S_{\mathrm{SF}}(\boldsymbol{K})$, double occupancy) | `benchmarks/observables.csv`, `benchmarks/ed_vs_bpqmc.json` |
+| `sm_triangular.pdf` (SM Fig. S2) | Triangular droplet fit summary ($\alpha, \beta$ vs. $1/6$), $n_{\mathrm{eff}} \propto N_{\mathrm{tot}}^{2/3}$ compressibility, $n=2$ finite-size $R_{\mathrm{SF}}(\boldsymbol{K})$ crossover ($L \le 42$), & $U_2 < 0$ single-site collapse ($L=18$) | `triangular/droplet_fit_summary.json`, `triangular/droplet_scaling.csv`, `triangular/tri_varyLU_n2_b1024.npz` |
+| `sm_kagome.pdf` (SM Fig. S3) | Kagome dilute $n=1/18$ $L$-scaling ($L \le 36$), finite-$N_b^{\mathrm{fl}}$ $C_{\mathrm{NN}}$ crossover to $1/6$ plateau, $U_2 < 0$ PSF boundary shift, & $U_1=0.1$ hexagonal-to-single-site collapse cut | `kagome/kag_varyLU_n1over18.npz`, `kagome/kag_L12_phase_diagram.npz`, `kagome/kag_L12_U2ratio_{0.001,0.01,0.1}.npz`, `kagome/kag_n2_U1_U2_L12.npz` |

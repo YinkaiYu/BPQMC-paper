@@ -22,9 +22,9 @@ where $t > 0$ (frustrated hopping on triangular and kagome lattices), $U_1 \ge 0
 
 ### 1.2 Trotter Decomposition and Gaussian HS Transformation
 
-Projecting a trial state $|\Phi_T\rangle$ by total imaginary time $2\theta = L_\tau \Delta\tau$ gives
+Projecting a trial state $|\Phi_T\rangle$ by total imaginary time $2\theta = N_\tau \Delta\tau$ gives
 
-$$e^{-2\theta \hat{H}} = \prod_{\ell=1}^{L_\tau} e^{-\Delta\tau \hat{H}}, \qquad e^{-\Delta\tau \hat{H}} = e^{-\frac{1}{2}\Delta\tau \hat{H}_0} e^{-\Delta\tau \hat{H}_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat{H}_0} + \mathcal{O}(\Delta\tau^3).$$
+$$e^{-2\theta \hat{H}} = \prod_{\ell=1}^{N_\tau} e^{-\Delta\tau \hat{H}}, \qquad e^{-\Delta\tau \hat{H}} = e^{-\frac{1}{2}\Delta\tau \hat{H}_0} e^{-\Delta\tau \hat{H}_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat{H}_0} + \mathcal{O}(\Delta\tau^3).$$
 
 Using the exact Gaussian integral
 

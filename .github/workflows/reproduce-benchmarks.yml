@@ -1,0 +1,56 @@
+name: Reproduce benchmarks and manuscript checks
+on:
+  push:
+    paths:
+      - 'reproducibility/**'
+      - 'reproduce.py'
+      - 'scripts/**'
+      - 'main.tex'
+      - 'SM.tex'
+      - 'references.bib'
+      - 'docs/**'
+      - 'note/**'
+      - 'research/**'
+      - '.github/workflows/reproduce-benchmarks.yml'
+  pull_request:
+    paths:
+      - 'reproducibility/**'
+      - 'reproduce.py'
+      - 'scripts/**'
+      - 'main.tex'
+      - 'SM.tex'
+      - 'references.bib'
+      - 'docs/**'
+      - 'note/**'
+      - 'research/**'
+      - '.github/workflows/reproduce-benchmarks.yml'
+  workflow_dispatch:
+
+jobs:
+  verify-and-reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install system PDF utilities
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Install Python dependencies
+        run: python3 -m pip install -r reproducibility/requirements.txt -r reproducibility/requirements-ed.txt
+      - name: Verify manuscript integrity and formatting contracts
+        run: python3 scripts/test-manuscript-integrity.py -v
+      - name: Run PRL word-count unit tests
+        run: python3 scripts/test-count-prl-words.py -v
+      - name: Validate archived reproducibility datasets
+        run: python3 reproduce.py --mode check
+      - name: Regenerate publication and SM figures
+        run: python3 reproduce.py --mode plot --output reproducibility/output/ci-figures
+      - name: Run QuSpin exact-diagonalization checks
+        run: python3 reproducibility/ed_checks.py

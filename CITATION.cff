@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+title: "Sign-Problem-Free Bosonic Projector Quantum Monte Carlo"
+message: "If you use this manuscript or its reproduction package in your research, please cite the article and associated software."
+type: software
+authors:
+  - family-names: Yu
+    given-names: Yin-Kai
+    orcid: "https://orcid.org/0009-0006-2589-2772"
+    affiliation: "Institute of Physics, Chinese Academy of Sciences; University of Chinese Academy of Sciences"
+  - family-names: Wei
+    given-names: Zhong-Chao
+    orcid: "https://orcid.org/0000-0002-1708-4306"
+    affiliation: "Qingdao Binhai University"
+  - family-names: Li
+    given-names: Zi-Xiang
+    orcid: "https://orcid.org/0000-0002-3941-365X"
+    affiliation: "Institute of Physics, Chinese Academy of Sciences; University of Chinese Academy of Sciences"
+repository-code: "https://github.com/YinkaiYu/BPQMC"
+url: "https://github.com/YinkaiYu/BPQMC-paper"
+license: MIT
+keywords:
+  - bosonic projector quantum Monte Carlo
+  - quantum Monte Carlo
+  - sign problem
+  - frustrated bosons
+  - Bose-Hubbard model
+  - triangular lattice
+  - kagome lattice
+  - superfluid droplets
+  - pair superfluidity
+  - exact diagonalization
+preferred-citation:
+  type: article
+  title: "Sign-Problem-Free Bosonic Projector Quantum Monte Carlo"
+  authors:
+    - family-names: Yu
+      given-names: Yin-Kai
+      orcid: "https://orcid.org/0009-0006-2589-2772"
+    - family-names: Wei
+      given-names: Zhong-Chao
+      orcid: "https://orcid.org/0000-0002-1708-4306"
+    - family-names: Li
+      given-names: Zi-Xiang
+      orcid: "https://orcid.org/0000-0002-3941-365X"
+  year: 2026
+  url: "https://github.com/YinkaiYu/BPQMC-paper"

@@ -1,412 +1,433 @@
 # Supplemental Material: Sign-Problem-Free Bosonic Projector Quantum Monte Carlo
 
-*Synchronized KaTeX review mirror of [`SM.tex`](../SM.tex) with diff highlights against `initial` (`none`). Canonical edits are applied to `SM.tex` and refreshed via `scripts/sync-review.py`.*
+*Synchronized KaTeX review mirror of [`SM.tex`](../SM.tex). Canonical edits are applied to `SM.tex` and refreshed via `scripts/sync-review.py`.*
 
 **Authors:** Yin-Kai Yu, Zhong-Chao Wei, and Zi-Xiang Li
 
-**Diff highlight vs `initial` (`none`):** blue box = changed (98 blocks), plain text = unchanged (0 blocks).
+**Baseline:** initial — Clean baseline — zero diff highlights.
 
 ---
 
 ## Review Map
 
-- I. Model, Hubbard-Stratonovich Decoupling, and Notation Conventions $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-- II. Rank-1 and Rank-2 Trial-State Algebra $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-  - II.A. Closure under one-body Gaussian propagators $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-  - II.B. Equal-time Green's function and normal-ordered observables $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-  - II.C. Fast local Metropolis ratio and rank-1 update $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-  - II.D. Rank-2 trial-state constructions $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-- III. Time-Reversal Symmetry Proofs for Weights and Bosonic Permanents $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-  - III.A. Rank-1 states under time-reversal symmetry $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-  - III.B. General rank-2 states and bosonic permanents $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-- IV. Local-Update Algorithm, Vector Stabilization, and Observables
-  - IV.A. Imaginary-time sweep and vector stabilization $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-  - IV.B. Equal-time observables $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-- V. Droplet Scaling Derivation and Extended Phase-Diagram Analysis
-  - V.A. Bogoliubov theory of compressible triangular-lattice droplets $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
-  - V.B. Kagome flat-band hexagonal eigenstate and finite-particle crossover $\colorbox{#DBEAFE}{\textcolor{#1E40AF}{\textsf{\small CHANGED}}}$
+- I. Hubbard-Stratonovich Decoupling and Symmetric Trotter Structure
+  - I.A. Symmetric second-order Trotter-Suzuki factorization
+  - I.B. Gaussian Hubbard-Stratonovich identities
+- II. Fixed-Number Product Trial States and Vector Algorithm
+  - II.A. Normalization and two-state overlap
+  - II.B. Closure under one-body Gaussian propagators
+  - II.C. Equal-time Green's function, $n$-body correlations, and shot-noise estimators
+  - II.D. Fast local updates and vector stabilization
+  - II.E. Two-flavor trial states
+- III. Time-Reversal Symmetry Proofs and Bosonic Permanents
+  - III.A. Single-orbital states under $\Theta^2 = +I$
+  - III.B. Two-orbital bosonic permanents under $\Theta^2 = +I$
+  - III.C. Why $\Theta^2 = -I$ fails in bosonic projector QMC
+- IV. Exact-Diagonalization Benchmarks and Simulation Observables
+- V. Droplet Bogoliubov Theory, Kagome Collapse, and Extended Diagnostics
+  - V.A. Bogoliubov derivation of compressible triangular-lattice droplets
+  - V.B. Kagome flat-band collapse and extended finite-size diagnostics
 
 ---
 
-## I. Model, Hubbard-Stratonovich Decoupling, and Notation Conventions
+## I. Hubbard-Stratonovich Decoupling and Symmetric Trotter Structure
 
-> [!NOTE]
-> This section establishes the canonical Hamiltonian and the Hubbard-Stratonovich (HS) decoupling used throughout the algorithm.
->
-> Consider two bosonic flavors $\hat a_i$ and $\hat b_i$ on a lattice of $N$ sites, with local number operators $\hat n_{a,i} = \hat a_i^\dagger \hat a_i$ and $\hat n_{b,i} = \hat b_i^\dagger \hat b_i$ satisfying canonical commutation relations $[\hat a_i, \hat a_j^\dagger] = [\hat b_i, \hat b_j^\dagger] = \delta_{ij}$ and $[\hat a_i, \hat b_j^\dagger] = 0$. Working in a fixed particle-number sector with $N_a = N_b$ bosons per flavor ($N_{\mathrm{tot}} = 2N_b$ bosons total, filling $n = N_{\mathrm{tot}}/N$), the canonical Hamiltonian is
->
-> $$
-> \hat H = \hat H_0 + \hat H_{\mathrm{int}}, \qquad
->     \hat H_0 = t \sum_{\langle ij \rangle} \left(\hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\right), \qquad
->     \hat H_{\mathrm{int}} = U_1 \sum_i \left(\hat n_{a,i} - \hat n_{b,i}\right)^2 + U_2 \sum_i \left(\hat n_{a,i} + \hat n_{b,i}\right)^2, \tag{S1}
-> $$
->
-> where $t > 0$ is frustrated nearest-neighbor hopping on the triangular or kagome lattice, $U_1 \ge 0$ is the repulsive relative-density coupling, and $U_2 \le 0$ is the attractive total-density coupling.
->
-> Discretize the total imaginary-time projection interval $2\theta = L_\tau \Delta\tau$ into $L_\tau$ slices of step $\Delta\tau$. Simulations employ the symmetric second-order Trotter-Suzuki factorization
->
-> $$
-> e^{-2\theta \hat H} = \prod_{\ell=1}^{L_\tau} e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0} + O(\Delta\tau^2), \tag{S2}
-> $$
->
-> where $e^{-\Delta\tau \hat H_{\mathrm{int}}} = \prod_{i=1}^{N} e^{-\Delta\tau U_1 (\hat n_{a,i} - \hat n_{b,i})^2} e^{-\Delta\tau U_2 (\hat n_{a,i} + \hat n_{b,i})^2}$, leaving residual Trotter discretization errors of order $O(\Delta\tau^2)$ in expectation values (or $O(\Delta\tau)$ in first-order factorization) [25, 55]. At each site $i$ and time slice $\ell$, the Gaussian identities
->
-> $$
-> e^{-\Delta\tau U_1 (\hat n_{a,i} - \hat n_{b,i})^2} = \int \frac{\mathrm{d}\phi_{1,i\ell}}{\sqrt{2\pi}}\, e^{-\frac{1}{2}\phi_{1,i\ell}^2 + \mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}(\hat n_{a,i} - \hat n_{b,i})}, \qquad (U_1 \ge 0), \tag{S3}
-> $$
->
-> $$
-> e^{-\Delta\tau U_2 (\hat n_{a,i} + \hat n_{b,i})^2} = \int \frac{\mathrm{d}\phi_{2,i\ell}}{\sqrt{2\pi}}\, e^{-\frac{1}{2}\phi_{2,i\ell}^2 + \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}(\hat n_{a,i} + \hat n_{b,i})}, \qquad (U_2 \le 0), \tag{S4}
-> $$
->
-> decouple the quartic interactions into real auxiliary fields $\phi_{1,i\ell}$ and $\phi_{2,i\ell}$ coupled to one-body density operators. Defining the $N\times N$ single-particle kinetic matrix $T_{ij} = \Delta\tau t$ for nearest neighbors $\langle ij \rangle$ and diagonal auxiliary-field potentials
->
-> $$
-> V_{ii}(\phi_\ell) = -\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell} - \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}, \tag{S5}
-> $$
->
-> the flavor-$a$ slice propagator is $e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} e^{-\hat{\boldsymbol{a}}^\dagger V(\phi_\ell) \hat{\boldsymbol{a}}}$, while the flavor-$b$ slice propagator carries potential $V^*(\phi_\ell)$ because $\phi_{1,i\ell}$ couples with opposite sign $-\mathrm{i}\sqrt{2\Delta\tau U_1}$ and $\phi_{2,i\ell}$ couples with the same real sign. Table S1 summarizes the two interaction channels and their single-particle HS couplings.
->
-> **TABLE.** Interaction channels and Hubbard-Stratonovich couplings in Eq. (S1).
+This Supplemental Material presents step-by-step derivations, benchmark validations, and extended finite-size diagnostics in the exact notation of the main text. We begin by setting up the canonical two-flavor Hamiltonian, verifying the second-order imaginary-time discretization, and completing the Gaussian Hubbard-Stratonovich (HS) identities that decouple both interaction channels into one-body operators.
 
----
+Consider two bosonic flavors $\hat a_i$ and $\hat b_i$ residing on a lattice of $N$ sites ($N = L^2$ on the triangular lattice and $N = 3L^2$ on the kagome lattice), with local number operators $\hat n_{a,i} = \hat a_i^\dagger \hat a_i$ and $\hat n_{b,i} = \hat b_i^\dagger \hat b_i$ obeying $[\hat a_i, \hat a_j^\dagger] = [\hat b_i, \hat b_j^\dagger] = \delta_{ij}$ and $[\hat a_i, \hat b_j^\dagger] = 0$. Working in a fixed particle-number sector with $N_a = N_b$ bosons per flavor ($N_{\mathrm{tot}} = 2N_b$ bosons total, total filling $n = N_{\mathrm{tot}}/N$), the Hamiltonian of Eq. (5) separates into a quadratic hopping part and an onsite interaction part,
 
-## II. Rank-1 and Rank-2 Trial-State Algebra
+$$
+\hat H = \hat H_0 + \hat H_{\mathrm{int}}, \qquad
+    \hat H_0 = t \sum_{\langle ij \rangle} \left(\hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\right), \qquad
+    \hat H_{\mathrm{int}} = U_1 \sum_{i=1}^{N} \left(\hat n_{a,i} - \hat n_{b,i}\right)^2 + U_2 \sum_{i=1}^{N} \left(\hat n_{a,i} + \hat n_{b,i}\right)^2, \tag{S1}
+$$
 
-> [!NOTE]
-> This section provides complete, self-contained derivations of every algebraic identity behind rank-1 and rank-2 BPQMC.
+where $t > 0$ denotes frustrated nearest-neighbor hopping, $U_1 \ge 0$ is the repulsive relative-density coupling, and $U_2 \le 0$ is the attractive total-density coupling.
 
-### II.A. Closure under one-body Gaussian propagators
+### I.A. Symmetric second-order Trotter-Suzuki factorization
 
-> [!NOTE]
-> Let $P = (P_1, \ldots, P_N)^{\mathsf{T}} \in \mathbb{C}^N$ be a single-particle column vector, and define the normalized ($P^\dagger P = 1$) rank-1 $N_b$-boson state
->
-> $$
-> |\Phi_T^{(1)}(P)\rangle = \frac{1}{\sqrt{N_b!}} \left(\hat{\boldsymbol{a}}^\dagger P\right)^{N_b} |0\rangle,
->     \qquad \hat{\boldsymbol{a}}^\dagger P \equiv \sum_{i=1}^N \hat a_i^\dagger P_i. \tag{S6}
-> $$
->
-> We verify directly that $|\Phi_T^{(1)}(P)\rangle$ has unit norm when $P^\dagger P = 1$. Expanding the $N_b$-fold product yields
->
-> $$
-> \langle \Phi_T^{(1)}(P) | \Phi_T^{(1)}(P) \rangle
->     = \frac{1}{N_b!} \sum_{i_1,\ldots,i_{N_b}=1}^N \sum_{j_1,\ldots,j_{N_b}=1}^N P_{i_1}^* \cdots P_{i_{N_b}}^* P_{j_1} \cdots P_{j_{N_b}} \langle 0 | \hat a_{i_1} \cdots \hat a_{i_{N_b}} \hat a_{j_1}^\dagger \cdots \hat a_{j_{N_b}}^\dagger |0\rangle. \tag{S7}
-> $$
->
-> By bosonic Wick contraction against the vacuum $|0\rangle$, the matrix element $\langle 0 | \hat a_{i_1}\cdots\hat a_{i_{N_b}} \hat a_{j_1}^\dagger\cdots\hat a_{j_{N_b}}^\dagger |0\rangle$ equals $\sum_{\pi \in S_{N_b}} \prod_{m=1}^{N_b} \delta_{i_m, j_{\pi(m)}}$, where $S_{N_b}$ is the symmetric group of $N_b!$ permutations. Every permutation $\pi$ gives the identical sum $\prod_{m=1}^{N_b} (\sum_i P_i^* P_i) = (P^\dagger P)^{N_b}$, so summing over all $N_b!$ permutations cancels $1/N_b!$ and leaves $(P^\dagger P)^{N_b} = 1$. By the same contraction, the overlap of two distinct rank-1 states with vectors $P_L$ and $P_R$ is
->
-> $$
-> \langle \Phi_T^{(1)}(P_L) | \Phi_T^{(1)}(P_R) \rangle
->     = \frac{1}{N_b!} \sum_{\pi \in S_{N_b}} \prod_{m=1}^{N_b} \left(\sum_{i=1}^N (P_L^*)_i (P_R)_i\right)
->     = \left(P_L^\dagger P_R\right)^{N_b}. \tag{S8}
-> $$
->
-> Next, consider a general one-body operator $\hat H_{\mathrm{1b}} = \hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}} = \sum_{jk} \hat a_j^\dagger T_{jk} \hat a_k$ with an arbitrary $N\times N$ complex matrix $T$. Define the similarity-transformed row vector of creation operators $A(\lambda) \equiv e^{-\lambda \hat H_{\mathrm{1b}}} \hat{\boldsymbol{a}}^\dagger e^{\lambda \hat H_{\mathrm{1b}}}$. Differentiating with respect to $\lambda$ gives
->
-> $$
-> \frac{\mathrm{d}}{\mathrm{d}\lambda} A_i(\lambda)
->     = - e^{-\lambda \hat H_{\mathrm{1b}}} [\hat H_{\mathrm{1b}}, \hat a_i^\dagger] e^{\lambda \hat H_{\mathrm{1b}}}. \tag{S9}
-> $$
->
-> Evaluating the commutator explicitly,
->
-> $$
-> [\hat H_{\mathrm{1b}}, \hat a_i^\dagger]
->     = \sum_{j,k=1}^N T_{jk} \left[\hat a_j^\dagger \hat a_k, \hat a_i^\dagger\right]
->     = \sum_{j,k=1}^N T_{jk} \hat a_j^\dagger \delta_{ki}
->     = \sum_{j=1}^N \hat a_j^\dagger T_{ji}
->     = \left(\hat{\boldsymbol{a}}^\dagger T\right)_i, \tag{S10}
-> $$
->
-> we obtain the linear matrix differential equation $\frac{\mathrm{d}}{\mathrm{d}\lambda} A(\lambda) = - A(\lambda) T$ with initial condition $A(0) = \hat{\boldsymbol{a}}^\dagger$. Its unique solution at $\lambda = 1$ is $A(1) = \hat{\boldsymbol{a}}^\dagger e^{-T}$, or equivalently
->
-> $$
-> e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} \hat{\boldsymbol{a}}^\dagger
->     = \hat{\boldsymbol{a}}^\dagger e^{-T} e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}. \tag{S11}
-> $$
->
-> Applying $e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}$ to $|\Phi_T^{(1)}(P)\rangle$ and commuting it past each of the $N_b$ factors $(\hat{\boldsymbol{a}}^\dagger P)$ until it reaches the vacuum ($e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}|0\rangle = |0\rangle$) yields
->
-> $$
-> e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} |\Phi_T^{(1)}(P)\rangle
->     = \frac{1}{\sqrt{N_b!}} \left(\hat{\boldsymbol{a}}^\dagger e^{-T} P\right)^{N_b} |0\rangle
->     = |\Phi_T^{(1)}(e^{-T} P)\rangle. \tag{S12}
-> $$
->
-> Iterating Eq. (S12) across every slice of the propagator $\hat U(\tau_2, \tau_1) = \prod_{\ell} e^{-\hat{\boldsymbol{a}}^\dagger h_\ell(\phi_\ell) \hat{\boldsymbol{a}}}$ produces the single-particle propagation matrix $\mathcal{B}(\tau_2,\tau_1) = \prod_{\ell} e^{-h_\ell(\phi_\ell)}$. Setting $P_R(\tau) = \mathcal{B}(\tau,0)P$ and $P_L^\dagger(\tau) = P^\dagger \mathcal{B}(2\theta,\tau)$ and using Eq. (S8) yields the configuration overlap Eq. (5):
->
-> $$
-> \langle \Phi_T^{(1)}(P) | \hat U(2\theta,0) | \Phi_T^{(1)}(P) \rangle
->     = \langle \Phi_T^{(1)}(P_L(\tau)) | \Phi_T^{(1)}(P_R(\tau)) \rangle
->     = \left[P_L^\dagger(\tau) P_R(\tau)\right]^{N_b}
->     = \left[P^\dagger \mathcal{B}(2\theta,0) P\right]^{N_b}. \tag{S13}
-> $$
+To evolve a trial state by total imaginary time $2\theta = N_\tau \Delta\tau$, we divide the projection interval into $N_\tau$ equal slices of width $\Delta\tau$. Expanding the symmetric product $e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0}$ via the Baker-Campbell-Hausdorff series confirms cancellation of all terms at order $\Delta\tau^2$:
 
-### II.B. Equal-time Green's function and normal-ordered observables
+$$
+\begin{aligned}
+    e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0}
+    &= \left(1 - \frac{\Delta\tau}{2}\hat H_0 + \frac{\Delta\tau^2}{8}\hat H_0^2\right)
+       \left(1 - \Delta\tau \hat H_{\mathrm{int}} + \frac{\Delta\tau^2}{2}\hat H_{\mathrm{int}}^2\right)
+       \left(1 - \frac{\Delta\tau}{2}\hat H_0 + \frac{\Delta\tau^2}{8}\hat H_0^2\right) + O(\Delta\tau^3) \\
+    &= 1 - \Delta\tau(\hat H_0 + \hat H_{\mathrm{int}}) + \frac{\Delta\tau^2}{2}(\hat H_0 + \hat H_{\mathrm{int}})^2 + O(\Delta\tau^3)
+    = e^{-\Delta\tau \hat H} + O(\Delta\tau^3).
+\end{aligned} \tag{S2}
+$$
 
-> [!NOTE]
-> At imaginary time $\tau$ and fixed auxiliary-field configuration $\phi$, define the equal-time Green's function
->
-> $$
-> G_{ij}(\tau) \equiv \langle \hat a_i \hat a_j^\dagger \rangle_\phi
->     = \frac{\langle \Phi_T^{(1)} | \hat U(2\theta,\tau) \hat a_i \hat a_j^\dagger \hat U(\tau,0) | \Phi_T^{(1)} \rangle}{\langle \Phi_T^{(1)} | \hat U(2\theta,0) | \Phi_T^{(1)} \rangle}
->     = \delta_{ij} + \frac{\langle \Phi_T^{(1)} | \hat U(2\theta,\tau) \hat a_j^\dagger \hat a_i \hat U(\tau,0) | \Phi_T^{(1)} \rangle}{\langle \Phi_T^{(1)} | \hat U(2\theta,0) | \Phi_T^{(1)} \rangle}. \tag{S14}
-> $$
->
-> To evaluate the second term, introduce the $N\times N$ source matrix $E^{(ji)}$ whose only nonzero entry is $E^{(ji)}_{ji} = 1$, so $\hat{\boldsymbol{a}}^\dagger E^{(ji)} \hat{\boldsymbol{a}} = \hat a_j^\dagger \hat a_i$. Using a source parameter $\lambda$, we differentiate the perturbed overlap at $\lambda = 0$:
->
-> $$
-> \begin{aligned}
-> G_{ij}(\tau) - \delta_{ij}
->     &= \left.\frac{\partial}{\partial \lambda} \ln \langle \Phi_T^{(1)} | \hat U(2\theta,\tau) e^{\lambda \hat a_j^\dagger \hat a_i} \hat U(\tau,0) | \Phi_T^{(1)} \rangle \right|_{\lambda=0} \\
-> &= \left.\frac{\partial}{\partial \lambda} \ln \left( \left[ P^\dagger \mathcal{B}(2\theta,\tau) e^{\lambda E^{(ji)}} \mathcal{B}(\tau,0) P \right]^{N_b} \right) \right|_{\lambda=0} \\
-> &= N_b \frac{P^\dagger \mathcal{B}(2\theta,\tau) E^{(ji)} \mathcal{B}(\tau,0) P}{P^\dagger \mathcal{B}(2\theta,\tau) \mathcal{B}(\tau,0) P}
->     = N_b \frac{[P_R(\tau)]_i [P_L^\dagger(\tau)]_j}{P_L^\dagger(\tau) P_R(\tau)} \equiv \overline{G}_{ij}(\tau),
-> \end{aligned} \tag{S15}
-> $$
->
-> which is Eq. (6) of the main text.
->
-> Higher normal-ordered $n$-body expectation values follow immediately from the bosonic ladder action on rank-1 states. Because $[\hat a_j, (\hat{\boldsymbol{a}}^\dagger P)^{N_b}] = N_b P_j (\hat{\boldsymbol{a}}^\dagger P)^{N_b-1}$ and $\hat a_j |0\rangle = 0$, we have
->
-> $$
-> \hat a_j |\Phi_T^{(1)}(P, N_b)\rangle = \sqrt{N_b}\, P_j |\Phi_T^{(1)}(P, N_b-1)\rangle,
->     \qquad
->     \langle \Phi_T^{(1)}(P, N_b)| \hat a_i^\dagger = \langle \Phi_T^{(1)}(P, N_b-1)| P_i^* \sqrt{N_b}, \tag{S16}
-> $$
->
-> where we denote the particle-number dependence explicitly as $|\Phi_T^{(1)}(P, N_b)\rangle$. Applying these ladder relations $n$ times to the right and $n$ times to the left for any $n \le N_b$ yields
->
-> $$
-> \begin{aligned}
-> \langle \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} \rangle_\phi
->     &= \frac{\langle \Phi_T^{(1)}(P_L, N_b) | \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} | \Phi_T^{(1)}(P_R, N_b) \rangle}{\langle \Phi_T^{(1)}(P_L, N_b) | \Phi_T^{(1)}(P_R, N_b) \rangle} \\
-> &= N_b(N_b-1)\cdots(N_b-n+1)\, (P_L^\dagger)_{i_1}\cdots (P_L^\dagger)_{i_n} (P_R)_{j_n}\cdots (P_R)_{j_1} \frac{(P_L^\dagger P_R)^{N_b - n}}{(P_L^\dagger P_R)^{N_b}} \\
-> &= \frac{N_b(N_b-1)\cdots(N_b-n+1)}{N_b^n}\, \overline{G}_{j_1 i_1} \cdots \overline{G}_{j_n i_n}.
-> \end{aligned} \tag{S17}
-> $$
->
-> For $n=1$, Eq. (S17) recovers $\langle \hat a_i^\dagger \hat a_j \rangle_\phi = \overline{G}_{ji}$. For $n=2$ density-density correlations, moving $\hat a_i \hat a_j^\dagger$ into normal order gives
->
-> $$
-> \langle \hat n_i \hat n_j \rangle_\phi
->     = \langle \hat a_i^\dagger \hat a_j^\dagger \hat a_j \hat a_i \rangle_\phi + \delta_{ij} \langle \hat a_i^\dagger \hat a_i \rangle_\phi
->     = \frac{N_b - 1}{N_b} \overline{G}_{ii} \overline{G}_{jj} + \delta_{ij} \overline{G}_{ii}. \tag{S18}
-> $$
+Multiplying $N_\tau = 2\theta/\Delta\tau$ slices accumulates a global discretization error of order $N_\tau \Delta\tau^3 = O(\Delta\tau^2)$ [72, 99]:
 
-### II.C. Fast local Metropolis ratio and rank-1 update
+$$
+e^{-2\theta \hat H}
+    = \prod_{\ell=1}^{N_\tau} \left( e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0} \right) + O(\Delta\tau^2). \tag{S3}
+$$
 
-> [!NOTE]
-> Suppose a local Monte Carlo proposal modifies a single onsite field at site $i$ and slice $\tau$, changing the local diagonal slice factor from $e^{-h_i}$ to $e^{-h_i'} = (1 + \Delta_i) e^{-h_i}$ with $\Delta_i = e^{-(h_i' - h_i)} - 1$. Defining the $N\times N$ matrix $\Delta$ with a single nonzero diagonal entry $\Delta_{ii} = \Delta_i$, the updated scalar overlap ratio is
->
-> $$
-> r_b \equiv \frac{P^\dagger \mathcal{B}(2\theta,\tau) (I_N + \Delta) \mathcal{B}(\tau,0) P}{P^\dagger \mathcal{B}(2\theta,\tau) \mathcal{B}(\tau,0) P}
->     = 1 + \frac{[P_L^\dagger(\tau)]_i \Delta_i [P_R(\tau)]_i}{P_L^\dagger(\tau) P_R(\tau)}
->     = 1 + \frac{\Delta_i}{N_b} \overline{G}_{ii}(\tau), \tag{S19}
-> $$
->
-> so the rank-1 configuration overlap changes by $r_b^{N_b}$ and the rank-2 conjugate product overlap changes by $|r_b|^{2N_b}$. Notice that only the single component $[P_R(\tau)]_i$ changes under the update, $[P_R'(\tau)]_i = (1+\Delta_i)[P_R(\tau)]_i$, and the scalar overlap updates in $O(1)$ operations as $(P_L^\dagger P_R)' = P_L^\dagger P_R + \Delta_i [P_L^\dagger(\tau)]_i [P_R(\tau)]_i$. Equivalently, the matrix $\overline{G}$ updates by simple rank-1 scaling $\overline{G}' = \frac{I_N + \Delta}{r_b} \overline{G}$, while in practice the solver stores only the two $N$-component vectors $P_R(\tau)$ and $P_L^\dagger(\tau)$ and reconstructs $\overline{G}$ solely at measurement slices.
+Because all onsite operators $\hat n_{a,i}$ and $\hat n_{b,i}$ commute mutually across sites and flavors, the interaction slice factorizes exactly into local site factors,
 
-### II.D. Rank-2 trial-state constructions
+$$
+e^{-\Delta\tau \hat H_{\mathrm{int}}}
+    = \prod_{i=1}^{N} e^{-\Delta\tau U_1 (\hat n_{a,i} - \hat n_{b,i})^2} e^{-\Delta\tau U_2 (\hat n_{a,i} + \hat n_{b,i})^2}. \tag{S4}
+$$
 
-> [!NOTE]
-> For two bosonic flavors $\hat a_i, \hat b_i$, two natural rank-2 extensions arise.
->
-> First, for Hamiltonians that conserve each flavor number separately ($N_a = N_b$), we form the conjugate product state
->
-> $$
-> |\Phi_T^{(2)}(P)\rangle = \frac{1}{N_b!} \left(\hat{\boldsymbol{a}}^\dagger P\right)^{N_b} \left(\hat{\boldsymbol{b}}^\dagger P^*\right)^{N_b} |0\rangle. \tag{S20}
-> $$
->
-> When the decoupled propagators satisfy $\mathcal{B}_b = \mathcal{B}_a^*$, the configuration overlap factorizes into
->
-> $$
-> \langle \Phi_T^{(2)}(P) | \hat U(2\theta,0) | \Phi_T^{(2)}(P) \rangle
->     = \left[P^\dagger \mathcal{B}_a(2\theta,0) P\right]^{N_b} \left(\left[P^\dagger \mathcal{B}_a(2\theta,0) P\right]^{N_b}\right)^*
->     = \left| P^\dagger \mathcal{B}_a(2\theta,0) P \right|^{2N_b} \ge 0. \tag{S21}
-> $$
->
-> Inside a single field configuration, the single-particle Green's functions satisfy $\langle \hat a_i^\dagger \hat a_j \rangle_\phi = \overline{G}_{ji} = \langle \hat b_i^\dagger \hat b_j \rangle_\phi^*$ and $\langle \hat a_i^\dagger \hat b_j \rangle_\phi = 0$, while cross-flavor density correlators factorize as $\langle \hat n_{a,i} \hat n_{b,j} \rangle_\phi = \overline{G}_{ii} \overline{G}_{jj}^*$.
->
-> Second, for models containing explicit cross-flavor hopping, the total-number rank-1 state
->
-> $$
-> |\tilde\Phi_T(P)\rangle = \frac{1}{\sqrt{(2N_b)!}} \left(\hat{\boldsymbol{a}}^\dagger P + \hat{\boldsymbol{b}}^\dagger P^*\right)^{2N_b} |0\rangle \tag{S22}
-> $$
->
-> admits nonzero single-configuration cross-flavor averages $\langle \hat a_i^\dagger \hat b_j \rangle_\phi$, while reducing to the real non-negative weight $[P^\dagger \mathcal{B}_a P + (P^\dagger \mathcal{B}_a P)^*]^{2N_b} \ge 0$ when cross-flavor hopping vanishes.
+### I.B. Gaussian Hubbard-Stratonovich identities
+
+Each quartic site factor is replaced by a linear coupling to a real Gaussian auxiliary field [66, 67]. Because $\hat O_\gamma = \hat n_{a,i} \mp \hat n_{b,i}$ has integer eigenvalues and commutes with scalars, we can evaluate the Gaussian integral directly by completing the square in the exponent:
+
+$$
+\int_{-\infty}^{\infty} \frac{\mathrm{d}\phi}{\sqrt{2\pi}}\, e^{-\frac{1}{2}\phi^2 + \alpha_\gamma \phi \hat O_\gamma}
+    = e^{\frac{1}{2}\alpha_\gamma^2 \hat O_\gamma^2} \int_{-\infty}^{\infty} \frac{\mathrm{d}\phi}{\sqrt{2\pi}}\, e^{-\frac{1}{2}(\phi - \alpha_\gamma \hat O_\gamma)^2}
+    = e^{\frac{1}{2}\alpha_\gamma^2 \hat O_\gamma^2}, \tag{S5}
+$$
+
+where the Gaussian contour shift $\phi \to \phi + \alpha_\gamma \hat O_\gamma$ is valid for any complex coefficient $\alpha_\gamma \in \mathbb{C}$ by analyticity of $e^{-z^2/2}$. Matching $\frac{1}{2}\alpha_\gamma^2 = -\Delta\tau g_\gamma$ selects the two distinct real-field branches for the two physical channels of Eq. (S1):
+
+$$
+e^{-\Delta\tau U_1 (\hat n_{a,i} - \hat n_{b,i})^2}
+    = \int \frac{\mathrm{d}\phi_{1,i\ell}}{\sqrt{2\pi}}\,
+       e^{-\frac{1}{2}\phi_{1,i\ell}^2 + \mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}(\hat n_{a,i} - \hat n_{b,i})}
+       \qquad (U_1 \ge 0,\; \alpha_1 = \mathrm{i}\sqrt{2\Delta\tau U_1}), \tag{S6}
+$$
+
+$$
+e^{-\Delta\tau U_2 (\hat n_{a,i} + \hat n_{b,i})^2}
+    = \int \frac{\mathrm{d}\phi_{2,i\ell}}{\sqrt{2\pi}}\,
+       e^{-\frac{1}{2}\phi_{2,i\ell}^2 + \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}(\hat n_{a,i} + \hat n_{b,i})}
+       \qquad (U_2 \le 0,\; \alpha_2 = \sqrt{-2\Delta\tau U_2}). \tag{S7}
+$$
+
+In Eq. (S6), the repulsive coupling $U_1 \ge 0$ produces an imaginary coupling $+\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}$ on flavor $a$ and its exact complex conjugate $-\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}$ on flavor $b$. In Eq. (S7), the attractive coupling $U_2 \le 0$ produces a shared real coupling $+\sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}$ on both flavors.
+
+Collecting the nearest-neighbor hopping matrix $T_{ij} = \Delta\tau t$ ($T = T^{\mathsf{T}} \in \mathbb{R}^{N\times N}$) and the diagonal auxiliary-field potential matrix $V(\phi_\ell)$ with entries
+
+$$
+V_{ii}(\phi_\ell) = -\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell} - \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}, \tag{S8}
+$$
+
+each symmetric time slice acts on flavor $a$ via $e^{-\frac{1}{2}\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} e^{-\hat{\boldsymbol{a}}^\dagger V(\phi_\ell) \hat{\boldsymbol{a}}} e^{-\frac{1}{2}\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}$ and on flavor $b$ via the complex-conjugate potential $V^*(\phi_\ell)$. Consequently, the full $N_\tau$-slice single-particle propagators satisfy $\mathcal{B}_b(\tau_2,\tau_1) = \mathcal{B}_a(\tau_2,\tau_1)^*$.
 
 ---
 
-## III. Time-Reversal Symmetry Proofs for Weights and Bosonic Permanents
+## II. Fixed-Number Product Trial States and Vector Algorithm
 
-> [!NOTE]
-> Here we present the complete proofs of Theorem 1 for both rank-1 overlaps and general rank-2 bosonic permanents under antiunitary time-reversal symmetry $\Theta = U \mathcal{K}$, where $U$ is unitary ($U^\dagger U = I$) and $\mathcal{K}$ is complex conjugation. Because $\Theta^2 = U U^* = \pm I$ and $U^\dagger = U^{-1}$, multiplying $\Theta^2 = \pm I$ by $U^{\mathsf{T}}$ gives $U = \pm U^{\mathsf{T}}$, so $U^{\mathsf{T}} = U$ for $\Theta^2 = +I$ and $U^{\mathsf{T}} = -U$ for $\Theta^2 = -I$.
+In general many-boson systems, evaluating overlaps between arbitrary Fock states requires computing matrix permanents whose exact cost scales exponentially with particle number [107]. This section shows step by step how choosing product trial condensates eliminates that bottleneck, collapsing every configuration overlap, equal-time observable, and local Metropolis update onto $N$-component vector arithmetic.
 
-### III.A. Rank-1 states under time-reversal symmetry
+### II.A. Normalization and two-state overlap
 
-> [!NOTE]
-> Suppose every decoupled slice propagator commutes with $\Theta$, meaning $U \mathcal{B}^* U^\dagger = \mathcal{B}$ (equivalently $\mathcal{B}^* = U^\dagger \mathcal{B} U$).
->
-> When $\Theta^2 = -I$ ($U^{\mathsf{T}} = -U$), any single-particle vector $P$ satisfies
->
-> $$
-> P^\dagger (\Theta P) = P^\dagger U P^* = \sum_{ij} P_i^* U_{ij} P_j^* = - \sum_{ij} P_j^* U_{ji} P_i^* = - P^\dagger (\Theta P) = 0. \tag{S23}
-> $$
->
-> Thus $\Theta P$ is strictly orthogonal to $P$, so a single rank-1 state cannot satisfy $P = \Theta P$.
->
-> When $\Theta^2 = +I$ ($U^{\mathsf{T}} = U$) and the trial vector is chosen $\Theta$-invariant ($P = \Theta P = U P^*$, so $P^* = U^\dagger P$ and $P^{\mathsf{T}} = P^\dagger U$), we obtain
->
-> $$
-> \left(P^\dagger \mathcal{B} P\right)^*
->     = P^{\mathsf{T}} \mathcal{B}^* P^*
->     = \left(P^\dagger U\right) \left(U^\dagger \mathcal{B} U\right) \left(U^\dagger P\right)
->     = P^\dagger \mathcal{B} P \in \mathbb{R}. \tag{S24}
-> $$
->
-> Because $P^\dagger \mathcal{B}(2\theta,0) P$ is strictly real for every field configuration $\phi$, taking an even boson number $N_b \in 2\mathbb{Z}_{\ge 0}$ yields $[P^\dagger \mathcal{B}(2\theta,0) P]^{N_b} \ge 0$, proving the rank-1 statement of Theorem 1.
+Let $P = (P_1, \ldots, P_N)^{\mathsf{T}} \in \mathbb{C}^N$ be a single-particle orbital vector, and define the $N_b$-boson trial condensate
 
-### III.B. General rank-2 states and bosonic permanents
+$$
+|\Phi_T^{(1)}(P)\rangle = \frac{1}{\sqrt{N_b!}} \left(\hat{\boldsymbol{a}}^\dagger P\right)^{N_b} |0\rangle,
+    \qquad \hat{\boldsymbol{a}}^\dagger P \equiv \sum_{i=1}^N \hat a_i^\dagger P_i. \tag{S9}
+$$
 
-> [!NOTE]
-> Now consider a general $N_{\mathrm{m}}$-mode bosonic system (such as two flavors coupled by arbitrary $\Theta$-invariant cross-flavor terms) with propagator $\hat U(2\theta,0)$ whose single-particle matrix $\mathcal{B} \equiv \mathcal{B}(2\theta,0)$ commutes with $\Theta = U \mathcal{K}$ ($U \mathcal{B}^* U^\dagger = \mathcal{B}$). While evaluating permanents of general matrices is computationally intractable in the worst case [62], restricting to a rank-2 trial state pairing an arbitrary vector $P_1$ ($P_1^\dagger P_1 = 1$) with its TRS partner $P_2 = \Theta P_1 = U P_1^*$,
->
-> $$
-> |\Phi_T^{(2)}(P_1, P_2)\rangle = \mathcal{N} \left(\hat{\boldsymbol{\psi}}^\dagger P_1\right)^{N_b} \left(\hat{\boldsymbol{\psi}}^\dagger P_2\right)^{N_b} |0\rangle, \tag{S25}
-> $$
->
-> with real normalization constant $\mathcal{N} > 0$. Using $P_2 = U P_1^*$, define the four single-particle overlap scalars
->
-> $$
-> \alpha \equiv P_1^\dagger \mathcal{B} P_1, \qquad
->     \tilde\alpha \equiv P_2^\dagger \mathcal{B} P_2, \qquad
->     \beta \equiv P_1^\dagger \mathcal{B} P_2, \qquad
->     \tilde\beta \equiv P_2^\dagger \mathcal{B} P_1. \tag{S26}
-> $$
->
-> Using $\mathcal{B}^* = U^\dagger \mathcal{B} U$ and $U^\dagger U = I$, we evaluate $\tilde\alpha$ and $\tilde\beta$ directly:
->
-> $$
-> \tilde\alpha = (P_1^{\mathsf{T}} U^\dagger) \mathcal{B} (U P_1^*) = P_1^{\mathsf{T}} \mathcal{B}^* P_1^* = \left(P_1^\dagger \mathcal{B} P_1\right)^* = \alpha^*, \tag{S27}
-> $$
->
-> and for the off-diagonal cross-overlap,
->
-> $$
-> \beta^* = \left(P_1^\dagger \mathcal{B} U P_1^*\right)^* = P_1^{\mathsf{T}} \mathcal{B}^* U^* P_1 = P_1^{\mathsf{T}} \left(U^\dagger \mathcal{B} U\right) U^* P_1. \tag{S28}
-> $$
->
-> Since $U U^* = \pm I$ for $\Theta^2 = \pm I$, this identity immediately yields
->
-> $$
-> \beta^* = \pm P_1^{\mathsf{T}} U^\dagger \mathcal{B} P_1 = \pm P_2^\dagger \mathcal{B} P_1 = \pm \tilde\beta \qquad (\Theta^2 = \pm I). \tag{S29}
-> $$
->
-> We now evaluate the $2N_b$-boson overlap $\langle \Phi_T^{(2)}(P_1, P_2) | \hat U(2\theta,0) | \Phi_T^{(2)}(P_1, P_2) \rangle$ by exact bosonic Wick contraction. Defining creation operators $\hat c_1^\dagger = \hat{\boldsymbol{\psi}}^\dagger (\mathcal{B} P_1)$, $\hat c_2^\dagger = \hat{\boldsymbol{\psi}}^\dagger (\mathcal{B} P_2)$ and annihilation operators $\hat d_1 = P_1^\dagger \hat{\boldsymbol{\psi}}$, $\hat d_2 = P_2^\dagger \hat{\boldsymbol{\psi}}$, their commutators are precisely $[\hat d_1, \hat c_1^\dagger] = \alpha$, $[\hat d_1, \hat c_2^\dagger] = \beta$, $[\hat d_2, \hat c_1^\dagger] = \tilde\beta$, and $[\hat d_2, \hat c_2^\dagger] = \alpha^*$. Expanding $\langle 0 | \hat d_1^{N_b} \hat d_2^{N_b} (\hat c_1^\dagger)^{N_b} (\hat c_2^\dagger)^{N_b} | 0 \rangle$ over all $(2N_b)!$ contractions equals the permanent of the $2N_b\times 2N_b$ block matrix $\left(\begin{smallmatrix} \alpha J & \beta J \\ \tilde\beta J & \alpha^* J \end{smallmatrix}\right)$, where $J$ is the $N_b\times N_b$ all-ones matrix. Grouping contractions by the integer $k \in \{0, 1, \ldots, N_b\}$ of $\hat d_1$ operators paired with $\hat c_2^\dagger$ proceeds in three exact steps. First, there are $\binom{N_b}{k}$ ways to select which $k$ copies of $\hat d_1$ pair with $\hat c_2^\dagger$, $\binom{N_b}{k}$ ways to select the target $k$ copies of $\hat c_2^\dagger$, and $k!$ permutations among them. Second, the remaining $N_b - k$ copies of $\hat d_1$ must pair with $N_b - k$ copies of $\hat c_1^\dagger$, giving $\binom{N_b}{N_b-k} (N_b-k)! = \binom{N_b}{k}(N_b-k)!$ choices. Third, the $N_b$ copies of $\hat d_2$ divide into $k$ operators pairing with the remaining $k$ copies of $\hat c_1^\dagger$ and $N_b - k$ operators pairing with the remaining $N_b - k$ copies of $\hat c_2^\dagger$, contributing $\binom{N_b}{k} k! (N_b - k)!$ contractions. Multiplying all factors together gives $\binom{N_b}{k}^4 [k!(N_b-k)!]^2 = (N_b!)^2 \binom{N_b}{k}^2$. Substituting Eq. (S29) ($\tilde\beta = \pm \beta^*$ for $\Theta^2 = \pm I$) therefore yields the exact permanent formula
->
-> $$
-> \langle \Phi_T^{(2)}(P_1, P_2) | \hat U(2\theta,0) | \Phi_T^{(2)}(P_1, P_2) \rangle
->     = \mathcal{N}^2 (N_b!)^2 \sum_{k=0}^{N_b} \binom{N_b}{k}^2 \left(\pm 1\right)^k |\alpha|^{2(N_b - k)} |\beta|^{2k}. \tag{S30}
-> $$
->
-> When $\Theta^2 = +I$, every term in Eq. (S30) is strictly non-negative, proving the rank-2 permanent statement of Theorem 1 for every $N_b \ge 1$ even when cross-flavor couplings make $\beta \neq 0$. By contrast, when $\Theta^2 = -I$, the $(-1)^k$ sign turns the $N_b = 1$ permanent into $|\alpha|^2 - |\beta|^2$, which becomes negative whenever $|\beta| > |\alpha|$, whereas the fermionic determinant of the same $2\times 2$ Kramers block equals $|\alpha|^2 + |\beta|^2 \ge 0$.
+To compute the overlap between two unnormalized condensates $|\Phi_T^{(1)}(P_L)\rangle$ and $|\Phi_T^{(1)}(P_R)\rangle$, expand both $N_b$-fold products in the site basis:
+
+$$
+\langle \Phi_T^{(1)}(P_L) | \Phi_T^{(1)}(P_R) \rangle
+    = \frac{1}{N_b!} \sum_{i_1,\ldots,i_{N_b}=1}^N \sum_{j_1,\ldots,j_{N_b}=1}^N (P_L^*)_{i_1}\cdots (P_L^*)_{i_{N_b}} (P_R)_{j_1}\cdots (P_R)_{j_{N_b}}
+      \langle 0 | \hat a_{i_1}\cdots\hat a_{i_{N_b}} \hat a_{j_1}^\dagger\cdots\hat a_{j_{N_b}}^\dagger |0\rangle. \tag{S10}
+$$
+
+Contracting all $N_b$ annihilation operators rightward against the creation operators via $[\hat a_i, \hat a_j^\dagger] = \delta_{ij}$ sums over the symmetric group $S_{N_b}$ of all $N_b!$ permutations, giving $\langle 0 | \hat a_{i_1}\cdots\hat a_{i_{N_b}} \hat a_{j_1}^\dagger\cdots\hat a_{j_{N_b}}^\dagger |0\rangle = \sum_{\pi \in S_{N_b}} \prod_{m=1}^{N_b} \delta_{i_m, j_{\pi(m)}}$. Because every permutation yields the identical product $\prod_{m=1}^{N_b} \sum_{i=1}^N (P_L^*)_i (P_R)_i = (P_L^\dagger P_R)^{N_b}$, summing over all $N_b!$ terms cancels the $1/N_b!$ normalization factor exactly:
+
+$$
+\langle \Phi_T^{(1)}(P_L) | \Phi_T^{(1)}(P_R) \rangle
+    = \left(P_L^\dagger P_R\right)^{N_b}. \tag{S11}
+$$
+
+In particular, setting $P_L = P_R = P$ shows that $|\Phi_T^{(1)}(P)\rangle$ has unit norm whenever $P^\dagger P = 1$.
+
+### II.B. Closure under one-body Gaussian propagators
+
+Next we prove that one-body Gaussian evolution maps any single-orbital condensate onto another single-orbital condensate. Let $\hat H_{\mathrm{1b}} = \hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}} = \sum_{jk} \hat a_j^\dagger T_{jk} \hat a_k$ for an arbitrary $N\times N$ complex matrix $T$, and define the similarity-transformed row vector of creation operators $\hat{\boldsymbol{A}}(\lambda) \equiv e^{-\lambda \hat H_{\mathrm{1b}}} \hat{\boldsymbol{a}}^\dagger e^{\lambda \hat H_{\mathrm{1b}}}$. Differentiating with respect to $\lambda$ yields
+
+$$
+\frac{\mathrm{d}}{\mathrm{d}\lambda} \hat A_i(\lambda)
+    = - e^{-\lambda \hat H_{\mathrm{1b}}} [\hat H_{\mathrm{1b}}, \hat a_i^\dagger] e^{\lambda \hat H_{\mathrm{1b}}}. \tag{S12}
+$$
+
+Using $[\hat a_j^\dagger \hat a_k, \hat a_i^\dagger] = \hat a_j^\dagger \delta_{ki}$ gives the explicit commutator
+
+$$
+[\hat H_{\mathrm{1b}}, \hat a_i^\dagger]
+    = \sum_{j,k=1}^N T_{jk} \hat a_j^\dagger \delta_{ki}
+    = \sum_{j=1}^N \hat a_j^\dagger T_{ji}
+    = \left(\hat{\boldsymbol{a}}^\dagger T\right)_i. \tag{S13}
+$$
+
+Thus $\hat{\boldsymbol{A}}(\lambda)$ obeys the linear differential equation $\frac{\mathrm{d}}{\mathrm{d}\lambda} \hat{\boldsymbol{A}}(\lambda) = - \hat{\boldsymbol{A}}(\lambda) T$ with initial condition $\hat{\boldsymbol{A}}(0) = \hat{\boldsymbol{a}}^\dagger$. Integrating to $\lambda = 1$ gives $\hat{\boldsymbol{A}}(1) = \hat{\boldsymbol{a}}^\dagger e^{-T}$, which rearranges into the operator pulling identity
+
+$$
+e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} \hat{\boldsymbol{a}}^\dagger
+    = \hat{\boldsymbol{a}}^\dagger e^{-T} e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}. \tag{S14}
+$$
+
+Commuting $e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}$ past all $N_b$ factors of $(\hat{\boldsymbol{a}}^\dagger P)$ and using invariance of the Fock vacuum, $e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}|0\rangle = |0\rangle$, proves algebraic closure:
+
+$$
+e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} |\Phi_T^{(1)}(P)\rangle
+    = \frac{1}{\sqrt{N_b!}} \left(\hat{\boldsymbol{a}}^\dagger e^{-T} P\right)^{N_b} |0\rangle
+    = |\Phi_T^{(1)}(e^{-T} P)\rangle. \tag{S15}
+$$
+
+Iterating Eq. (S15) slice by slice through the imaginary-time propagator $\hat U(\tau_2, \tau_1) = \prod_\ell e^{-\hat{\boldsymbol{a}}^\dagger h_\ell(\phi_\ell) \hat{\boldsymbol{a}}}$ maps the ket and bra states onto $|\Phi_T^{(1)}(P_R(\tau))\rangle$ and $\langle \Phi_T^{(1)}(P_L(\tau))|$, where
+
+$$
+P_R(\tau) = \mathcal{B}(\tau,0)P, \qquad
+    P_L^\dagger(\tau) = P^\dagger \mathcal{B}(2\theta,\tau), \qquad
+    \mathcal{B}(\tau_2,\tau_1) = \prod_\ell e^{-h_\ell(\phi_\ell)}. \tag{S16}
+$$
+
+Inserting this propagated decomposition into Eq. (S11) yields Eq. (1) of the main text:
+
+$$
+\langle \Phi_T^{(1)}(P) | \hat U(2\theta,0) | \Phi_T^{(1)}(P) \rangle
+    = \langle \Phi_T^{(1)}(P_L(\tau)) | \Phi_T^{(1)}(P_R(\tau)) \rangle
+    = \left[P_L^\dagger(\tau) P_R(\tau)\right]^{N_b}
+    = \left[P^\dagger \mathcal{B}(2\theta,0) P\right]^{N_b}. \tag{S17}
+$$
+
+### II.C. Equal-time Green's function, $n$-body correlations, and shot-noise estimators
+
+For a fixed auxiliary-field configuration $\phi$ at imaginary time $\tau$, the equal-time normal-ordered Green's function is $\overline{G}_{ij}(\tau) \equiv \langle \hat a_j^\dagger \hat a_i \rangle_\phi = G_{ij}(\tau) - \delta_{ij}$, where $G_{ij}(\tau) = \langle \hat a_i \hat a_j^\dagger \rangle_\phi$. Introducing the $N\times N$ source matrix $E^{(ji)}$ with single nonzero entry $E^{(ji)}_{ji} = 1$ (so $\hat{\boldsymbol{a}}^\dagger E^{(ji)} \hat{\boldsymbol{a}} = \hat a_j^\dagger \hat a_i$), we evaluate $\overline{G}_{ij}(\tau)$ by logarithmic differentiation with respect to a source parameter $\lambda$:
+
+$$
+\begin{aligned}
+\overline{G}_{ij}(\tau)
+    &= \left.\frac{\partial}{\partial \lambda} \ln \langle \Phi_T^{(1)} | \hat U(2\theta,\tau) e^{\lambda \hat a_j^\dagger \hat a_i} \hat U(\tau,0) | \Phi_T^{(1)} \rangle \right|_{\lambda=0} \\
+&= \left.\frac{\partial}{\partial \lambda} \ln \left( \left[ P^\dagger \mathcal{B}(2\theta,\tau) e^{\lambda E^{(ji)}} \mathcal{B}(\tau,0) P \right]^{N_b} \right) \right|_{\lambda=0} \\
+&= N_b \frac{P_L^\dagger(\tau) E^{(ji)} P_R(\tau)}{P_L^\dagger(\tau) P_R(\tau)}
+    = N_b \frac{[P_R(\tau)]_i [P_L^\dagger(\tau)]_j}{P_L^\dagger(\tau) P_R(\tau)},
+\end{aligned} \tag{S18}
+$$
+
+reproducing the rank-1 outer product of Eq. (2).
+
+General normal-ordered $n$-body expectation values follow directly from the bosonic ladder action on $|\Phi_T^{(1)}(P, N_b)\rangle$ (writing particle number explicitly). Because $[\hat a_j, (\hat{\boldsymbol{a}}^\dagger P)^{N_b}] = N_b P_j (\hat{\boldsymbol{a}}^\dagger P)^{N_b-1}$ and $\hat a_j |0\rangle = 0$,
+
+$$
+\hat a_j |\Phi_T^{(1)}(P, N_b)\rangle = \sqrt{N_b}\, P_j |\Phi_T^{(1)}(P, N_b-1)\rangle,
+    \qquad
+    \langle \Phi_T^{(1)}(P, N_b)| \hat a_i^\dagger = \langle \Phi_T^{(1)}(P, N_b-1)| P_i^* \sqrt{N_b}. \tag{S19}
+$$
+
+Applying these relations $n$ times on both sides ($n \le N_b$) yields
+
+$$
+\begin{aligned}
+\langle \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} \rangle_\phi
+    &= \frac{\langle \Phi_T^{(1)}(P_L, N_b) | \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} | \Phi_T^{(1)}(P_R, N_b) \rangle}{\langle \Phi_T^{(1)}(P_L, N_b) | \Phi_T^{(1)}(P_R, N_b) \rangle} \\
+&= N_b(N_b-1)\cdots(N_b-n+1)\, (P_L^\dagger)_{i_1}\cdots (P_L^\dagger)_{i_n} (P_R)_{j_n}\cdots (P_R)_{j_1} \frac{(P_L^\dagger P_R)^{N_b - n}}{(P_L^\dagger P_R)^{N_b}} \\
+&= \frac{N_b(N_b-1)\cdots(N_b-n+1)}{N_b^n}\, \overline{G}_{j_1 i_1} \cdots \overline{G}_{j_n i_n}.
+\end{aligned} \tag{S20}
+$$
+
+For $n = 2$ intra-flavor density correlations, reordering $\hat n_{a,i} \hat n_{a,j} = \hat a_i^\dagger \hat a_j^\dagger \hat a_j \hat a_i + \delta_{ij} \hat a_i^\dagger \hat a_i$ gives
+
+$$
+\langle \hat n_{a,i} \hat n_{a,j} \rangle_\phi
+    = \frac{N_b - 1}{N_b} \overline{G}_{ii} \overline{G}_{jj} + \delta_{ij} \overline{G}_{ii}, \tag{S21}
+$$
+
+while for two conjugate flavors $\langle \hat n_{a,i} \hat n_{b,j} \rangle_\phi = \langle \hat n_{a,i} \rangle_\phi \langle \hat n_{b,j} \rangle_\phi = \overline{G}_{ii} \overline{G}_{jj}^*$ and pair superfluid correlations evaluate to $\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle_\phi = \overline{G}_{ji} \overline{G}_{ji}^* = |\overline{G}_{ji}|^2$.
+
+Equation (S21) also reveals an important distinction between the two localization estimators discussed in the main text. Summing $\langle \hat n_{a,i}^2 \rangle_\phi$ over all sites defines the standard inverse participation ratio $\mathrm{IPR} \equiv N_b^{-2} \sum_i \overline{\langle \hat n_{a,i}^2 \rangle_\phi}$, which carries the linear shot-noise contribution $N_b^{-2}\sum_i \overline{\langle \hat n_{a,i} \rangle_\phi} = 1/N_b$. In a uniform superfluid where $\langle \hat n_{a,i} \rangle \approx N_b/N$, $\mathrm{IPR} \approx 1/N_b + (N_b-1)/(N_b N) \approx 1/N_b + 1/N$, so the shot-noise term dominates whenever $n \ll 1$. Subtracting the onsite bosonic commutator isolates the configuration-mean-field estimator
+
+$$
+\overline{\mathrm{IPR}} \equiv \frac{1}{N_b^2} \sum_{i=1}^{N} \operatorname{Re}\overline{\langle \hat n_{a,i} \rangle_\phi^2},
+    \qquad
+    \overline{\xi} = \overline{\mathrm{IPR}}^{-1/2}, \tag{S22}
+$$
+
+which yields $\overline{\xi} \approx \sqrt{N} = L$ cleanly across the uniform phase even at dilute filling $n = 1/18$, whereas in dense droplets ($N_b \gg 10^2$) $\mathrm{IPR}$ and $\overline{\mathrm{IPR}}$ agree to better than one percent.
+
+### II.D. Fast local updates and vector stabilization
+
+When a local Metropolis proposal alters a single onsite field at site $i$ and slice $\tau$, the diagonal slice exponential changes by $e^{-h_i'} = (1 + \Delta_i)e^{-h_i}$ with $\Delta_i = e^{-(h_i'-h_i)}-1$. Introducing $\Delta = \operatorname{diag}(0,\ldots,\Delta_i,\ldots,0)$, the single-particle overlap updates to
+
+$$
+r_b \equiv \frac{P_L^\dagger(\tau) (I_N + \Delta) P_R(\tau)}{P_L^\dagger(\tau) P_R(\tau)}
+    = 1 + \frac{\Delta_i [P_R(\tau)]_i [P_L^\dagger(\tau)]_i}{P_L^\dagger(\tau) P_R(\tau)}
+    = 1 + \frac{\Delta_i}{N_b} \overline{G}_{ii}(\tau), \tag{S23}
+$$
+
+which is Eq. (2). Evaluating $r_b$ costs $O(1)$ operations, and the single-flavor (or conjugate two-flavor) weight ratio is $r_b^{N_b}$ (or $|r_b|^{2N_b}$). On acceptance, only one entry $[P_R'(\tau)]_i = (1+\Delta_i)[P_R(\tau)]_i$ and the scalar overlap $(P_L^\dagger P_R)' = P_L^\dagger P_R + \Delta_i [P_R(\tau)]_i [P_L^\dagger(\tau)]_i$ change. Propagating $P_R$ or $P_L^\dagger$ through each slice requires $O(N^2)$ operations in general (or $O(N)$ for nearest-neighbor sparse hopping), yielding $O(N_\tau N^2)$ total sweep complexity without matrix inversions.
+
+During imaginary-time propagation, vector norms $\|P_R(\tau)\|_2$ and $\|P_L^\dagger(\tau)\|_2$ grow or decay exponentially with $\tau$. Replacing $P_R(\tau)$ and $P_L^\dagger(\tau)$ every $N_{\mathrm{wrap}}$ slices ($N_{\mathrm{wrap}} = 5$–$10$) by unit vectors $\tilde P_R(\tau) = P_R(\tau)/\|P_R(\tau)\|_2$ and $\tilde P_L^\dagger(\tau) = P_L^\dagger(\tau)/\|P_L^\dagger(\tau)\|_2$ keeps all numbers bounded without altering Eq. (S18) or Eq. (S23), because the norm factors cancel identically between numerator and denominator. Furthermore, evaluating $|r_b|^{2N_b} = \exp[2N_b \operatorname{Re}\ln(1 + \Delta_i \overline{G}_{ii}/N_b)]$ using a Taylor series for $\ln(1+z)$ at $|z| < 10^{-6}$ prevents floating-point overflow and cancellation even for $N_b > 10^6$.
+
+### II.E. Two-flavor trial states
+
+For two bosonic flavors $\hat{\boldsymbol{a}}$ and $\hat{\boldsymbol{b}}$ with $N_a = N_b$ and $\mathcal{B}_b = \mathcal{B}_a^*$, the production conjugate product state Eq. (3),
+
+$$
+|\Phi_T^{(2)}(P)\rangle = \frac{1}{N_b!} \left(\hat{\boldsymbol{a}}^\dagger P\right)^{N_b} \left(\hat{\boldsymbol{b}}^\dagger P^*\right)^{N_b} |0\rangle, \tag{S24}
+$$
+
+has overlap $|P^\dagger \mathcal{B}_a(2\theta,0) P|^{2N_b} \ge 0$, satisfies $\langle \hat a_i^\dagger \hat b_j \rangle_\phi = 0$ identically per configuration, and enforces $\langle \hat b_i^\dagger \hat b_j \rangle_\phi = \overline{G}_{ji}^*$. When cross-flavor hopping is present in the Hamiltonian, a symmetrized total-number condensate $|\tilde\Phi_T(P)\rangle = [(2N_b)!]^{-1/2} (\hat{\boldsymbol{a}}^\dagger P + \hat{\boldsymbol{b}}^\dagger P^*)^{2N_b} |0\rangle$ remains closed under one-body propagation and admits nonzero single-configuration cross-flavor Green's functions while recovering $[2\operatorname{Re}(P^\dagger \mathcal{B}_a P)]^{2N_b} \ge 0$ when cross-flavor terms vanish.
 
 ---
 
-## IV. Local-Update Algorithm, Vector Stabilization, and Observables
+## III. Time-Reversal Symmetry Proofs and Bosonic Permanents
 
-### IV.A. Imaginary-time sweep and vector stabilization
+This section supplies the complete proofs of Theorem 1 for both single-orbital condensates and general two-orbital bosonic permanents under an antiunitary time-reversal operator $\Theta = U \mathcal{K}$ ($U^\dagger U = I$, $\mathcal{K}$ complex conjugation), and proves why antiunitary symmetry with $\Theta^2 = -I$ fails to protect bosonic weight positivity. Because $\Theta^2 = U U^* = \pm I$ and $U^\dagger = U^{-1}$, multiplying by $U^{\mathsf{T}}$ shows that $U^{\mathsf{T}} = U$ when $\Theta^2 = +I$ and $U^{\mathsf{T}} = -U$ when $\Theta^2 = -I$.
 
-> [!NOTE]
-> In production simulations using the conjugate rank-2 product state Eq. (S20), the solver maintains only the two $N$-component vectors $P_R(\tau) = \mathcal{B}_a(\tau,0)P$ and $P_L^\dagger(\tau) = P^\dagger \mathcal{B}_a(2\theta,\tau)$ together with a wrap stack of normalized checkpoints every $N_{\mathrm{wrap}}$ slices (typically $N_{\mathrm{wrap}} = 5$–$10$). During imaginary-time propagation, exponential growth or decay of vector norms is removed by periodic $L_2$ normalization:
->
-> $$
-> \tilde P_R(\tau) = \frac{P_R(\tau)}{\|P_R(\tau)\|_2}, \qquad
->     \tilde P_L^\dagger(\tau) = \frac{P_L^\dagger(\tau)}{\|P_L^\dagger(\tau)\|_2}. \tag{S31}
-> $$
->
-> Because the normalization factors $\|P_R\|_2$ and $\|P_L\|_2$ cancel identically between numerator and denominator in both the Green's function Eq. (S15) and the local Metropolis ratio Eq. (S19), the exact configuration weights and observable estimators are unaffected while floating-point overflow is eliminated. Each full forward-and-backward sweep updates all $N$ sites across $L_\tau$ slices with $O(N_{\mathrm{bond}} N)$ operations per kinetic propagation step (or $O(N^2)$ for dense one-body operators) and $O(1)$ operations per local field update, giving total sweep scaling $O(L_\tau N^2)$ without $N\times N$ matrix inversions.
+### III.A. Single-orbital states under $\Theta^2 = +I$
 
-### IV.B. Equal-time observables
+Suppose every HS-decoupled slice matrix $h_\ell(\phi_\ell)$ commutes with $\Theta = U\mathcal{K}$, so $U h_\ell(\phi_\ell)^* U^\dagger = h_\ell(\phi_\ell)$ and hence $U \mathcal{B}(2\theta,0)^* U^\dagger = \mathcal{B}(2\theta,0)$. For a single-orbital trial state $|\Phi_T^{(1)}(P)\rangle$ satisfying $P = \Theta P = U P^*$ under $\Theta^2 = +I$ ($U^{\mathsf{T}} = U$), we have $P^* = U^\dagger P$ and $P^{\mathsf{T}} = (U P^*)^{\mathsf{T}} = P^\dagger U^{\mathsf{T}} = P^\dagger U$. Conjugating the single-particle overlap gives
 
-> [!NOTE]
-> At measurement slices near the symmetric midpoint $\tau \approx \theta$, the rank-1 Green's function matrix $\overline{G}_{ij} = N_b \tilde P_{R,i} \tilde P_{L,j}^\dagger / (\tilde P_L^\dagger \tilde P_R)$ is reconstructed once per measurement via an outer product, yielding flavor-$a$ correlations $\langle \hat a_i^\dagger \hat a_j \rangle_\phi = \overline{G}_{ji}$ and flavor-$b$ correlations $\langle \hat b_i^\dagger \hat b_j \rangle_\phi = \overline{G}_{ji}^*$. Letting $\hat n_i = \hat n_{a,i} + \hat n_{b,i}$ denote the total site occupation and $\overline{\langle \cdots \rangle_\phi}$ the Monte Carlo average over auxiliary-field configurations, the physical observables reported in the main text are:
->
-> $$
-> \mathrm{IPR} = \frac{1}{N_b^2} \sum_i \overline{\langle \hat n_{a,i}^2 \rangle_\phi}, \qquad
->     \overline{\mathrm{IPR}} = \frac{1}{N_b^2} \sum_i \overline{\langle \hat n_{a,i} \rangle_\phi^2}, \qquad
->     \xi = \mathrm{IPR}^{-1/2}, \quad \overline{\xi} = \overline{\mathrm{IPR}}^{-1/2}, \tag{S32}
-> $$
->
-> $$
-> C_{\mathrm{SF}}(\boldsymbol{r}) = \frac{1}{N} \sum_i \overline{\langle \hat a_i^\dagger \hat a_{i+\boldsymbol{r}} + \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \rangle_\phi}, \qquad
->     S_{\mathrm{SF}}(\boldsymbol{k}) = \frac{1}{N} \sum_{\boldsymbol{r}} e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{r}} C_{\mathrm{SF}}(\boldsymbol{r}), \tag{S33}
-> $$
->
-> $$
-> C_{\mathrm{PSF}}(\boldsymbol{r}) = \frac{1}{N} \sum_i \overline{\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \hat a_{i+\boldsymbol{r}} \rangle_\phi}, \qquad
->     S_{\mathrm{PSF}}(\boldsymbol{k}) = \frac{1}{N} \sum_{\boldsymbol{r}} e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{r}} C_{\mathrm{PSF}}(\boldsymbol{r}), \tag{S34}
-> $$
->
-> $$
-> C_{\mathrm{DW}}(\boldsymbol{r}) = \frac{1}{N} \sum_i \overline{\langle (\hat n_i - n)(\hat n_{i+\boldsymbol{r}} - n) \rangle_\phi}, \qquad
->     S_{\mathrm{DW}}(\boldsymbol{k}) = \frac{1}{N} \sum_{\boldsymbol{r}} e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{r}} C_{\mathrm{DW}}(\boldsymbol{r}), \tag{S35}
-> $$
->
-> with shell-averaged radial profiles $C_{\mathrm{SF}}(r)$ and $C_{\mathrm{PSF}}(r)$ obtained by averaging $C_{\mathrm{SF}}(\boldsymbol{r})$ and $C_{\mathrm{PSF}}(\boldsymbol{r})$ over sites at minimal-image distance $r = \|\boldsymbol{r}\|_2$, and unit-cell double occupancy $\langle \hat N_{\mathrm{dbl}} \rangle / L^2 = L^{-2}\sum_{i=1}^{N}\overline{\langle \hat n_{a,i}\hat n_{b,i}\rangle_\phi}$. We also monitor the correlation-length ratio $R_{\mathcal{O}}(\boldsymbol{k}) = 1 - S_{\mathcal{O}}(\boldsymbol{k} + \delta\boldsymbol{k}) / S_{\mathcal{O}}(\boldsymbol{k})$ (where $\delta\boldsymbol{k}$ is the minimal reciprocal-lattice step from the ordering wave vector $\boldsymbol{k}$) and the kagome nearest-neighbor density correlation $C_{\mathrm{NN}} = N_b^{-2} \sum_{\langle ij \rangle} \overline{\langle \hat n_{a,i} \hat n_{a,j} \rangle_\phi}$, which takes characteristic plateau values $C_{\mathrm{NN}} \approx 1/6$ in six-site hexagonal collapse and $C_{\mathrm{NN}} \approx 0$ in single-site collapse. In dilute fillings $n \ll 1$, subtracting the onsite bosonic shot-noise contribution in $\overline{\mathrm{IPR}}$ cleanly isolates spatial density inhomogeneity from single-site occupation variance.
+$$
+\left(P^\dagger \mathcal{B} P\right)^*
+    = P^{\mathsf{T}} \mathcal{B}^* P^*
+    = \left(P^\dagger U\right) \left(U^\dagger \mathcal{B} U\right) \left(U^\dagger P\right)
+    = P^\dagger \mathcal{B} P \in \mathbb{R}. \tag{S25}
+$$
+
+Raising this strictly real scalar to any even boson number $N_b = 2m$ ($m \in \mathbb{Z}_{\ge 1}$) guarantees $[P^\dagger \mathcal{B}(2\theta,0) P]^{2m} \ge 0$, proving the single-orbital part of Theorem 1. Physically, this applies to single-flavor attractive Bose-Hubbard models ($U_1 = 0$, $U_2 \le 0$) at even particle number.
+
+### III.B. Two-orbital bosonic permanents under $\Theta^2 = +I$
+
+Now consider a general $N_{\mathrm{m}}$-mode bosonic system with creation operators $\hat{\boldsymbol{\psi}}^\dagger$ and a one-body propagator $\hat U(2\theta,0)$ whose $N_{\mathrm{m}} \times N_{\mathrm{m}}$ matrix $\mathcal{B} \equiv \mathcal{B}(2\theta,0)$ commutes with $\Theta = U\mathcal{K}$ ($U \mathcal{B}^* U^\dagger = \mathcal{B}$), allowing arbitrary $\Theta$-invariant cross-flavor or spin-orbit couplings. Take a normalized two-orbital trial state pairing any single-particle vector $P_1 \equiv P$ ($P_1^\dagger P_1 = 1$) with its orthogonal time-reversal partner $P_2 \equiv \Theta P = U P_1^*$ ($P_1^\dagger P_2 = 0$),
+
+$$
+|\Phi_T^{(2)}(P_1, P_2)\rangle = \mathcal{N} \left(\hat{\boldsymbol{\psi}}^\dagger P_1\right)^{N_b} \left(\hat{\boldsymbol{\psi}}^\dagger P_2\right)^{N_b} |0\rangle, \tag{S26}
+$$
+
+with real normalization $\mathcal{N} > 0$ (and $\mathcal{N} = 1/N_b!$ when $P_1^\dagger P_2 = 0$). Define the four single-particle overlap scalars
+
+$$
+\alpha \equiv P_1^\dagger \mathcal{B} P_1, \qquad
+    \tilde\alpha \equiv P_2^\dagger \mathcal{B} P_2, \qquad
+    \beta \equiv P_1^\dagger \mathcal{B} P_2, \qquad
+    \tilde\beta \equiv P_2^\dagger \mathcal{B} P_1. \tag{S27}
+$$
+
+Substituting $P_2 = U P_1^*$ and $\mathcal{B}^* = U^\dagger \mathcal{B} U$ evaluates $\tilde\alpha$ directly:
+
+$$
+\tilde\alpha = (P_1^{\mathsf{T}} U^\dagger) \mathcal{B} (U P_1^*) = P_1^{\mathsf{T}} \mathcal{B}^* P_1^* = \left(P_1^\dagger \mathcal{B} P_1\right)^* = \alpha^*. \tag{S28}
+$$
+
+Similarly, conjugating $\beta$ and applying $U U^* = \pm I$ for $\Theta^2 = \pm I$ relates $\tilde\beta$ to $\beta^*$:
+
+$$
+\beta^* = \left(P_1^\dagger \mathcal{B} U P_1^*\right)^*
+    = P_1^{\mathsf{T}} \mathcal{B}^* U^* P_1
+    = P_1^{\mathsf{T}} \left(U^\dagger \mathcal{B} U\right) U^* P_1
+    = \pm P_1^{\mathsf{T}} U^\dagger \mathcal{B} P_1
+    = \pm P_2^\dagger \mathcal{B} P_1
+    = \pm \tilde\beta \qquad (\Theta^2 = \pm I). \tag{S29}
+$$
+
+To evaluate the $2N_b$-boson overlap $\langle \Phi_T^{(2)}(P_1, P_2) | \hat U(2\theta,0) | \Phi_T^{(2)}(P_1, P_2) \rangle$, introduce propagated creation operators $\hat c_1^\dagger = \hat{\boldsymbol{\psi}}^\dagger (\mathcal{B} P_1)$ and $\hat c_2^\dagger = \hat{\boldsymbol{\psi}}^\dagger (\mathcal{B} P_2)$ alongside annihilation operators $\hat d_1 = P_1^\dagger \hat{\boldsymbol{\psi}}$ and $\hat d_2 = P_2^\dagger \hat{\boldsymbol{\psi}}$. Their canonical commutators are $[\hat d_1, \hat c_1^\dagger] = \alpha$, $[\hat d_1, \hat c_2^\dagger] = \beta$, $[\hat d_2, \hat c_1^\dagger] = \tilde\beta$, and $[\hat d_2, \hat c_2^\dagger] = \alpha^*$. Expanding $\langle 0 | \hat d_1^{N_b} \hat d_2^{N_b} (\hat c_1^\dagger)^{N_b} (\hat c_2^\dagger)^{N_b} | 0 \rangle$ over all $(2N_b)!$ Wick contractions gives the matrix permanent of the $2N_b \times 2N_b$ block matrix $\left(\begin{smallmatrix} \alpha J & \beta J \\ \tilde\beta J & \alpha^* J \end{smallmatrix}\right)$, where $J$ is the $N_b \times N_b$ all-ones matrix. Grouping contractions by the integer $k \in \{0, 1, \ldots, N_b\}$ of $\hat d_1$ operators paired with $\hat c_2^\dagger$ proceeds in three exact steps:
+
+1. Select which $k$ of the $N_b$ copies of $\hat d_1$ pair with which $k$ of the $N_b$ copies of $\hat c_2^\dagger$ ($\binom{N_b}{k}^2$ choices) and permute those $k$ pairings ($k!$ ways), giving factor $\binom{N_b}{k}^2 k! \beta^k$.
+2. Pair the remaining $N_b - k$ copies of $\hat d_1$ with $N_b - k$ of the $N_b$ copies of $\hat c_1^\dagger$ ($\binom{N_b}{N_b-k} = \binom{N_b}{k}$ choices for the target $\hat c_1^\dagger$ copies, and $(N_b-k)!$ permutations), giving factor $\binom{N_b}{k} (N_b - k)! \alpha^{N_b - k}$.
+3. Partition the $N_b$ copies of $\hat d_2$ into $k$ operators pairing with the remaining $k$ copies of $\hat c_1^\dagger$ and $N_b - k$ operators pairing with the remaining $N_b - k$ copies of $\hat c_2^\dagger$, contributing $\binom{N_b}{k} k! (N_b - k)! \tilde\beta^k (\alpha^*)^{N_b - k}$.
+
+Multiplying all combinatorial factors yields $\binom{N_b}{k}^4 [k!(N_b-k)!]^2 = (N_b!)^2 \binom{N_b}{k}^2$. Substituting Eq. (S29) ($\tilde\beta = \pm \beta^*$ for $\Theta^2 = \pm I$) therefore produces the exact permanent identity
+
+$$
+\langle \Phi_T^{(2)}(P_1, P_2) | \hat U(2\theta,0) | \Phi_T^{(2)}(P_1, P_2) \rangle
+    = \mathcal{N}^2 (N_b!)^2 \sum_{k=0}^{N_b} \binom{N_b}{k}^2 \left(\pm 1\right)^k |\alpha|^{2(N_b - k)} |\beta|^{2k}. \tag{S30}
+$$
+
+When $\Theta^2 = +I$, every summand in Eq. (S30) is strictly non-negative for all $N_b \ge 1$, completing the proof of Theorem 1.
+
+### III.C. Why $\Theta^2 = -I$ fails in bosonic projector QMC
+
+Unlike grand-canonical bosonic traces [96] and fermionic Kramers determinants [75, 80], an antiunitary symmetry with $\Theta^2 = -I$ ($U^{\mathsf{T}} = -U$) fails to enforce weight positivity in BPQMC for two algebraic reasons:
+
+1. *Single-orbital orthogonality:* For any vector $P \in \mathbb{C}^{N_{\mathrm{m}}}$ and antisymmetric $U$ ($U^{\mathsf{T}} = -U$), transposing the scalar $P^\dagger (\Theta P)$ yields
+
+   $$
+   P^\dagger (\Theta P) = \sum_{ij} P_i^* U_{ij} P_j^* = -\sum_{ij} P_j^* U_{ji} P_i^* = -P^\dagger (\Theta P) = 0, \tag{S31}
+   $$
+
+   so no vector can satisfy $P = \Theta P$.
+
+2. *Indefinite bosonic permanents:* In Eq. (S30), $\Theta^2 = -I$ supplies the alternating factor $(-1)^k$. For $N_b = 1$, the bosonic permanent evaluates to $|\alpha|^2 - |\beta|^2$, which turns strictly negative whenever cross-orbital propagation satisfies $|\beta| > |\alpha|$, whereas the corresponding $2\times 2$ fermionic Kramers determinant evaluates to $|\alpha|^2 + |\beta|^2 \ge 0$.
 
 ---
 
-## V. Droplet Scaling Derivation and Extended Phase-Diagram Analysis
+## IV. Exact-Diagonalization Benchmarks and Simulation Observables
 
-### V.A. Bogoliubov theory of compressible triangular-lattice droplets
+To validate our algorithm, we benchmark two-flavor BPQMC against fixed-sector exact diagonalization (ED) implemented via QuSpin [141] on periodic $3\times 3$ triangular and $2\times 2\times 3$ kagome clusters across both $U_1 > 0$ ($U_2 = 0$) and $U_2 < 0$ ($U_1 = 0$) [Fig. S1]. All runs use $t = 1$, Trotter step $\Delta\tau = 0.01$, and uniform trial orbitals $P_i = 1/\sqrt{N}$ ($N_b = 2, 3, 4$). For $U_1 > 0$ ($U_2 = 0$), projection lengths $2\theta = 128$ (triangular) and $2\theta = 256$ (kagome, resolving the small-gap flat-band manifold) eliminate excited-state contamination, while for $U_2 < 0$ ($U_1 = 0$) $2\theta = 128$ achieves full ground-state convergence. Across every particle sector and interaction channel, BPQMC agrees with ED within statistical uncertainties (residual Trotter discretization offsets at $\Delta\tau = 0.01$ are $\sim 10^{-3}$).
 
-> [!NOTE]
-> We derive the power-law droplet scaling Eq. (13) on the triangular lattice at $U_2 = 0$, $U_1 > 0$. Consider a self-bound droplet of linear diameter $\xi$ (area $A \sim \xi^2$ lattice sites) containing $N_{\mathrm{tot}} = 2N_b$ bosons at internal density $n_{\mathrm{eff}} \sim N_{\mathrm{tot}}/\xi^2 \gg 1$. Locally inside the droplet, the bosons condense into the frustrated band minimum $\boldsymbol{K}$ ($\varepsilon_{\boldsymbol{K}} = -3t$). Writing the relative-density operator in momentum space relative to $\boldsymbol{K}$ via $\hat d_{\boldsymbol{q}} = (\hat a_{\boldsymbol{K}+\boldsymbol{q}} - \hat b_{\boldsymbol{K}+\boldsymbol{q}})/\sqrt{2}$, the interaction $U_1 \sum_i (\hat n_{a,i} - \hat n_{b,i})^2$ expands in the Bogoliubov approximation around $n_a = n_b = n_{\mathrm{eff}}/2$ as
->
-> $$
-> \hat H_{\mathrm{Bog}} = \sum_{\boldsymbol{q} \neq 0} \left[ \left(\epsilon_{\boldsymbol{q}} + 2U_1 n_{\mathrm{eff}}\right) \hat d_{\boldsymbol{q}}^\dagger \hat d_{\boldsymbol{q}} + U_1 n_{\mathrm{eff}} \left(\hat d_{\boldsymbol{q}}^\dagger \hat d_{-\boldsymbol{q}}^\dagger + \hat d_{\boldsymbol{q}} \hat d_{-\boldsymbol{q}}\right) + U_1 n_{\mathrm{eff}} \right], \tag{S36}
-> $$
->
-> where $\epsilon_{\boldsymbol{q}} = \varepsilon_{\boldsymbol{K}+\boldsymbol{q}} - \varepsilon_{\boldsymbol{K}} \ge 0$ is the excitation energy above the band minimum. Note that the bare uncorrelated expectation value ($\langle \hat d_{\boldsymbol{q}}^\dagger \hat d_{\boldsymbol{q}} \rangle = 0$) is $E_{\mathrm{uncorr}} = \sum_{\boldsymbol{q} \neq 0} U_1 n_{\mathrm{eff}} \approx U_1 N_{\mathrm{tot}}$. Diagonalizing $\hat H_{\mathrm{Bog}}$ via a standard Bogoliubov transformation yields the gapped relative-density spectrum $\omega_{\boldsymbol{q}} = \sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})}$ and ground-state energy
->
-> $$
-> E_{\mathrm{Bog}} = E_{\mathrm{uncorr}} + \frac{1}{2} \sum_{\boldsymbol{q} \neq 0} \left( \sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}} \right). \tag{S37}
-> $$
->
-> In the strong-coupling droplet regime $U_1 n_{\mathrm{eff}} \gg t \ge \epsilon_{\boldsymbol{q}}$ across the Brillouin zone, expanding the square root gives
->
-> $$
-> \frac{1}{2}\left(\sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}}\right)
->     = -U_1 n_{\mathrm{eff}} + \sqrt{U_1 n_{\mathrm{eff}} \epsilon_{\boldsymbol{q}}} - \frac{1}{2}\epsilon_{\boldsymbol{q}} + O\!\left(\frac{\epsilon_{\boldsymbol{q}}^{3/2}}{\sqrt{U_1 n_{\mathrm{eff}}}}\right). \tag{S38}
-> $$
->
-> Summing over the $A \sim \xi^2$ modes localized inside the droplet, the leading $-U_1 n_{\mathrm{eff}}$ term cancels the bare interaction energy $E_{\mathrm{uncorr}} = U_1 N_{\mathrm{tot}}$, reflecting local number locking $\hat n_{a,i} \approx \hat n_{b,i}$ induced by quantum fluctuations. The first subleading term is positive and scales as
->
-> $$
-> E_{\mathrm{fluct}}(\xi) \sim \xi^2 \sqrt{t U_1 n_{\mathrm{eff}}} \sim \xi^2 \sqrt{t U_1 \frac{N_{\mathrm{tot}}}{\xi^2}} = \sqrt{t U_1 N_{\mathrm{tot}}}\, \xi, \tag{S39}
-> $$
->
-> which grows linearly with droplet diameter $\xi$ and acts as an effective confining pressure. Balancing this confining energy against the kinetic envelope energy $E_{\mathrm{kin}}(\xi) \sim t N_{\mathrm{tot}} / \xi^2$ required to localize $N_{\mathrm{tot}}$ bosons within radius $\xi$,
->
-> $$
-> \frac{\mathrm{d}}{\mathrm{d}\xi}\left( c_2 \frac{t N_{\mathrm{tot}}}{\xi^2} + c_1 \sqrt{t U_1 N_{\mathrm{tot}}}\,\xi \right) = 0, \tag{S40}
-> $$
->
-> produces the universal power-law scaling
->
-> $$
-> \xi \sim \left(\frac{t}{U_1}\right)^{1/6} N_{\mathrm{tot}}^{1/6}, \qquad
->     \mathrm{IPR} \sim \xi^{-2} \sim N_{\mathrm{tot}}^{-1/3}, \qquad
->     n_{\mathrm{eff}} = \frac{N_{\mathrm{tot}}}{\xi^2} \sim N_{\mathrm{tot}}^{2/3}, \tag{S41}
-> $$
->
-> demonstrating that the droplet is compressible ($n_{\mathrm{eff}}$ grows indefinitely with $N_{\mathrm{tot}}$) and independent of the ambient lattice size $L$. Table S2 summarizes empirical log-linear regressions $\ln \xi = c + \alpha \ln N_{\mathrm{tot}} - \beta \ln U_1$ across converged local-update droplet datasets ($\xi < 0.45 L$). At fine Trotter step $\Delta\tau = 0.001$ and $U_1 = 50$, the fitted exponent $\alpha = 0.1689 \pm 0.0024$ ($\mathrm{IPR} \sim N_{\mathrm{tot}}^{-0.3379 \pm 0.0048}$) agrees closely with $1/6$, while the joint multi-$U_1$ fit across $L \in \{18,\ldots,60\}$ gives $\alpha = 0.1782 \pm 0.0040$ and $\beta = 0.1584 \pm 0.0042$.
->
-> **TABLE.** Empirical power-law droplet scaling fits $\xi \propto N_{\mathrm{tot}}^{\alpha} U_1^{-\beta}$ ($\xi < 0.45L$) compared with the Bogoliubov prediction $\alpha = \beta = 1/6$.
+> **FIG. S1. Exact-diagonalization validation of BPQMC.** Open-symbol BPQMC means with standard-error bars match solid-line QuSpin ED curves for per-flavor boson numbers $N_b = 2, 3, 4$ ($t = 1$, $\Delta\tau = 0.01$). (a),(b) Triangular $3\times 3$ cluster at $U_2 = 0$ ($2\theta = 128$): kinetic energy per unit cell $E_{\mathrm{kin}}/L^2$ and superfluid structure factor $S_{\mathrm{SF}}(\boldsymbol{K})$ versus $U_1/t$. (c),(d) Kagome $2\times 2\times 3$ cluster: unit-cell double occupancy $\langle \hat N_{\mathrm{dbl}}\rangle/L^2$ versus $U_1/t$ ($U_2 = 0$, $2\theta = 256$) and $E_{\mathrm{kin}}/L^2$ versus $|U_2|/t$ ($U_1 = 0$, $2\theta = 128$).
 
-### V.B. Kagome flat-band hexagonal eigenstate and finite-particle crossover
+Denoting Monte Carlo averages over auxiliary fields by $\overline{\langle \cdots \rangle_\phi}$ and total site density by $\hat n_i = \hat n_{a,i} + \hat n_{b,i}$, the equal-time observables reported in Figs. 1–S3 are defined explicitly as:
 
-> [!NOTE]
-> On the kagome lattice with $t > 0$, the hopping matrix on each unit cell of three sublattices ($A, B, C$) produces three bands: two dispersive bands and one completely flat lowest band at $\varepsilon_{\min} = -2t$ [65], favoring pair superfluidity [66] at weak coupling. A normalized compact localized eigenstate (CLS) supported on the six sites of a single hexagon with alternating amplitudes $\psi_m = (-1)^m / \sqrt{6}$ ($m=1,\ldots,6$) satisfies exact destructive interference on every exterior site connected to the hexagon, because each exterior site touches two adjacent hexagon vertices carrying opposite signs $+1$ and $-1$. Consequently, $\hat H_0 |\psi_{\mathrm{hex}}\rangle = -2t |\psi_{\mathrm{hex}}\rangle$ exactly, with $\mathrm{IPR}_{\mathrm{hex}} = \sum_{m=1}^6 (1/6)^2 = 1/6$ and nearest-neighbor correlation $C_{\mathrm{NN}} = 1/6$. At large $U_1$ and $U_2 = 0$, placing all bosons into this six-site CLS minimizes the kinetic energy at $-2t N_{\mathrm{tot}}$ while concentrating density onto six sites to maximize local pair-locking and interaction energy savings. At small per-flavor boson numbers ($N_b \lesssim 27\text{--}36$ at $U_1 = 20$, i.e., $N_{\mathrm{tot}} \lesssim 54\text{--}72$), discrete Fock-state localization briefly favors an even tighter finite-size cluster ($C_{\mathrm{NN}} > 1/6$), which disappears systematically in favor of the $\mathrm{IPR} \approx 1/6$ hexagonal collapse as $L$ and $N_{\mathrm{tot}}$ increase toward the macroscopic regime. At moderate couplings $U_1 \le 1$, uniform PSF extends deep into high filling ($n \sim 2\times 10^4$, confirmed up to $L=48$ with $R_{\mathrm{PSF}}(\boldsymbol{\Gamma}) \approx 0.97\text{--}0.99$ and long-range $C_{\mathrm{PSF}}(r_{\max}) \sim n^2$). By contrast, in the high-density strong-coupling regime ($n \ge 10^3$, $U_1 \ge 10$) of the $L=12$ sweep, fixed-step local Metropolis proposals experience strong autocorrelation stiffness ($\tau_{\mathrm{int}} \sim 10^3\text{--}10^4$, acceptance $< 0.1$), making the vertical $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})=0.5$ boundary there a sampling-stiffness crossover. Turning on $U_2 < 0$ directly lowers the energy of concentrating all $N_{\mathrm{tot}}$ bosons onto one site by $U_2 N_{\mathrm{tot}}^2$, driving a sharp transition to single-site collapse ($\mathrm{IPR} \approx 1$, $C_{\mathrm{NN}} \approx 0$) once $|U_2| N_{\mathrm{tot}}$ exceeds the kinetic and hexagonal energy difference.
+$$
+E_{\mathrm{kin}} = t \sum_{\langle ij \rangle} \overline{\langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.} \rangle_\phi}, \qquad
+    \langle \hat N_{\mathrm{dbl}} \rangle = \sum_{i=1}^{N} \overline{\langle \hat n_{a,i} \hat n_{b,i} \rangle_\phi}, \tag{S32}
+$$
+
+$$
+C_{\mathrm{SF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \overline{\langle \hat a_i^\dagger \hat a_{i+\boldsymbol{r}} + \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \rangle_\phi}, \qquad
+    S_{\mathrm{SF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \overline{\langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j \rangle_\phi}, \tag{S33}
+$$
+
+$$
+C_{\mathrm{PSF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \overline{\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \hat a_{i+\boldsymbol{r}} \rangle_\phi}, \qquad
+    S_{\mathrm{PSF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \overline{\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle_\phi}, \tag{S34}
+$$
+
+$$
+C_{\mathrm{NN}} = \frac{1}{N_b^2} \sum_{\langle ij \rangle} \overline{\langle \hat n_{a,i} \hat n_{a,j} \rangle_\phi}, \qquad
+    R_{\mathcal{O}}(\boldsymbol{k}) = 1 - \frac{S_{\mathcal{O}}(\boldsymbol{k}+\delta\boldsymbol{k})}{S_{\mathcal{O}}(\boldsymbol{k})}, \tag{S35}
+$$
+
+where $\delta\boldsymbol{k}$ is the minimal reciprocal-lattice step from the ordering wave vector $\boldsymbol{k}$ (with $\boldsymbol{k} = \boldsymbol{K}$ for triangular single-particle SF and $\boldsymbol{k} = \boldsymbol{\Gamma}$ for kagome PSF). Shell-averaged radial profiles $C_{\mathrm{SF}}(r)$ and $C_{\mathrm{PSF}}(r)$ average over all pairs at minimal-image distance $r = \|\boldsymbol{r}\|_2$, and $\mathrm{IPR} = N_b^{-2}\sum_i \overline{\langle \hat n_{a,i}^2 \rangle_\phi}$ defines $\xi = \mathrm{IPR}^{-1/2}$ and $n_{\mathrm{eff}} = N_{\mathrm{tot}}/\xi^2$.
+
+---
+
+## V. Droplet Bogoliubov Theory, Kagome Collapse, and Extended Diagnostics
+
+### V.A. Bogoliubov derivation of compressible triangular-lattice droplets
+
+On the triangular lattice with frustrated hopping $t > 0$, the single-particle dispersion $\varepsilon_{\boldsymbol{k}} = t |1 + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_1} + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_2}|^2 - 3t$ attains its degenerate minimum $\varepsilon_{\min} = -3t$ at the zone corners $\pm\boldsymbol{K}$. In the uniform SF phase at weak $U_1$, interference between $\pm\boldsymbol{K}$ condensate amplitudes generates a weak $2\boldsymbol{K} = \boldsymbol{K}'$ density harmonic proportional to the superfluid order, while long projection ($2\theta = 1024$) confirms that no separate supersolid pocket intervenes between the uniform SF and the strong-coupling droplet phase.
+
+Inside a self-bound droplet of linear diameter $\xi$ (area $A \sim \xi^2$) containing $N_{\mathrm{tot}} = 2N_b$ bosons at internal density $n_{\mathrm{eff}} \sim N_{\mathrm{tot}}/\xi^2$, the bosons condense locally around $\boldsymbol{K}$ while strong relative-density repulsion ($U_1 n_{\mathrm{eff}} \gg t$) gaps out relative fluctuations. Writing momentum-space operators relative to $\boldsymbol{K}$ via $\hat a_{\boldsymbol{K}+\boldsymbol{q}}$ and $\hat b_{\boldsymbol{K}+\boldsymbol{q}}$, the symmetric and antisymmetric combinations $\hat s_{\boldsymbol{q}} = (\hat a_{\boldsymbol{K}+\boldsymbol{q}} + \hat b_{\boldsymbol{K}+\boldsymbol{q}})/\sqrt{2}$ and $\hat d_{\boldsymbol{q}} = (\hat a_{\boldsymbol{K}+\boldsymbol{q}} - \hat b_{\boldsymbol{K}+\boldsymbol{q}})/\sqrt{2}$ decouple at quadratic order around equal condensate occupations $n_a = n_b = n_{\mathrm{eff}}/2$. Expanding $U_1 \sum_i (\hat n_{a,i} - \hat n_{b,i})^2$ inside the droplet core to quadratic order in $\hat d_{\boldsymbol{q}}, \hat d_{\boldsymbol{q}}^\dagger$ ($\boldsymbol{q} \neq 0$) gives
+
+$$
+\hat H_{\mathrm{Bog}} = \sum_{\boldsymbol{q} \neq 0} \left[ \left(\epsilon_{\boldsymbol{q}} + 2U_1 n_{\mathrm{eff}}\right) \hat d_{\boldsymbol{q}}^\dagger \hat d_{\boldsymbol{q}} + U_1 n_{\mathrm{eff}} \left(\hat d_{\boldsymbol{q}}^\dagger \hat d_{-\boldsymbol{q}}^\dagger + \hat d_{\boldsymbol{q}} \hat d_{-\boldsymbol{q}}\right) + U_1 n_{\mathrm{eff}} \right], \tag{S36}
+$$
+
+where $\epsilon_{\boldsymbol{q}} = \varepsilon_{\boldsymbol{K}+\boldsymbol{q}} - \varepsilon_{\boldsymbol{K}} \ge 0$ and $E_{\mathrm{uncorr}} = \sum_{\boldsymbol{q} \neq 0} U_1 n_{\mathrm{eff}} \approx U_1 N_{\mathrm{tot}}$ is the bare uncorrelated interaction cost. Grouping conjugate momentum pairs $(\boldsymbol{q}, -\boldsymbol{q})$ into $2\times 2$ blocks and applying the bosonic Bogoliubov rotation $\hat d_{\boldsymbol{q}} = u_{\boldsymbol{q}} \hat\gamma_{\boldsymbol{q}} + v_{\boldsymbol{q}} \hat\gamma_{-\boldsymbol{q}}^\dagger$ with $u_{\boldsymbol{q}}^2 - v_{\boldsymbol{q}}^2 = 1$, $u_{\boldsymbol{q}}^2 + v_{\boldsymbol{q}}^2 = (\epsilon_{\boldsymbol{q}} + 2U_1 n_{\mathrm{eff}})/\omega_{\boldsymbol{q}}$, and $2u_{\boldsymbol{q}} v_{\boldsymbol{q}} = -2U_1 n_{\mathrm{eff}}/\omega_{\boldsymbol{q}}$ diagonalizes $\hat H_{\mathrm{Bog}}$ into quasiparticles of dispersion $\omega_{\boldsymbol{q}} = \sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})}$:
+
+$$
+\hat H_{\mathrm{Bog}} = \sum_{\boldsymbol{q} \neq 0} \omega_{\boldsymbol{q}} \hat\gamma_{\boldsymbol{q}}^\dagger \hat\gamma_{\boldsymbol{q}} + E_{\mathrm{uncorr}} + \frac{1}{2}\sum_{\boldsymbol{q} \neq 0} \left(\omega_{\boldsymbol{q}} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}}\right). \tag{S37}
+$$
+
+In the strong-coupling droplet regime $U_1 n_{\mathrm{eff}} \gg t \ge \epsilon_{\boldsymbol{q}}$, expanding $\omega_{\boldsymbol{q}}$ for small $\epsilon_{\boldsymbol{q}}/(U_1 n_{\mathrm{eff}})$ gives
+
+$$
+\frac{1}{2}\left(\sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}}\right)
+    = -U_1 n_{\mathrm{eff}} + \sqrt{U_1 n_{\mathrm{eff}} \epsilon_{\boldsymbol{q}}} - \frac{1}{2}\epsilon_{\boldsymbol{q}} + O\!\left(\frac{\epsilon_{\boldsymbol{q}}^{3/2}}{\sqrt{U_1 n_{\mathrm{eff}}}}\right). \tag{S38}
+$$
+
+Summing over the $A \sim \xi^2$ modes supported inside the droplet cancels $E_{\mathrm{uncorr}} = U_1 N_{\mathrm{tot}}$ identically and leaves the positive confining zero-point energy
+
+$$
+E_{\mathrm{fluct}}(\xi) \sim \xi^2 \sqrt{t U_1 n_{\mathrm{eff}}} \sim \xi^2 \sqrt{t U_1 \frac{N_{\mathrm{tot}}}{\xi^2}} = \sqrt{t U_1 N_{\mathrm{tot}}}\,\xi. \tag{S39}
+$$
+
+Balancing this linear confinement cost against the kinetic localization energy $E_{\mathrm{kin}}(\xi) \sim t N_{\mathrm{tot}}/\xi^2$ of the condensate envelope, $\frac{\mathrm{d}}{\mathrm{d}\xi}\left( c_2 t N_{\mathrm{tot}}/\xi^2 + c_1 \sqrt{t U_1 N_{\mathrm{tot}}}\,\xi \right) = 0$, produces the compressible power-law scaling of Eq. (6), $\xi \sim (t/U_1)^{1/6} N_{\mathrm{tot}}^{1/6}$, $\mathrm{IPR} \sim N_{\mathrm{tot}}^{-1/3}$, and $n_{\mathrm{eff}} \sim N_{\mathrm{tot}}^{2/3}$.
+
+> **FIG. S2. Extended triangular-lattice droplet scaling and collapse diagnostics ($t=1$).** (a) Lattice-size independence of the droplet extent $\xi$ versus $N_{\mathrm{tot}}$, comparing $L=30$ (open symbols) with $L=60$ (filled symbols) at $U_1=5, 10$ against the $N_{\mathrm{tot}}^{1/6}$ Bogoliubov slope (dashed line). (b) Rescaled effective internal density $n_{\mathrm{eff}}(U_1/t)^{-1/3}$ versus $N_{\mathrm{tot}}$ across $L \in \{18,\ldots,60\}$ and $U_1 \in \{5,10,50,100\}$, confirming compressible $N_{\mathrm{tot}}^{2/3}$ scaling (dashed line). (c) Finite-size crossover of $R_{\mathrm{SF}}(\boldsymbol{K})$ at $n=2$ ($2\theta=1024$, $L=12\text{--}42$). (d) Droplet extent $\xi$ versus $N_{\mathrm{tot}}$ at $U_2 = -10^{-3} U_1$ ($L=18$), showing compression into Single-Site Collapse ($\xi \to 1$) above a critical particle number.
+
+Figure S2(a) demonstrates that for fixed $N_{\mathrm{tot}}$ and $U_1$ the droplet extent $\xi$ collapses identically between $L=30$ and $L=60$ ($\xi \ll L$), confirming a genuinely self-bound state independent of ambient lattice size, while Fig. S2(b) confirms the $n_{\mathrm{eff}} \propto N_{\mathrm{tot}}^{2/3}$ compressibility across $L \in \{18,\ldots,60\}$ and $U_1 \in \{5,10,50,100\}$. Fitting $\ln\xi = c + \alpha\ln N_{\mathrm{tot}} - \beta\ln U_1$ across converged droplet data ($\xi < 0.45L$, $N_{\mathrm{tot}} \in [10^3, 10^5]$) yields $\alpha = 0.169(2)$ ($\mathrm{IPR} \sim N_{\mathrm{tot}}^{-0.338(5)}$) at $U_1 = 50$ ($\Delta\tau = 0.001$), $\alpha = 0.178(3)$ at $U_1 = 5$, $\alpha = 0.179(4)$ at $U_1 = 10$, $\alpha = 0.181(12)$ at $U_1 = 100$, a joint multi-$U_1$ fit $\alpha = 0.178(4)$ and $\beta = 0.158(4)$, and an $L=21$ ($\Delta\tau = 0.005$, $U_1 \ge 20$) fit $\alpha = 0.169(6)$ and $\beta = 0.196(7)$, all clustering around the analytical $1/6$ scaling exponents.
+
+This energy balance also clarifies the finite-size crossover between the Uniform SF and Superfluid Droplet regimes. Substituting $\xi \sim (t/U_1)^{1/6} N_{\mathrm{tot}}^{1/6}$ into $E_{\mathrm{kin}} + E_{\mathrm{fluct}}$ gives an excess droplet energy above $-3t N_{\mathrm{tot}}$ scaling as $E_{\mathrm{drop}} \sim (t U_1)^{1/3} N_{\mathrm{tot}}^{2/3}$, whereas a weak-coupling uniform SF ($U_1 n \ll t$) carries bare interaction cost $E_{\mathrm{SF}} \sim U_1 N_{\mathrm{tot}}$ (and in the strong-coupling uniform limit $U_1 n \gg t$, zero-point cost $L^2 \sqrt{t U_1 n} = L \sqrt{t U_1 N_{\mathrm{tot}}} > E_{\mathrm{drop}}$ whenever $\xi < L$). Comparing $E_{\mathrm{drop}}$ with $E_{\mathrm{SF}}$ and enforcing the self-bound condition $\xi \ll L$ shows that droplet formation becomes energetically favorable above $U_1 / t \sim \max(N_{\mathrm{tot}}^{-1/2},\, N_{\mathrm{tot}}/L^6)$ on a finite lattice of linear size $L$. At fixed density $n = N_{\mathrm{tot}}/L^2$, the crossover scale $U_{1,c}(L) \propto L^{-1}$ decreases systematically as system size grows, explaining the downward shift of $R_{\mathrm{SF}}(\boldsymbol{K})$ in Fig. S2(c) ($L = 12\text{--}42$) and leaving open whether a finite critical $U_{1,c} > 0$ survives or vanishes in the asymptotic $L \to \infty$ limit. Adding weak attractive $U_2 = -10^{-3} U_1$ drives droplets into single-site collapse ($\xi \to 1$) once $|U_2|N_{\mathrm{tot}}$ overcomes the kinetic scale [Fig. S2(d)].
+
+### V.B. Kagome flat-band collapse and extended finite-size diagnostics
+
+On the kagome lattice with $t > 0$, diagonalizing the three-sublattice hopping matrix yields two dispersive bands above a strictly dispersionless lowest band at $\varepsilon_{\min} = -2t$ [114]. A normalized compact localized eigenstate (CLS) occupying the six perimeter sites of one hexagon with alternating amplitudes $\psi_m = (-1)^m / \sqrt{6}$ ($m = 1,\ldots,6$) cancels hopping onto every exterior triangle identically, satisfying $\hat H_0 |\psi_{\mathrm{hex}}\rangle = -2t |\psi_{\mathrm{hex}}\rangle$ with $\mathrm{IPR} = 1/6$ and $C_{\mathrm{NN}} = 1/6$. Condensing all $N_{\mathrm{tot}}$ bosons into one six-site CLS minimizes kinetic energy while concentrating density onto six sites to suppress relative-density fluctuations, stabilizing hexagonal collapse above weak-coupling PSF.
+
+> **FIG. S3. Extended kagome-lattice finite-size, finite-$N_b$, and $U_2$ diagnostics ($t=1$).** (a) Dilute filling $n = 1/18$ finite-size crossover of $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ for $L=6\text{--}36$. (b) Nearest-neighbor correlation $C_{\mathrm{NN}}$ versus filling $n$ at $L=12$ for $U_1 \in \{1,10,100,1000\}$, illustrating the small-$N_b$ cluster peak ($C_{\mathrm{NN}} > 1/6$) relaxing onto the $C_{\mathrm{NN}} = 1/6$ hexagonal CLS plateau (dashed line) before entering the high-$n$ sampling-stiffness regime. (c) Downward shift of the PSF boundary $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ at $n=2$ ($L=12$) with increasing attractive $|U_2|/U_1$. (d) Cut along $U_1 = 0.1$ at $n=2$ ($L=12$) tracking $\mathrm{IPR}$ and $C_{\mathrm{NN}}$ from Hexagonal Collapse ($1/6$) to Single-Site Collapse ($\mathrm{IPR} \to 1$, $C_{\mathrm{NN}} \to 0$).
+
+Figure S3 summarizes the extended kagome diagnostics supporting Figs. 2 and 3. Even at dilute filling $n = 1/18$ [Fig. S3(a)], $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ sharpens cleanly with increasing $L = 6\text{--}36$ from PSF to Hexagonal Collapse. Across filling $n$ at $L=12$ [Fig. S3(b)], small particle numbers ($N_b \lesssim 27\text{--}36$) temporarily favor tighter few-site clustering ($C_{\mathrm{NN}} > 1/6$) before locking squarely onto the $C_{\mathrm{NN}} = 1/6$ CLS plateau over nearly three decades in filling; the drop at $n \ge 10^3, U_1 \ge 10$ reflects slow relaxation from the uniform trial state under fixed-step local updates ($\tau_{\mathrm{int}} \sim 10^3\text{--}10^4$), whereas at moderate $U_1 \le 1$ finite-size scans up to $L=48$ confirm genuine high-$n$ PSF [Fig. 2(e) inset]. Turning on attractive $U_2 < 0$ shifts the PSF boundary downward [Fig. S3(c)] and drives Hexagonal Collapse into Single-Site Collapse ($\mathrm{IPR} \to 1$, $C_{\mathrm{NN}} \to 0$) [Fig. S3(d)].

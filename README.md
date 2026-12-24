@@ -1,41 +1,52 @@
-# Sign-problem-free Bosonic Projector Quantum Monte Carlo
+# Sign-Problem-Free Bosonic Projector Quantum Monte Carlo
 
 **Yin-Kai Yu, Zhong-Chao Wei, and Zi-Xiang Li**
 
 [BPQMC software](https://github.com/YinkaiYu/BPQMC) ·
 [Related BAFQMC preprint](https://arxiv.org/abs/2610.31541)
 
-Zero-temperature simulations of frustrated interacting bosons face both the
-quantum Monte Carlo (QMC) sign problem and strict thermal trace-convergence
-chemical-potential bounds in grand-canonical bosonic auxiliary-field QMC.
-This work develops sign-problem-free bosonic projector QMC (BPQMC) at fixed
-particle number using rank-1 and rank-2 product trial wave functions, reducing
-the per-slice scaling from $O(N^3)$ to $O(N^2)$ and establishing the general
-time-reversal symmetry ($\Theta^2 = +I$) sign-free criterion. Using this
-framework, we map the ground-state phase diagrams of two-flavor frustrated
-Bose-Hubbard models on the triangular lattice (up to $60\times 60$ sites) and
-the kagome lattice (up to $36\times 36\times 3$ sites), uncovering compressible
-superfluid droplets on the triangular lattice and a pair-superfluid to
-hexagonal-collapse transition on the kagome lattice.
+Unbiased zero-temperature simulations of frustrated interacting bosons face an
+exponential sign problem in world-line representations and steep algorithmic
+scaling in auxiliary-field methods. This work formulates sign-problem-free
+bosonic projector quantum Monte Carlo (BPQMC) at fixed particle number using
+rank-1 and rank-2 product trial wave functions, reducing per-sweep matrix
+operations to $O(N_{\tau} N^{2})$ vector propagation and proving that
+time-reversal symmetry with $\Theta^{2} = +I$ guarantees strictly non-negative
+configuration weights, including general cross-flavor couplings governed by
+bosonic permanents. Applying BPQMC to two-flavor frustrated Bose-Hubbard
+models on the triangular lattice (up to $60 \times 60$ sites) and the kagome
+lattice (up to $36 \times 36 \times 3$ sites) uncovers compressible self-bound
+superfluid droplets with universal power-law scaling on the triangular lattice
+and a transition from charge-$4e$-like pair superfluidity to flat-band
+hexagonal and single-site collapse on the kagome lattice.
+
+This repository contains the PRL manuscript and Supplemental Material,
+publication figures, research notes and data inventories, and self-contained
+reproduction scripts and archived datasets. For using and extending the
+Fortran/MPI solver, visit the dedicated
+[BPQMC software repository](https://github.com/YinkaiYu/BPQMC).
 
 ## Read and explore
 
 | Content | Location |
 |---|---|
 | Main manuscript | [main.tex](main.tex) |
-| Supplemental Material, compiled with the manuscript | [SM.tex](SM.tex) |
+| Supplemental Material (compiled with `main.tex`; includes Figs. S1--S3) | [SM.tex](SM.tex) |
 | Bibliography | [references.bib](references.bib) |
-| Publication figures | [figures/](figures/) |
-| Repository documentation & notation map | [docs/](docs/README.md) |
+| Publication and SM figures (`triangular_phase.pdf`, `kagome_phase.pdf`, `kagome_collapse.pdf`, `benchmark.pdf`, `sm_triangular.pdf`, `sm_kagome.pdf`) | [figures/](figures/) |
+| Repository documentation & canonical notation map | [docs/](docs/README.md) |
 | Interactive Markdown review mirrors | [review/](review/README.md) |
-| Self-contained data, ED checks, and plotting | [reproducibility/](reproducibility/README.md) |
-| Research notes and derivations | [note/](note/README.md) |
-| Sanitized data inventory & literature audits | [research/](research/README.md) |
+| Self-contained data, ED checks, and plotting scripts | [reproducibility/](reproducibility/README.md) |
+| Computational resource & validation guides | [RESOURCES.md](reproducibility/RESOURCES.md) · [VALIDATION.md](reproducibility/VALIDATION.md) |
+| Structured research notes and derivations | [note/](note/README.md) |
+| Sanitized dataset inventory & title positioning | [research/](research/README.md) |
+| Standalone Fortran/MPI simulation software | [YinkaiYu/BPQMC](https://github.com/YinkaiYu/BPQMC) |
 
 ## Build the paper
 
 Builds use Linux or WSL with TeX Live (`latexmk`, `pdflatex`, `bibtex`, REVTeX 4.2).
-See [the manuscript guide](docs/manuscript.md) for dependencies and review diffs.
+See [the manuscript guide](docs/manuscript.md) for dependencies, sequential build
+discipline, PRL word counts, and review synchronization.
 
 From the repository root on Linux/WSL:
 
@@ -50,9 +61,24 @@ From native Windows PowerShell with WSL installed:
 ```
 
 The compiled PDF is written to `pdf/main.pdf` and includes both the main text
-and Supplemental Material.
+and Supplemental Material. To check the APS PRL equivalent word count and
+refresh the KaTeX review mirrors after compiling:
 
-## Reproduce figures and ED checks
+```bash
+python3 scripts/count-prl-words.py
+python3 scripts/sync-review.py
+```
+
+## Reproduce figures, data checks, and ED benchmarks
+
+The repository ships curated processed phase-diagram datasets, scaling tables,
+correlation snapshots, and exact-diagonalization (ED) reference data under
+`reproducibility/data/`. All datasets and scripts follow canonical notation
+($t > 0$, $U_1 \ge 0$ for $(\hat n_a - \hat n_b)^2$, $U_2 \le 0$ for
+$(\hat n_a + \hat n_b)^2$). See [reproducibility/README.md](reproducibility/README.md)
+for data provenance, figure mapping, and canonical-to-legacy cross-references.
+
+### Redraw publication and SM figures
 
 With Python 3.11 or newer:
 
@@ -61,12 +87,63 @@ python3 -m pip install -r reproducibility/requirements.txt
 python3 reproduce.py --mode plot
 ```
 
-See [reproducibility/README.md](reproducibility/README.md) for exact-diagonalization
-benchmarks (`--mode ed`), optional live-solver verification (`--bpqmc-root`),
-and canonical `U1`/`U2` dataset conventions.
+This regenerates the main-text figures (`figures/triangular_phase.pdf` as Fig. 1,
+`figures/kagome_phase.pdf` as Fig. 2, `figures/kagome_collapse.pdf` as Fig. 3)
+and Supplemental Material figures (`figures/benchmark.pdf` as Fig. S1,
+`figures/sm_triangular.pdf` as Fig. S2, `figures/sm_kagome.pdf` as Fig. S3)
+from the archived datasets under `reproducibility/data/`.
+
+### Validate data schemas and run ED cross-checks
+
+Validate all archived CSV, JSON, and NPZ files against the canonical schema:
+
+```bash
+python3 reproduce.py --mode check
+```
+
+Run small-cluster QuSpin exact-diagonalization checks (requires `quspin`, see
+`reproducibility/requirements-ed.txt`), optionally cross-checking against a local
+[BPQMC](https://github.com/YinkaiYu/BPQMC) checkout:
+
+```bash
+python3 -m pip install -r reproducibility/requirements-ed.txt
+python3 reproduce.py --mode ed
+python3 reproduce.py --mode ed --bpqmc-root /path/to/BPQMC
+```
+
+Run `python3 reproduce.py --mode all` to execute `--mode check`, `--mode ed`,
+and `--mode plot` sequentially. Consult [reproducibility/RESOURCES.md](reproducibility/RESOURCES.md)
+and [reproducibility/VALIDATION.md](reproducibility/VALIDATION.md) for runtime
+requirements, estimator definitions, and archived sampling-stiffness notes.
+
+## Citation
+
+If you use this manuscript, data archive, or reproduction package in your
+research, please cite this work (see also [CITATION.cff](CITATION.cff)):
+
+```bibtex
+@misc{yu2026bpqmc,
+  title  = {Sign-Problem-Free Bosonic Projector Quantum Monte Carlo},
+  author = {Yin-Kai Yu and Zhong-Chao Wei and Zi-Xiang Li},
+  year   = {2026},
+  url    = {https://github.com/YinkaiYu/BPQMC-paper}
+}
+```
+
+For the companion Fortran/MPI solver repository, please also cite
+[YinkaiYu/BPQMC](https://github.com/YinkaiYu/BPQMC).
+
+## Questions and contributions
+
+Questions, corrections, and suggestions about the manuscript or its reproduction
+materials are welcome through this repository's
+[issues](https://github.com/YinkaiYu/BPQMC-paper/issues) and pull requests.
+For solver development, new models, or new observables, visit
+[YinkaiYu/BPQMC](https://github.com/YinkaiYu/BPQMC).
 
 ## License
 
-The reproduction scripts (`reproduce.py`, `reproducibility/`, `scripts/`) are
-released under the [MIT license](LICENSE). This software license does not
+The reproduction scripts and utilities (`reproduce.py`, `reproducibility/`,
+`scripts/`) are released under the [MIT license](LICENSE). External
+dependencies retain their own licenses. This software license does not
 relicense the manuscript text, bibliography, or publication figures.

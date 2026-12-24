@@ -4,7 +4,7 @@ description: >-
   Research, draft, and revise the BPQMC PRL manuscript and lecture-note
   Supplemental Material with canonical U1/U2 notation, complete rank-1/rank-2
   and TRS (Theta^2 = +I) proofs, verified citations, and synchronized KaTeX
-  review mirrors.
+  bilingual review mirrors.
 metadata:
   compatibility: codex opencode antigravity
 ---

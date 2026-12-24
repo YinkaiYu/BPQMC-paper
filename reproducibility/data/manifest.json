@@ -39,6 +39,6 @@
     "kagome/kag_varyL_U1_0.001_n20.npz": "Kagome finite-size scan (L = 6..48) inside the PSF phase at U1 = 0.001, n = 20 (U2 = 0).",
     "kagome/kag_varyL_U1_0.1_n2e4.npz": "Kagome finite-size scan (L = 6..48) in the high-density PSF regime at U1 = 0.1, n = 20000 (U2 = 0).",
     "kagome/kag_varyL_U1_1_n2e3.npz": "Kagome finite-size scan (L = 6..48) at U1 = 1.0, n = 2000 (U2 = 0).",
-    "kagome/kag_corr_snapshots.npz": "Binned real-space & momentum-space correlation snapshots (PSF and Hexagonal Collapse)."
+    "kagome/kag_corr_snapshots.npz": "Binned real-space & momentum-space correlation snapshots (L=12, 36, 48 PSF and L=12 Hexagonal Collapse)."
   }
 }
