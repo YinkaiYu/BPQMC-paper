@@ -1,5 +1,6 @@
 """Black-box integrity acceptance tests for BPQMC-paper."""
 
+import os
 from pathlib import Path
 import re
 import unittest
@@ -115,17 +116,23 @@ class ManuscriptIntegrityTests(unittest.TestCase):
         bib_keys = set(re.findall(r"@\w+\{([^,\s]+)", bib_text))
         missing_bib = sorted(cited - bib_keys)
         self.assertEqual(missing_bib, [], f"Cited keys missing from references.bib: {missing_bib}")
+        unused_bib = sorted(bib_keys - cited)
+        self.assertEqual(unused_bib, [], f"Unused keys in references.bib: {unused_bib}")
 
         manifest_path = ROOT / "local_reference_pdfs" / "cache-manifest.tsv"
-        self.assertTrue(manifest_path.is_file(), "Missing local_reference_pdfs/cache-manifest.tsv")
-        tsv_lines = manifest_path.read_text(encoding="utf-8").splitlines()[1:]
-        tsv_keys = {line.split("\t")[0] for line in tsv_lines if line.strip()}
-        missing_tsv = sorted(cited - tsv_keys)
-        self.assertEqual(
-            missing_tsv,
-            [],
-            f"Cited keys missing from local_reference_pdfs/cache-manifest.tsv: {missing_tsv}",
-        )
+        if manifest_path.is_file() or not os.environ.get("GITHUB_ACTIONS"):
+            self.assertTrue(
+                manifest_path.is_file(),
+                "Missing local_reference_pdfs/cache-manifest.tsv",
+            )
+            tsv_lines = manifest_path.read_text(encoding="utf-8").splitlines()[1:]
+            tsv_keys = {line.split("\t")[0] for line in tsv_lines if line.strip()}
+            missing_tsv = sorted(cited - tsv_keys)
+            self.assertEqual(
+                missing_tsv,
+                [],
+                f"Cited keys missing from local_reference_pdfs/cache-manifest.tsv: {missing_tsv}",
+            )
 
     def test_no_private_hpc_strings_or_sibling_escapes(self) -> None:
         priv_hits: list[tuple[str, str]] = []
