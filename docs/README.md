@@ -5,6 +5,10 @@ contracts, reproduction tools, and research materials in `BPQMC-paper`.
 
 ## Quick Orientation (New Sessions & Multi-Agent Workflows)
 
+- [Author Philosophy & AI Alignment Constitution](../research/AUTHOR_PHILOSOPHY.md):
+  complete Day-1 synthesis of scientific stature, storytelling, strategic
+  referee-inclusive citations, visual & schematic laws, dirty-data curation,
+  and one-prompt reproducibility.
 - [Live project state & figure/data ledger](../research/PROJECT_STATE.md):
   30-second cross-session snapshot of manuscript baseline, figure-to-dataset
   provenance, active `REQ-*` HPC campaigns, and settled vs. open physics.

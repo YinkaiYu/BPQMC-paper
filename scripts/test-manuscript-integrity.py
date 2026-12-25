@@ -205,17 +205,113 @@ class ManuscriptIntegrityTests(unittest.TestCase):
 
     def test_skill_mirrors_and_project_state_present(self) -> None:
         state_file = ROOT / "research" / "PROJECT_STATE.md"
+        phil_file = ROOT / "research" / "AUTHOR_PHILOSOPHY.md"
+        ledger_file = ROOT / "research" / "FEEDBACK_LEDGER.md"
         self.assertTrue(state_file.is_file(), "Missing research/PROJECT_STATE.md live dashboard")
+        self.assertTrue(phil_file.is_file(), "Missing research/AUTHOR_PHILOSOPHY.md constitution")
+        self.assertTrue(ledger_file.is_file(), "Missing research/FEEDBACK_LEDGER.md ledger")
+
+        for doc_rel in ("AGENTS.md", "CLAUDE.md", ".github/copilot-instructions.md"):
+            doc_txt = (ROOT / doc_rel).read_text(encoding="utf-8")
+            self.assertIn("AUTHOR_PHILOSOPHY.md", doc_txt, f"{doc_rel} must link AUTHOR_PHILOSOPHY.md")
+
         agents_skills = sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
         self.assertGreaterEqual(len(agents_skills), 2)
         for sk in agents_skills:
+            sk_txt = sk.read_text(encoding="utf-8")
+            self.assertIn("AUTHOR_PHILOSOPHY.md", sk_txt, f"{sk.name} must link AUTHOR_PHILOSOPHY.md")
             mirror = ROOT / ".codex" / "skills" / sk.parent.name / "SKILL.md"
             self.assertTrue(mirror.is_file(), f"Missing .codex mirror for skill {sk.parent.name}")
             self.assertEqual(
-                sk.read_text(encoding="utf-8"),
+                sk_txt,
                 mirror.read_text(encoding="utf-8"),
                 f"Skill drift between .agents and .codex for {sk.parent.name}",
             )
+
+    def test_every_sm_subsection_has_verified_citations(self) -> None:
+        """Enforce equal citation rigor in SM.tex: zero citation-free subsections and rich Section V backing."""
+        sm_tex = _uncomment_tex((ROOT / "SM.tex").read_text(encoding="utf-8"))
+        sec_blocks = re.split(r"(?=\\section\{)", sm_tex)
+        empty_subsecs: list[str] = []
+        thin_model_subsecs: list[tuple[str, int]] = []
+
+        for sec_block in sec_blocks:
+            sec_m = re.match(r"\\section\{([^}]+)\}", sec_block)
+            sec_title = sec_m.group(1) if sec_m else ""
+            is_models_sec = "Representative Frustrated Quantum Models" in sec_title
+            sub_blocks = re.split(r"(?=\\subsection\{)", sec_block)
+            for sub in sub_blocks[1:]:
+                sub_m = re.match(r"\\subsection\{([^}]+)\}", sub)
+                sub_title = sub_m.group(1) if sub_m else "unknown"
+                keys: set[str] = set()
+                for cm in re.finditer(r"\\cite\{([^}]+)\}", sub):
+                    for k in cm.group(1).split(","):
+                        if k.strip():
+                            keys.add(k.strip())
+                if not keys:
+                    empty_subsecs.append(f"{sec_title} -> {sub_title}")
+                if is_models_sec and len(keys) < 8:
+                    thin_model_subsecs.append((sub_title, len(keys)))
+
+        self.assertEqual(empty_subsecs, [], f"SM subsections with zero citations: {empty_subsecs}")
+        self.assertEqual(
+            thin_model_subsecs,
+            [],
+            f"SM Section V model subsections need >=8 verified citations each: {thin_model_subsecs}",
+        )
+
+    def test_no_set_notation_parameter_lists(self) -> None:
+        """Ban lab-report set-membership parameter dumps such as L \\in \\{18,...,60\\}."""
+        pat = re.compile(r"\\in\s*\\\{[^}\n]*,[^}\n]*\\\}")
+        hits: list[tuple[str, int, str]] = []
+        for tex_name in ("main.tex", "SM.tex"):
+            tex = _uncomment_tex((ROOT / tex_name).read_text(encoding="utf-8"))
+            for lineno, line in enumerate(tex.splitlines(), 1):
+                # Allow mathematical edge index sets like e \in \{(12),(34)\} or \sigma \in \{a,b\}
+                for m in pat.finditer(line):
+                    snippet = m.group(0)
+                    if re.search(r"\d+\s*,\s*\d+", snippet) and "(" not in snippet:
+                        hits.append((tex_name, lineno, snippet))
+        self.assertEqual(hits, [], f"Set-notation numeric parameter lists found: {hits}")
+
+    def test_figure_and_schematic_visual_contracts(self) -> None:
+        """Mechanically enforce author figure aesthetics and 1:1 print-scale schematic sizing."""
+        plot_py = (ROOT / "reproducibility" / "plot_figures.py").read_text(encoding="utf-8")
+        self.assertNotIn(".set_title(", plot_py, "Subplot titles (.set_title) are banned across all figures")
+        self.assertNotIn("axhline(0.5", plot_py, "Arbitrary R=0.5 heuristic reference lines are banned")
+        self.assertNotIn('cmap="inferno"', plot_py, "Dark inferno phase-diagram colormap is banned")
+        self.assertNotIn("(PSF)", plot_py, "Parenthetical acronym definitions inside plots are banned")
+        for banned_word in ("Total filling", "Distance ", "Boson number"):
+            self.assertNotIn(banned_word, plot_py, f"Prose axis label '{banned_word}' is banned")
+
+        # Verify every SM model schematic function uses print-legible font sizes >= 7.4 pt
+        for m_fn in re.finditer(r"def (draw_sm_model_\w+)\([^)]*\)[\s\S]*?(?=\ndef |\Z)", plot_py):
+            fn_name, body = m_fn.group(1), m_fn.group(0)
+            for fm in re.finditer(r"fontsize\s*=\s*([0-9.]+)", body):
+                fs = float(fm.group(1))
+                self.assertGreaterEqual(
+                    fs, 7.4, f"Schematic {fn_name} has small fontsize={fs} (< 7.4 pt at 1:1 print scale)"
+                )
+
+        # Verify 1:1 print-scale match between plot_figures.py figsize width and SM.tex \includegraphics width
+        fn_widths: dict[str, float] = {}
+        fn_map = dict(re.findall(r'\("(sm_[^"]+\.pdf)",\s*(?:lambda\s+\w+:\s*)?(draw_sm_\w+)', plot_py))
+        for pdf_name, fn_name in fn_map.items():
+            m_sz = re.search(rf"def {fn_name}\b[\s\S]*?figsize=\(\s*([0-9.]+)\s*,", plot_py)
+            if m_sz:
+                fn_widths[f"figures/{pdf_name}"] = float(m_sz.group(1))
+
+        sm_tex = _uncomment_tex((ROOT / "SM.tex").read_text(encoding="utf-8"))
+        for inc_m in re.finditer(r"\\includegraphics\[width=([0-9.]*)\\linewidth\]\{(figures/sm_[^}]+)\}", sm_tex):
+            frac_str, fig_rel = inc_m.group(1), inc_m.group(2)
+            frac = float(frac_str) if frac_str else 1.0
+            rendered_in = frac * 7.05
+            if fig_rel in fn_widths:
+                ratio = rendered_in / fn_widths[fig_rel]
+                self.assertTrue(
+                    0.88 <= ratio <= 1.12,
+                    f"{fig_rel} rendered at {rendered_in:.2f} in vs figsize {fn_widths[fig_rel]:.2f} in (ratio={ratio:.2f})",
+                )
 
 
 if __name__ == "__main__":

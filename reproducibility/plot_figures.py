@@ -6,11 +6,20 @@ curated datasets in ``reproducibility/data/``:
   Main text:
     - figures/triangular_phase.pdf (Fig. 1: triangular phase diagrams, 2D superfluid droplet, radial contrast, multi-L scaling & strong-coupling collapse)
     - figures/kagome_phase.pdf     (Fig. 2: kagome IPR phase diagrams, momentum & real-space PSF order, multi-L scaling & flat-band hexagonal collapse mechanism)
-  Supplemental Material:
-    - figures/benchmark.pdf        (Fig. S1: BPQMC vs. QuSpin ED benchmarks)
-    - figures/sm_bands.pdf         (Fig. S2: Frustrated single-boson dispersions and pair-channel frustration lifting)
-    - figures/sm_triangular.pdf    (Fig. S3: triangular L=30..60 independence, compressibility collapse, 2D droplet density, 1/L SF scaling, 2D +-K BZ structure factor & U2 collapse)
-    - figures/sm_kagome.pdf        (Fig. S4: kagome 1/L PSF thermodynamic-limit scaling, 2D hexagonal collapse QMC map, dilute L-scaling, converged C_NN plateau & U2 cuts)
+  Supplemental Material (13 spacious subsection-inline figures):
+    - figures/sm_benchmark.pdf        (Fig. S1: BPQMC vs. QuSpin ED benchmarks)
+    - figures/sm_tri_uniform.pdf      (Fig. S2: triangular +-K dispersion, 2D BZ Bragg structure factor & 1/L SF scaling)
+    - figures/sm_tri_droplet.pdf      (Fig. S3: 2D droplet density correlation, L=30..60 independence & compressibility collapse)
+    - figures/sm_tri_u2.pdf           (Fig. S4: attractive-U2 droplet compression into single-site collapse)
+    - figures/sm_kag_bands.pdf        (Fig. S5: kagome flat-band single-boson vs. inverted ab-pair dispersion)
+    - figures/sm_kag_psf.pdf          (Fig. S6: kagome 1/L PSF thermodynamic-limit scaling & dilute L-scaling)
+    - figures/sm_kag_hex.pdf          (Fig. S7: 2D hexagonal collapse QMC map & C_NN = 1/6 plateau)
+    - figures/sm_kag_u2.pdf           (Fig. S8: attractive-U2 PSF boundary shift & hexagonal-to-single-site cut)
+    - figures/sm_model_ring.pdf       (Fig. S9: square-plaquette ring exchange & 2D Bose-metal Bose surfaces)
+    - figures/sm_model_biqh.pdf       (Fig. S10: opposite-flux Raman lattice & sigma_xy=2 BIQH edge currents)
+    - figures/sm_model_bilayer.pdf    (Fig. S11: co-aligned out-of-plane dipolar & moire excitonic bilayers)
+    - figures/sm_model_bond.pdf       (Fig. S12: correlated bond pair co-hopping & frustrated antiferromagnetic XY exchange)
+    - figures/sm_model_pyrochlore.pdf (Fig. S13: 3D pyrochlore corner-sharing tetrahedra flat-band localized state)
 """
 
 from __future__ import annotations
@@ -21,7 +30,7 @@ import pathlib
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import PowerNorm, TwoSlopeNorm
+from matplotlib.colors import FuncNorm, LinearSegmentedColormap, PowerNorm, TwoSlopeNorm
 from matplotlib.patches import Circle, FancyArrowPatch, Polygon
 from matplotlib.ticker import LogFormatterMathtext, LogLocator, NullFormatter
 from matplotlib.transforms import ScaledTranslation
@@ -174,13 +183,18 @@ def _extract_mgkm_path(z: np.lib.npyio.NpzFile, pfx: str, L: int) -> tuple[np.nd
 
 
 def _draw_sphere(ax: plt.Axes, x: float, y: float, r: float,
-                 core_color: str, rim_color: str, zorder: int = 5) -> None:
-    """Draw a clean 3D-shaded lattice site sphere."""
+                 core_color: str, rim_color: str, zorder: int = 5,
+                 labeled: bool = False) -> None:
+    """Draw a clean 3D-shaded lattice site sphere without obscuring centered white glyphs."""
     ax.add_patch(Circle((x, y), r, facecolor=rim_color, edgecolor="none", zorder=zorder))
-    ax.add_patch(Circle((x - 0.14 * r, y + 0.14 * r), 0.72 * r,
-                        facecolor=core_color, edgecolor="none", zorder=zorder + 0.1))
-    ax.add_patch(Circle((x - 0.28 * r, y + 0.28 * r), 0.26 * r,
-                        facecolor="white", alpha=0.55, edgecolor="none", zorder=zorder + 0.2))
+    if labeled:
+        ax.add_patch(Circle((x - 0.06 * r, y + 0.06 * r), 0.82 * r,
+                            facecolor=core_color, edgecolor="none", zorder=zorder + 0.1))
+    else:
+        ax.add_patch(Circle((x - 0.14 * r, y + 0.14 * r), 0.72 * r,
+                            facecolor=core_color, edgecolor="none", zorder=zorder + 0.1))
+        ax.add_patch(Circle((x - 0.28 * r, y + 0.28 * r), 0.25 * r,
+                            facecolor="white", alpha=0.55, edgecolor="none", zorder=zorder + 0.2))
 
 
 def _strong_coupling_droplet_rows(drows: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -392,9 +406,24 @@ def draw_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     kv = np.load(data_dir / "kagome" / "kag_varyLU_n2.npz")
 
     fig = plt.figure(figsize=(7.05, 3.60))
-    ipr_norm = PowerNorm(gamma=0.42, vmin=0.0, vmax=1.0)
+    ipr_xp = np.array([0.0, 0.032, 0.088, 1.0 / 6.0, 0.50, 1.0])
+    ipr_yp = np.array([0.0, 0.13, 0.50, 0.72, 0.86, 1.0])
+    ipr_norm = FuncNorm(
+        (lambda x: np.interp(x, ipr_xp, ipr_yp), lambda y: np.interp(y, ipr_yp, ipr_xp)),
+        vmin=0.0, vmax=1.0,
+    )
+    ipr_cmap = LinearSegmentedColormap.from_list("rdylbu_r_ipr", [
+        (0.00, "#313695"),
+        (0.14, "#3B5BA5"),
+        (0.32, "#74ADD1"),
+        (0.50, "#FFFFBF"),
+        (0.68, "#F46D43"),
+        (0.74, "#EA5833"),
+        (0.86, "#C51B24"),
+        (1.00, "#6E0014"),
+    ])
 
-    # Top row: 2 wide phase diagrams sharing ONE IPR colorbar
+    # Top row: 2 wide phase diagrams sharing ONE unified RdYlBu-family IPR colorbar
     y_top, h_top = 0.580, 0.365
     ax_a = fig.add_axes([0.082, y_top, 0.345, h_top])
     ax_b = fig.add_axes([0.542, y_top, 0.345, h_top])
@@ -409,13 +438,13 @@ def draw_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     u1_vals = u1_all[m_u]
     ipr_a = np.clip(k_pd["IPR_data"][np.ix_(m_n, m_u)].T, 0.0, 1.0)
     ax_a.pcolormesh(_cell_edges(n_vals), _cell_edges(u1_vals), ipr_a,
-                    cmap="inferno", norm=ipr_norm, shading="flat")
+                    cmap=ipr_cmap, norm=ipr_norm, shading="flat")
     _clean_log_axes(ax_a, xlog=True, ylog=True)
     ax_a.set_xlabel(r"$n$")
     ax_a.set_ylabel(r"$U_1 / t$")
     _panel_tag(ax_a, "(a)", dx_pt=-18.5, dy_pt=2.5)
-    ax_a.text(4.7, 1.6, "Hexagonal Collapse", color="white", fontsize=7.0, fontweight="bold", ha="center", va="center")
-    ax_a.text(2.6, 0.00050, "Pair Superfluid", color="white", fontsize=7.0, fontweight="bold", ha="center", va="center")
+    ax_a.text(4.7, 1.6, "Hexagonal Collapse", color="white", fontsize=7.1, fontweight="bold", ha="center", va="center")
+    ax_a.text(2.6, 0.00046, "Pair Superfluid", color="white", fontsize=7.1, fontweight="bold", ha="center", va="center")
 
     u1_b = k_n2["U1_list"]
     r_all = k_n2["abs_U2_over_U1_list"]
@@ -423,14 +452,14 @@ def draw_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     r_pos = r_all[mask_pos]
     ipr_b = np.clip(k_n2["IPR_data"][mask_pos, :].T, 0.0, 1.0)
     im_ipr = ax_b.pcolormesh(_cell_edges(r_pos), _cell_edges(u1_b), ipr_b,
-                             cmap="inferno", norm=ipr_norm, shading="flat")
+                             cmap=ipr_cmap, norm=ipr_norm, shading="flat")
     _clean_log_axes(ax_b, xlog=True, ylog=True)
     ax_b.set_xlabel(r"$|U_2| / U_1$")
     ax_b.set_ylabel(r"$U_1 / t$")
     _panel_tag(ax_b, "(b)", dx_pt=-18.5, dy_pt=2.5)
     ax_b.text(0.0036, 0.00026, "Pair\nSuperfluid", color="white", fontsize=6.8, fontweight="bold", ha="center", va="center")
     ax_b.text(0.030, 0.0028, "Hexagonal\nCollapse", color="white", fontsize=6.8, fontweight="bold", ha="center", va="center")
-    ax_b.text(0.88, 0.028, "Single-Site\nCollapse", color="#1A202C", fontsize=6.8, fontweight="bold", ha="center", va="center")
+    ax_b.text(0.88, 0.028, "Single-Site\nCollapse", color="white", fontsize=6.8, fontweight="bold", ha="center", va="center")
 
     cb_ipr = fig.colorbar(im_ipr, cax=cax_ipr)
     cb_ipr.set_label(r"$\mathrm{IPR}$", fontsize=7.2)
@@ -534,8 +563,8 @@ def draw_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     ax_e.grid(alpha=0.2, ls=":")
 
     # (f) Compact localized flat-band eigenstate (+,-,+,-,+,-) mechanism of Hexagonal Collapse
-    ax_f.set_xlim(-2.25, 2.25)
-    ax_f.set_ylim(-2.45, 2.20)
+    ax_f.set_xlim(-2.20, 2.20)
+    ax_f.set_ylim(-2.18, 2.18)
     ax_f.set_aspect("equal")
     ax_f.axis("off")
     _panel_tag(ax_f, "(f)", dx_pt=2.0, dy_pt=-1.5, ha="left")
@@ -553,33 +582,32 @@ def draw_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
         tips.append((tx_k, ty_k))
         ax_f.plot([hx[k], tx_k, hx[k2]], [hy[k], ty_k, hy[k2]], color="#CBD5E1", lw=0.9, zorder=1)
         ax_f.add_patch(FancyArrowPatch(
-            (hx[k] * 0.86 + tx_k * 0.14, hy[k] * 0.86 + ty_k * 0.14),
-            (hx[k] * 0.32 + tx_k * 0.68, hy[k] * 0.32 + ty_k * 0.68),
-            arrowstyle="-|>,head_length=2.5,head_width=1.4",
-            color="#64748B", lw=0.65, alpha=0.82, zorder=2,
+            (hx[k] * 0.84 + tx_k * 0.16, hy[k] * 0.84 + ty_k * 0.16),
+            (hx[k] * 0.30 + tx_k * 0.70, hy[k] * 0.30 + ty_k * 0.70),
+            arrowstyle="-|>,head_length=2.6,head_width=1.45",
+            color="#64748B", lw=0.70, alpha=0.85, zorder=2,
         ))
         ax_f.add_patch(FancyArrowPatch(
-            (hx[k2] * 0.86 + tx_k * 0.14, hy[k2] * 0.86 + ty_k * 0.14),
-            (hx[k2] * 0.32 + tx_k * 0.68, hy[k2] * 0.32 + ty_k * 0.68),
-            arrowstyle="-|>,head_length=2.5,head_width=1.4",
-            color="#64748B", lw=0.65, alpha=0.82, zorder=2,
+            (hx[k2] * 0.84 + tx_k * 0.16, hy[k2] * 0.84 + ty_k * 0.16),
+            (hx[k2] * 0.30 + tx_k * 0.70, hy[k2] * 0.30 + ty_k * 0.70),
+            arrowstyle="-|>,head_length=2.6,head_width=1.45",
+            color="#64748B", lw=0.70, alpha=0.85, zorder=2,
         ))
     ax_f.plot(np.append(hx, hx[0]), np.append(hy, hy[0]), color="#334155", lw=1.25, zorder=2)
 
     for k in range(6):
         if k % 2 == 0:
-            _draw_sphere(ax_f, hx[k], hy[k], 0.255, "#3B82F6", "#1D4ED8", zorder=4)
+            _draw_sphere(ax_f, hx[k], hy[k], 0.235, "#3B82F6", "#1D4ED8", zorder=4, labeled=True)
             ax_f.text(hx[k], hy[k], "+", fontsize=7.8, fontweight="bold",
                       color="white", ha="center", va="center", zorder=6)
         else:
-            _draw_sphere(ax_f, hx[k], hy[k], 0.255, "#EF4444", "#B91C1C", zorder=4)
-            ax_f.text(hx[k], hy[k], "$-$", fontsize=7.8, fontweight="bold",
+            _draw_sphere(ax_f, hx[k], hy[k], 0.235, "#EF4444", "#B91C1C", zorder=4, labeled=True)
+            ax_f.text(hx[k], hy[k], "\u2212", fontsize=8.2, fontweight="bold",
                       color="white", ha="center", va="center", zorder=6)
     for tx_k, ty_k in tips:
-        ax_f.add_patch(Circle((tx_k, ty_k), 0.115, facecolor="white", edgecolor="#64748B", lw=0.75, zorder=4))
-    ax_f.text(0.0, 0.0, r"$|\psi_{\mathrm{hex}}\rangle$" "\n" r"$\varepsilon_{\mathrm{flat}}=-2t$",
-              fontsize=5.8, color="#1E293B", ha="center", va="center", fontweight="bold")
-    ax_f.text(0.0, -2.26, r"$(+1) + (-1) = 0$", fontsize=5.8, color="#475569", ha="center")
+        ax_f.add_patch(Circle((tx_k, ty_k), 0.115, facecolor="white", edgecolor="#64748B", lw=0.80, zorder=4))
+    ax_f.text(0.0, 0.0, r"$|\psi_{\mathrm{hex}}\rangle$" "\n" r"$-2t$",
+              fontsize=6.1, color="#1E293B", ha="center", va="center", fontweight="bold")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, metadata={"CreationDate": None, "ModDate": None})
@@ -1225,68 +1253,77 @@ def draw_sm_kag_u2(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
 def draw_sm_model_ring(out_path: pathlib.Path) -> None:
     """Draw Fig. S9 (Sec. V.A): Square-plaquette ring exchange and 2D Bose-metal momentum-space Bose surfaces."""
     _apply_style()
-    fig = plt.figure(figsize=(5.20, 2.25))
-    ax_a = fig.add_axes([0.04, 0.06, 0.44, 0.88])
-    ax_b = fig.add_axes([0.56, 0.20, 0.38, 0.72])
+    fig = plt.figure(figsize=(5.30, 2.32))
+    y0, h0 = 0.205, 0.715
+    w_sq = h0 * 2.32 / 5.30  # exact 1:1 square = 0.3130
+    ax_a = fig.add_axes([0.055, y0, 0.385, h0])
+    ax_b = fig.add_axes([0.600, y0, w_sq, h0])
 
     ax_a.set_aspect("equal")
     ax_a.axis("off")
-    _panel_tag(ax_a, "(a)", dx_pt=2.0, dy_pt=-2.0, ha="left")
-    ax_a.set_xlim(-2.05, 2.05)
-    ax_a.set_ylim(-1.95, 1.70)
+    _panel_tag(ax_a, "(a)", dx_pt=-4.0, dy_pt=2.5, ha="right")
+    ax_a.set_xlim(-1.95, 1.95)
+    ax_a.set_ylim(-1.60, 1.60)
 
-    sq = [(-1.0, 0.85), (-1.0, -0.85), (1.0, -0.85), (1.0, 0.85)]
+    sq = [(-0.98, 0.92), (-0.98, -0.92), (0.98, -0.92), (0.98, 0.92)]
     for sx, sy in sq:
-        ax_a.plot([sx, sx + (0.60 if sx > 0 else -0.60)], [sy, sy], color="#CBD5E1", lw=1.0, zorder=0)
-        ax_a.plot([sx, sx], [sy, sy + (0.52 if sy > 0 else -0.52)], color="#CBD5E1", lw=1.0, zorder=0)
-    ax_a.add_patch(Polygon(sq, closed=True, facecolor="#EFF6FF", edgecolor="#334155", lw=1.35, zorder=1))
-    # Highlight opposite horizontal bonds (12) and (34) used in partner decoupling
-    ax_a.plot([-1.0, -1.0], [-0.85, 0.85], color="#0F766E", lw=2.3, alpha=0.35, zorder=2)
-    ax_a.plot([1.0, 1.0], [-0.85, 0.85], color="#0F766E", lw=2.3, alpha=0.35, zorder=2)
+        ax_a.plot([sx, sx + (0.58 if sx > 0 else -0.58)], [sy, sy], color="#CBD5E1", lw=1.1, zorder=0)
+        ax_a.plot([sx, sx], [sy, sy + (0.50 if sy > 0 else -0.50)], color="#CBD5E1", lw=1.1, zorder=0)
+    ax_a.add_patch(Polygon(sq, closed=True, facecolor="#EFF6FF", edgecolor="#334155", lw=1.40, zorder=1))
+    # Highlight opposite vertical bonds (12) and (34) used in partner bond decoupling
+    ax_a.plot([-0.98, -0.98], [-0.92, 0.92], color="#0D9488", lw=4.2, alpha=0.28, solid_capstyle="round", zorder=2)
+    ax_a.plot([0.98, 0.98], [-0.92, 0.92], color="#0D9488", lw=4.2, alpha=0.28, solid_capstyle="round", zorder=2)
 
-    for lx, ly, ltxt in [(-1.32, 1.08, "1"), (-1.32, -1.08, "2"), (1.32, -1.08, "3"), (1.32, 1.08, "4")]:
-        ax_a.text(lx, ly, ltxt, fontsize=6.8, color="#334155", fontweight="bold", ha="center", va="center")
+    for lx, ly, ltxt in [(-1.34, 1.24, "1"), (-1.34, -1.24, "2"), (1.34, -1.24, "3"), (1.34, 1.24, "4")]:
+        ax_a.text(lx, ly, ltxt, fontsize=8.4, color="#1E293B", fontweight="bold", ha="center", va="center")
 
-    _draw_sphere(ax_a, -1.0, -0.85, 0.24, "#3B82F6", "#1D4ED8", zorder=5)
-    ax_a.text(-1.0, -0.85, r"$a$", fontsize=7.2, color="white", fontweight="bold", ha="center", va="center", zorder=7)
-    _draw_sphere(ax_a, 1.0, -0.85, 0.24, "#EF4444", "#B91C1C", zorder=5)
-    ax_a.text(1.0, -0.85, r"$b$", fontsize=7.2, color="white", fontweight="bold", ha="center", va="center", zorder=7)
+    _draw_sphere(ax_a, -0.98, -0.92, 0.27, "#3B82F6", "#1D4ED8", zorder=5, labeled=True)
+    ax_a.text(-0.98, -0.92, r"$a$", fontsize=8.6, color="white", fontweight="bold", ha="center", va="center", zorder=7)
+    _draw_sphere(ax_a, 0.98, -0.92, 0.27, "#EF4444", "#B91C1C", zorder=5, labeled=True)
+    ax_a.text(0.98, -0.92, r"$b$", fontsize=8.6, color="white", fontweight="bold", ha="center", va="center", zorder=7)
 
-    ax_a.add_patch(Circle((-1.0, 0.85), 0.22, facecolor="white", edgecolor="#1D4ED8", lw=1.15, ls="--", zorder=4))
-    ax_a.add_patch(Circle((1.0, 0.85), 0.22, facecolor="white", edgecolor="#B91C1C", lw=1.15, ls="--", zorder=4))
+    ax_a.add_patch(Circle((-0.98, 0.92), 0.25, facecolor="white", edgecolor="#1D4ED8", lw=1.35, ls="--", zorder=4))
+    ax_a.add_patch(Circle((0.98, 0.92), 0.25, facecolor="white", edgecolor="#B91C1C", lw=1.35, ls="--", zorder=4))
 
+    # Perimeter-to-perimeter concerted plaquette ring-hopping arrows
     ax_a.add_patch(FancyArrowPatch(
-        (-1.10, -0.54), (-1.10, 0.54), connectionstyle="arc3,rad=-0.25",
-        arrowstyle="-|>,head_length=3.6,head_width=2.1", color="#1D4ED8", lw=1.35, zorder=6,
+        (-1.08, -0.61), (-1.08, 0.63), connectionstyle="arc3,rad=-0.24",
+        arrowstyle="-|>,head_length=4.0,head_width=2.3", color="#1D4ED8", lw=1.50, zorder=6,
     ))
     ax_a.add_patch(FancyArrowPatch(
-        (1.10, -0.54), (1.10, 0.54), connectionstyle="arc3,rad=0.25",
-        arrowstyle="-|>,head_length=3.6,head_width=2.1", color="#B91C1C", lw=1.35, zorder=6,
+        (1.08, -0.61), (1.08, 0.63), connectionstyle="arc3,rad=0.24",
+        arrowstyle="-|>,head_length=4.0,head_width=2.3", color="#B91C1C", lw=1.50, zorder=6,
     ))
-    ax_a.text(0.0, 0.0, r"$+J_{\mathrm{ring}} > 0$", fontsize=7.3, color="#1E293B",
+    ax_a.text(0.0, 0.0, r"$+J_{\mathrm{ring}} > 0$", fontsize=8.5, color="#1E293B",
               fontweight="bold", ha="center", va="center", zorder=6)
-    ax_a.text(0.0, -1.62, r"$\hat a_1^\dagger \hat b_4^\dagger \hat a_2 \hat b_3 + \mathrm{h.c.}$",
-              fontsize=6.8, color="#334155", ha="center", va="center")
 
-    # (b) Momentum-space d-wave exciton-Bose-liquid / Bose-metal gapless Bose-surface lines sin(kx/2)=0, sin(ky/2)=0 & contours
+    # (b) Momentum-space d-wave exciton-Bose-liquid / Bose-metal gapless Bose-surface lines sin(kx/2)=0, sin(ky/2)=0
     kx = np.linspace(-np.pi, np.pi, 140)
     KX, KY = np.meshgrid(kx, kx)
     omega_ebl = np.abs(np.sin(0.5 * KX) * np.sin(0.5 * KY))
     ax_b.contourf(KX, KY, omega_ebl, levels=14, cmap="Blues_r", alpha=0.82)
-    ax_b.axhline(0.0, color="#DC2626", lw=1.7, ls="-", zorder=4)
-    ax_b.axvline(0.0, color="#DC2626", lw=1.7, ls="-", zorder=4)
-    ax_b.text(1.62, 0.30, "Bose\nsurface", fontsize=6.2, color="#991B1B",
-              fontweight="bold", ha="center", va="bottom", zorder=5)
+    ax_b.axhline(0.0, color="#DC2626", lw=1.9, ls="-", zorder=4)
+    ax_b.axvline(0.0, color="#DC2626", lw=1.9, ls="-", zorder=4)
+    ax_b.text(1.84, 1.66, "Bose\nsurface", fontsize=7.8, color="#991B1B",
+              fontweight="bold", ha="center", va="center", zorder=6)
+    ax_b.add_patch(FancyArrowPatch(
+        (1.02, 1.66), (0.14, 1.66),
+        arrowstyle="-|>,head_length=2.8,head_width=1.6", color="#991B1B", lw=0.95, zorder=6,
+    ))
+    ax_b.add_patch(FancyArrowPatch(
+        (1.84, 0.96), (1.84, 0.14),
+        arrowstyle="-|>,head_length=2.8,head_width=1.6", color="#991B1B", lw=0.95, zorder=6,
+    ))
     ax_b.set_aspect("equal")
     ax_b.set_xlim(-np.pi, np.pi)
     ax_b.set_ylim(-np.pi, np.pi)
     ax_b.set_xticks([-np.pi, 0.0, np.pi])
-    ax_b.set_xticklabels([r"$-\pi$", r"$0$", r"$\pi$"])
+    ax_b.set_xticklabels([r"$-\pi$", r"$0$", r"$\pi$"], fontsize=7.4)
     ax_b.set_yticks([-np.pi, 0.0, np.pi])
-    ax_b.set_yticklabels([r"$-\pi$", r"$0$", r"$\pi$"])
-    ax_b.set_xlabel(r"$k_x a$")
-    ax_b.set_ylabel(r"$k_y a$")
-    _panel_tag(ax_b, "(b)", dx_pt=-16.0, dy_pt=2.5)
+    ax_b.set_yticklabels([r"$-\pi$", r"$0$", r"$\pi$"], fontsize=7.4)
+    ax_b.set_xlabel(r"$k_x a$", fontsize=8.2)
+    ax_b.set_ylabel(r"$k_y a$", fontsize=8.2)
+    _panel_tag(ax_b, "(b)", dx_pt=-16.5, dy_pt=2.5)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, metadata={"CreationDate": None, "ModDate": None})
@@ -1296,68 +1333,108 @@ def draw_sm_model_ring(out_path: pathlib.Path) -> None:
 def draw_sm_model_biqh(out_path: pathlib.Path) -> None:
     """Draw Fig. S10 (Sec. V.B): Opposite-flux & Raman spin-orbit lattice and sigma_xy=2 BIQH edge modes."""
     _apply_style()
-    fig = plt.figure(figsize=(5.20, 2.20))
-    ax_a = fig.add_axes([0.03, 0.06, 0.46, 0.88])
-    ax_b = fig.add_axes([0.53, 0.06, 0.45, 0.88])
+    fig = plt.figure(figsize=(5.30, 2.28))
+    ax_a = fig.add_axes([0.045, 0.06, 0.445, 0.86])
+    ax_b = fig.add_axes([0.535, 0.06, 0.445, 0.86])
 
     for ax, tag in ((ax_a, "(a)"), (ax_b, "(b)")):
         ax.set_aspect("equal")
         ax.axis("off")
-        _panel_tag(ax, tag, dx_pt=2.0, dy_pt=-2.0, ha="left")
+        _panel_tag(ax, tag, dx_pt=-2.0, dy_pt=1.0, ha="right")
 
-    # (a) Coupled opposite-flux (+Phi / -Phi) & spin-flip Raman w_ij lattice
-    ax_a.set_xlim(-2.15, 2.15)
-    ax_a.set_ylim(-1.85, 1.65)
-    top_p = [(-1.35, 0.42), (0.40, 0.42), (1.25, 1.15), (-0.50, 1.15)]
-    bot_p = [(-1.35, -1.12), (0.40, -1.12), (1.25, -0.39), (-0.50, -0.39)]
-    ax_a.add_patch(Polygon(bot_p, closed=True, facecolor="#FEF2F2", edgecolor="#DC2626", lw=1.15, zorder=1))
-    ax_a.add_patch(Polygon(top_p, closed=True, facecolor="#EFF6FF", edgecolor="#2563EB", lw=1.15, zorder=3))
+    # (a) Coupled opposite-flux (+Phi counterclockwise / -Phi clockwise) & spin-flip Raman w_ij lattice
+    ax_a.set_xlim(-2.05, 2.05)
+    ax_a.set_ylim(-1.75, 1.72)
+    top_p = [(-1.35, 0.44), (0.45, 0.44), (1.25, 1.16), (-0.55, 1.16)]
+    bot_p = [(-1.35, -1.16), (0.45, -1.16), (1.25, -0.44), (-0.55, -0.44)]
+
+    # Back-left vertical Raman rung drawn behind top plane for authentic 3D depth
+    ax_a.add_patch(FancyArrowPatch(
+        (bot_p[3][0], bot_p[3][1] + 0.19), (top_p[3][0], top_p[3][1] - 0.19),
+        arrowstyle="<->,head_length=3.0,head_width=1.7", color="#D97706", lw=1.0, ls="--", alpha=0.45, zorder=1.5,
+    ))
+    ax_a.add_patch(Polygon(bot_p, closed=True, facecolor="#FEF2F2", edgecolor="#DC2626", lw=1.25, zorder=1))
+    ax_a.add_patch(Polygon(top_p, closed=True, facecolor="#EFF6FF", edgecolor="#2563EB", lw=1.25, zorder=3))
     for (xt, yt), (xb, yb) in zip(top_p[:3], bot_p[:3]):
         ax_a.add_patch(FancyArrowPatch(
-            (xb, yb + 0.17), (xt, yt - 0.17),
-            arrowstyle="<->,head_length=2.8,head_width=1.6", color="#D97706", lw=1.05, ls="--", zorder=2,
+            (xb, yb + 0.20), (xt, yt - 0.20),
+            arrowstyle="<->,head_length=3.2,head_width=1.8", color="#D97706", lw=1.15, ls="--", zorder=2.5,
         ))
-    ax_a.text(1.48, 0.36, r"$w_{ij}$", fontsize=7.0, color="#B45309", fontweight="bold", ha="left", va="center")
+    ax_a.text(1.44, 0.36, r"$w_{ij}$", fontsize=8.6, color="#B45309", fontweight="bold", ha="left", va="center")
+
     for x0, y0 in top_p:
-        _draw_sphere(ax_a, x0, y0, 0.16, "#3B82F6", "#1D4ED8", zorder=5)
+        _draw_sphere(ax_a, x0, y0, 0.175, "#3B82F6", "#1D4ED8", zorder=5)
     for x0, y0 in bot_p:
-        _draw_sphere(ax_a, x0, y0, 0.16, "#EF4444", "#B91C1C", zorder=2)
+        _draw_sphere(ax_a, x0, y0, 0.175, "#EF4444", "#B91C1C", zorder=2)
 
+    # Perspective-projected elliptical flux loops centered around +Phi (CCW) and -Phi (CW) with zero text overlap
+    xc_flux, rx_f, ry_f = -0.05, 0.48, 0.215
+    th_ccw = np.linspace(np.deg2rad(35.0), np.deg2rad(320.0), 80)
+    ax_a.plot(xc_flux + rx_f * np.cos(th_ccw), 0.80 + ry_f * np.sin(th_ccw),
+              color="#1D4ED8", lw=1.25, zorder=4)
     ax_a.add_patch(FancyArrowPatch(
-        (-0.38, 0.65), (-0.36, 0.92), connectionstyle="arc3,rad=1.55",
-        arrowstyle="-|>,head_length=3.0,head_width=1.7", color="#1D4ED8", lw=1.05, zorder=4,
+        (xc_flux + rx_f * np.cos(th_ccw[-3]), 0.80 + ry_f * np.sin(th_ccw[-3])),
+        (xc_flux + rx_f * np.cos(th_ccw[-1]), 0.80 + ry_f * np.sin(th_ccw[-1])),
+        arrowstyle="-|>,head_length=3.4,head_width=1.9", color="#1D4ED8", lw=1.25, zorder=4,
     ))
-    ax_a.text(-0.04, 0.79, r"$+\Phi$", fontsize=6.9, color="#1D4ED8", fontweight="bold", ha="center", va="center", zorder=5)
-    ax_a.add_patch(FancyArrowPatch(
-        (-0.36, -0.62), (-0.38, -0.89), connectionstyle="arc3,rad=1.55",
-        arrowstyle="-|>,head_length=3.0,head_width=1.7", color="#B91C1C", lw=1.05, zorder=2,
-    ))
-    ax_a.text(-0.04, -0.76, r"$-\Phi$", fontsize=6.9, color="#B91C1C", fontweight="bold", ha="center", va="center", zorder=2)
-    ax_a.text(-1.68, 0.79, r"$a$", fontsize=7.2, color="#1D4ED8", fontweight="bold", ha="center", va="center")
-    ax_a.text(-1.68, -0.76, r"$b$", fontsize=7.2, color="#B91C1C", fontweight="bold", ha="center", va="center")
-    ax_a.text(0.0, -1.56, r"$t_{ij} e^{\pm\mathrm{i}\theta_{ij}}$", fontsize=6.8, color="#334155", ha="center", va="center")
+    ax_a.text(xc_flux, 0.80, r"$+\Phi$", fontsize=8.2, color="#1D4ED8",
+              fontweight="bold", ha="center", va="center", zorder=5)
 
-    # (b) Bosonic Integer Quantum Hall strip at integer filling nu = 1 + 1: counter-propagating charge & neutral edge modes
-    ax_b.set_xlim(-2.10, 2.10)
-    ax_b.set_ylim(-1.85, 1.65)
-    ax_b.add_patch(Polygon([(-1.70, -0.82), (1.70, -0.82), (1.70, 0.72), (-1.70, 0.72)],
-                           closed=True, facecolor="#F1F5F9", edgecolor="#64748B", lw=1.1, zorder=1))
-    ax_b.text(0.0, -0.05, "Topological bulk\n" r"($\sigma_{xy}=2$)", fontsize=6.6, color="#1E293B",
+    th_cw = np.linspace(np.deg2rad(145.0), np.deg2rad(-140.0), 80)
+    ax_a.plot(xc_flux + rx_f * np.cos(th_cw), -0.80 + ry_f * np.sin(th_cw),
+              color="#B91C1C", lw=1.25, zorder=2)
+    ax_a.add_patch(FancyArrowPatch(
+        (xc_flux + rx_f * np.cos(th_cw[-3]), -0.80 + ry_f * np.sin(th_cw[-3])),
+        (xc_flux + rx_f * np.cos(th_cw[-1]), -0.80 + ry_f * np.sin(th_cw[-1])),
+        arrowstyle="-|>,head_length=3.4,head_width=1.9", color="#B91C1C", lw=1.25, zorder=2,
+    ))
+    ax_a.text(xc_flux, -0.80, r"$-\Phi$", fontsize=8.2, color="#B91C1C",
+              fontweight="bold", ha="center", va="center", zorder=2.5)
+
+    # Opposite Peierls hopping arrows on back edge of a and front edge of b (100% clear of vertical rungs)
+    ax_a.add_patch(FancyArrowPatch(
+        (-0.02, 1.16), (0.72, 1.16),
+        arrowstyle="-|>,head_length=3.3,head_width=1.8", color="#1D4ED8", lw=1.35, zorder=5.5,
+    ))
+    ax_a.text(0.35, 1.45, r"$t_{ij}e^{+\mathrm{i}\theta_{ij}}$", fontsize=8.0, color="#1D4ED8",
+              fontweight="bold", ha="center", va="center", zorder=6)
+    ax_a.add_patch(FancyArrowPatch(
+        (-0.82, -1.16), (-0.08, -1.16),
+        arrowstyle="-|>,head_length=3.3,head_width=1.8", color="#B91C1C", lw=1.35, zorder=3,
+    ))
+    ax_a.text(-0.45, -1.47, r"$t_{ij}e^{-\mathrm{i}\theta_{ij}}$", fontsize=8.0, color="#B91C1C",
+              fontweight="bold", ha="center", va="center", zorder=4)
+
+    ax_a.text(-1.76, 0.80, r"$a$", fontsize=8.8, color="#1D4ED8", fontweight="bold", ha="center", va="center")
+    ax_a.text(-1.76, -0.80, r"$b$", fontsize=8.8, color="#B91C1C", fontweight="bold", ha="center", va="center")
+
+    # (b) Bosonic Integer Quantum Hall open strip (sigma_xy = 2): counter-propagating charged & neutral edge currents
+    ax_b.set_xlim(-2.05, 2.05)
+    ax_b.set_ylim(-1.75, 1.72)
+    ax_b.add_patch(Polygon([(-1.68, -0.58), (1.68, -0.58), (1.68, 0.58), (-1.68, 0.58)],
+                           closed=True, facecolor="#EFF6FF", edgecolor="none", alpha=0.70, zorder=1))
+    ax_b.plot([-1.68, 1.68], [0.58, 0.58], color="#334155", lw=1.35, zorder=2)
+    ax_b.plot([-1.68, 1.68], [-0.58, -0.58], color="#334155", lw=1.35, zorder=2)
+    ax_b.plot([-1.68, -1.68], [-0.58, 0.58], color="#94A3B8", lw=0.95, ls=":", zorder=2)
+    ax_b.plot([1.68, 1.68], [-0.58, 0.58], color="#94A3B8", lw=0.95, ls=":", zorder=2)
+    ax_b.text(0.0, 0.0, r"$\sigma_{xy} = 2$", fontsize=9.0, color="#1E293B",
               fontweight="bold", ha="center", va="center", zorder=3)
-    # Top edge: downstream charge mode (blue solid) + upstream neutral mode (red dashed)
-    ax_b.add_patch(FancyArrowPatch((-1.55, 1.05), (1.55, 1.05),
-                                   arrowstyle="-|>,head_length=3.6,head_width=2.0", color="#1D4ED8", lw=1.35, zorder=4))
-    ax_b.add_patch(FancyArrowPatch((1.55, 0.85), (-1.55, 0.85),
-                                   arrowstyle="-|>,head_length=3.3,head_width=1.8", color="#DC2626", lw=1.1, ls="--", zorder=4))
-    ax_b.text(0.0, 1.28, r"charge $\hat\rho_a+\hat\rho_b \rightarrow$", fontsize=6.2, color="#1D4ED8",
+
+    # Top boundary: downstream charged current (solid blue ->) and upstream neutral current (dashed red <-)
+    ax_b.add_patch(FancyArrowPatch((-1.50, 1.04), (1.50, 1.04),
+                                   arrowstyle="-|>,head_length=4.0,head_width=2.2", color="#1D4ED8", lw=1.55, zorder=4))
+    ax_b.add_patch(FancyArrowPatch((1.50, 0.78), (-1.50, 0.78),
+                                   arrowstyle="-|>,head_length=3.7,head_width=2.0", color="#DC2626", lw=1.30, ls="--", zorder=4))
+    ax_b.text(0.0, 1.36, r"$\hat\rho_a + \hat\rho_b$", fontsize=8.5, color="#1D4ED8",
               fontweight="bold", ha="center", va="center")
-    # Bottom edge: opposite chirality
-    ax_b.add_patch(FancyArrowPatch((1.55, -1.15), (-1.55, -1.15),
-                                   arrowstyle="-|>,head_length=3.6,head_width=2.0", color="#1D4ED8", lw=1.35, zorder=4))
-    ax_b.add_patch(FancyArrowPatch((-1.55, -0.95), (1.55, -0.95),
-                                   arrowstyle="-|>,head_length=3.3,head_width=1.8", color="#DC2626", lw=1.1, ls="--", zorder=4))
-    ax_b.text(0.0, -1.46, r"$\leftarrow$ neutral $\hat\rho_a-\hat\rho_b$ (dashed)", fontsize=6.0, color="#B91C1C",
-              ha="center", va="center")
+
+    # Bottom boundary: opposite chirality (solid blue <- inside, dashed red -> outside touching its red label)
+    ax_b.add_patch(FancyArrowPatch((1.50, -0.78), (-1.50, -0.78),
+                                   arrowstyle="-|>,head_length=4.0,head_width=2.2", color="#1D4ED8", lw=1.55, zorder=4))
+    ax_b.add_patch(FancyArrowPatch((-1.50, -1.04), (1.50, -1.04),
+                                   arrowstyle="-|>,head_length=3.7,head_width=2.0", color="#DC2626", lw=1.30, ls="--", zorder=4))
+    ax_b.text(0.0, -1.38, r"$\hat\rho_a - \hat\rho_b$", fontsize=8.5, color="#B91C1C",
+              fontweight="bold", ha="center", va="center")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, metadata={"CreationDate": None, "ModDate": None})
@@ -1365,54 +1442,61 @@ def draw_sm_model_biqh(out_path: pathlib.Path) -> None:
 
 
 def draw_sm_model_bilayer(out_path: pathlib.Path) -> None:
-    """Draw Fig. S11 (Sec. V.C): Sub-50-nm anti-aligned dipolar and moire excitonic bilayers."""
+    """Draw Fig. S11 (Sec. V.C): Co-aligned out-of-plane dipolar and moire excitonic bilayers."""
     _apply_style()
-    fig = plt.figure(figsize=(3.75, 2.15))
-    ax = fig.add_axes([0.03, 0.04, 0.94, 0.92])
+    fig = plt.figure(figsize=(4.10, 2.38))
+    ax = fig.add_axes([0.02, 0.03, 0.96, 0.94])
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_xlim(-2.35, 2.35)
-    ax.set_ylim(-1.60, 1.55)
+    ax.set_xlim(-2.35, 2.40)
+    ax.set_ylim(-1.76, 1.82)
 
-    lay_top = [(-1.85, 0.38), (0.95, 0.38), (1.85, 1.05), (-0.95, 1.05)]
-    lay_bot = [(-1.85, -1.10), (0.95, -1.10), (1.85, -0.43), (-0.95, -0.43)]
-    ax.add_patch(Polygon(lay_bot, closed=True, facecolor="#FFF1F2", edgecolor="#FDA4AF", lw=1.0, zorder=1))
-    ax.add_patch(Polygon(lay_top, closed=True, facecolor="#EFF6FF", edgecolor="#93C5FD", lw=1.0, zorder=3))
+    # Disjoint projected planes leaving a wide unobstructed corridor y in [-0.48, +0.48] between layers
+    lay_top = [(-1.82, 0.52), (0.98, 0.52), (1.78, 1.20), (-1.02, 1.20)]
+    lay_bot = [(-1.82, -1.20), (0.98, -1.20), (1.78, -0.52), (-1.02, -0.52)]
+    ax.add_patch(Polygon(lay_bot, closed=True, facecolor="#FFF1F2", edgecolor="#F43F5E", lw=1.10, zorder=1))
+    ax.add_patch(Polygon(lay_top, closed=True, facecolor="#EFF6FF", edgecolor="#3B82F6", lw=1.10, zorder=3))
 
-    # Interlayer attractive pairing column (-V_inter)
-    for x_pair in (-0.82, 0.72):
-        ax.plot([x_pair, x_pair], [-0.76, 0.72], color="#0D9488", lw=2.6, alpha=0.28, zorder=2)
+    # Interlayer attractive pairing rungs (-V_inter < 0 for head-to-tail vertical dipoles)
+    for x_pair in (-0.76, 0.62):
+        ax.plot([x_pair, x_pair], [-0.86, 0.86], color="#0D9488", lw=3.0, alpha=0.22, zorder=2)
     ax.add_patch(FancyArrowPatch(
-        (-0.82, -0.52), (-0.82, 0.48),
-        arrowstyle="<->,head_length=3.2,head_width=1.8", color="#0F766E", lw=1.2, zorder=2,
+        (-0.76, -0.34), (-0.76, 0.42),
+        arrowstyle="<->,head_length=3.4,head_width=1.9", color="#0F766E", lw=1.35, zorder=4,
     ))
-    ax.text(-0.68, -0.02, r"$-V_{\mathrm{inter}}(r)$", fontsize=6.8, color="#0F766E",
-            fontweight="bold", ha="left", va="center", zorder=4)
+    ax.text(-0.56, 0.04, r"$-V_{\mathrm{inter}}(r)$", fontsize=8.4, color="#0F766E",
+            fontweight="bold", ha="left", va="center", zorder=5)
 
-    for bx, by in [(-0.82, 0.72), (0.72, 0.72)]:
+    # Co-aligned out-of-plane (+z) dipole arrows on both layers with generous clearance from interlayer arrow
+    for bx, by in [(-0.76, 0.86), (0.62, 0.86)]:
         _draw_sphere(ax, bx, by, 0.20, "#3B82F6", "#1D4ED8", zorder=5)
         ax.add_patch(FancyArrowPatch(
-            (bx, by - 0.34), (bx, by + 0.44),
-            arrowstyle="-|>,head_length=3.1,head_width=1.8", color="#1E3A8A", lw=1.15, zorder=6,
+            (bx, by - 0.29), (bx, by + 0.43),
+            arrowstyle="-|>,head_length=3.3,head_width=1.85", color="#1E3A8A", lw=1.35, zorder=6,
         ))
     ax.add_patch(FancyArrowPatch(
-        (-0.54, 0.72), (0.44, 0.72),
-        arrowstyle="<->,head_length=2.8,head_width=1.6", color="#1D4ED8", lw=1.05, zorder=5,
+        (-0.45, 0.86), (0.31, 0.86),
+        arrowstyle="<->,head_length=3.2,head_width=1.8", color="#1D4ED8", lw=1.25, zorder=5.5,
     ))
-    ax.text(-0.05, 1.24, r"$+V_{\mathrm{intra}}(r)$", fontsize=6.8, color="#1D4ED8",
+    ax.text(-0.07, 1.52, r"$+V_{\mathrm{intra}}(r)$", fontsize=8.4, color="#1D4ED8",
             fontweight="bold", ha="center", va="center", zorder=6)
 
-    for bx, by in [(-0.82, -0.76), (0.72, -0.76)]:
+    for bx, by in [(-0.76, -0.86), (0.62, -0.86)]:
         _draw_sphere(ax, bx, by, 0.20, "#EF4444", "#B91C1C", zorder=2)
         ax.add_patch(FancyArrowPatch(
-            (bx, by + 0.34), (bx, by - 0.44),
-            arrowstyle="-|>,head_length=3.1,head_width=1.8", color="#991B1B", lw=1.15, zorder=3,
+            (bx, by - 0.29), (bx, by + 0.39),
+            arrowstyle="-|>,head_length=3.3,head_width=1.85", color="#991B1B", lw=1.35, zorder=2.5,
         ))
-    ax.text(-2.05, 0.72, r"layer $a$", fontsize=6.8, color="#1D4ED8", fontweight="bold", ha="center", va="center")
-    ax.text(-2.05, -0.76, r"layer $b$", fontsize=6.8, color="#B91C1C", fontweight="bold", ha="center", va="center")
-    ax.text(1.92, -0.02, r"$d$", fontsize=7.0, color="#475569", fontweight="bold", ha="left", va="center")
-    ax.add_patch(FancyArrowPatch((1.78, -0.43), (1.78, 0.38),
-                                 arrowstyle="<->,head_length=2.6,head_width=1.5", color="#64748B", lw=0.9, zorder=4))
+
+    ax.text(-1.98, 0.86, r"$a$", fontsize=8.8, color="#1D4ED8", fontweight="bold", ha="center", va="center")
+    ax.text(-1.98, -0.86, r"$b$", fontsize=8.8, color="#B91C1C", fontweight="bold", ha="center", va="center")
+
+    # Vertically aligned interlayer distance indicator d connecting back-right corners (1.78, -0.52) and (1.78, 1.20)
+    ax.plot([1.83, 2.04], [1.20, 1.20], color="#64748B", lw=0.90, zorder=4)
+    ax.plot([1.83, 2.04], [-0.52, -0.52], color="#64748B", lw=0.90, zorder=4)
+    ax.add_patch(FancyArrowPatch((1.96, -0.52), (1.96, 1.20),
+                                 arrowstyle="<->,head_length=3.2,head_width=1.8", color="#475569", lw=1.10, zorder=4))
+    ax.text(2.10, 0.34, r"$d$", fontsize=8.6, color="#334155", fontweight="bold", ha="left", va="center")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, metadata={"CreationDate": None, "ModDate": None})
@@ -1422,56 +1506,69 @@ def draw_sm_model_bilayer(out_path: pathlib.Path) -> None:
 def draw_sm_model_bond(out_path: pathlib.Path) -> None:
     """Draw Fig. S12 (Sec. V.D): Correlated bond pair co-hopping and frustrated antiferromagnetic XY exchange."""
     _apply_style()
-    fig = plt.figure(figsize=(5.20, 2.05))
-    ax_a = fig.add_axes([0.03, 0.05, 0.45, 0.90])
-    ax_b = fig.add_axes([0.52, 0.05, 0.45, 0.90])
+    fig = plt.figure(figsize=(5.30, 2.15))
+    ax_a = fig.add_axes([0.045, 0.05, 0.440, 0.88])
+    ax_b = fig.add_axes([0.535, 0.05, 0.440, 0.88])
 
     for ax, tag in ((ax_a, "(a)"), (ax_b, "(b)")):
         ax.set_aspect("equal")
         ax.axis("off")
-        _panel_tag(ax, tag, dx_pt=2.0, dy_pt=-2.0, ha="left")
-        ax.set_xlim(-1.90, 1.90)
-        ax.set_ylim(-1.45, 1.45)
+        _panel_tag(ax, tag, dx_pt=-2.0, dy_pt=1.0, ha="right")
+        ax.set_xlim(-1.82, 1.82)
+        ax.set_ylim(-1.18, 1.48)
 
-    tri = [(-1.05, -0.58), (1.05, -0.58), (0.0, 1.05)]
+    tri = [(-1.08, -0.64), (1.08, -0.64), (0.0, 1.14)]
     for ax in (ax_a, ax_b):
-        ax.add_patch(Polygon(tri, closed=True, facecolor="#F8FAFC", edgecolor="#475569", lw=1.25, zorder=1))
+        ax.add_patch(Polygon(tri, closed=True, facecolor="#F8FAFC", edgecolor="#475569", lw=1.35, zorder=1))
 
-    # (a) Coherent bond pair co-hopping -J_pair (a_i^\dagger b_i^\dagger a_j b_j + h.c.)
-    _draw_sphere(ax_a, -1.16, -0.46, 0.19, "#3B82F6", "#1D4ED8", zorder=5)
-    ax_a.text(-1.16, -0.46, r"$a$", fontsize=6.4, color="white", fontweight="bold", ha="center", va="center", zorder=7)
-    _draw_sphere(ax_a, -0.92, -0.68, 0.19, "#EF4444", "#B91C1C", zorder=5)
-    ax_a.text(-0.92, -0.68, r"$b$", fontsize=6.4, color="white", fontweight="bold", ha="center", va="center", zorder=7)
-    ax_a.add_patch(Circle((1.05, -0.58), 0.23, facecolor="white", edgecolor="#0F766E", lw=1.15, ls="--", zorder=4))
-    ax_a.add_patch(Circle((0.0, 1.05), 0.16, facecolor="white", edgecolor="#64748B", lw=0.95, zorder=4))
+    # (a) Coherent bond pair co-hopping -J_pair moving a bound (a, b) pair concertedly across bond (i, j)
+    ax_a.add_patch(Circle((0.0, 1.14), 0.14, facecolor="white", edgecolor="#64748B", lw=1.05, zorder=4))
+    ax_a.add_patch(Circle((-1.08, -0.64), 0.43, facecolor="#CCFBF1", edgecolor="#0D9488",
+                          lw=0.95, alpha=0.55, zorder=2))
+    _draw_sphere(ax_a, -1.23, -0.49, 0.20, "#3B82F6", "#1D4ED8", zorder=5, labeled=True)
+    ax_a.text(-1.23, -0.49, r"$a$", fontsize=8.0, color="white", fontweight="bold", ha="center", va="center", zorder=7)
+    _draw_sphere(ax_a, -0.93, -0.79, 0.20, "#EF4444", "#B91C1C", zorder=5, labeled=True)
+    ax_a.text(-0.93, -0.79, r"$b$", fontsize=8.0, color="white", fontweight="bold", ha="center", va="center", zorder=7)
+
+    ax_a.add_patch(Circle((1.08, -0.64), 0.43, facecolor="none", edgecolor="#0D9488",
+                          lw=1.05, ls=":", zorder=2))
+    ax_a.add_patch(Circle((0.93, -0.49), 0.19, facecolor="white", edgecolor="#1D4ED8", lw=1.20, ls="--", zorder=4))
+    ax_a.add_patch(Circle((1.23, -0.79), 0.19, facecolor="white", edgecolor="#B91C1C", lw=1.20, ls="--", zorder=4))
+
     ax_a.add_patch(FancyArrowPatch(
-        (-0.68, -0.42), (0.76, -0.42), connectionstyle="arc3,rad=-0.28",
-        arrowstyle="-|>,head_length=3.6,head_width=2.1", color="#0F766E", lw=1.35, zorder=6,
+        (-0.62, -0.44), (0.62, -0.44), connectionstyle="arc3,rad=-0.30",
+        arrowstyle="-|>,head_length=4.0,head_width=2.3", color="#0F766E", lw=1.55, zorder=6,
     ))
-    ax_a.text(0.04, -0.02, r"$-J_{\mathrm{pair}}$", fontsize=7.0, color="#0F766E",
+    ax_a.text(0.0, 0.08, r"$-J_{\mathrm{pair}}$", fontsize=8.6, color="#0F766E",
               fontweight="bold", ha="center", va="center")
-    ax_a.text(0.0, -1.22, r"$-\,J_{\mathrm{pair}}(\hat a_i^\dagger \hat b_i^\dagger \hat a_j \hat b_j + \mathrm{h.c.})$",
-              fontsize=6.5, color="#334155", ha="center", va="center")
 
-    # (b) Frustrated antiferromagnetic pseudospin XY exchange +J_ex (S_i^+ S_j^- + S_i^- S_j^+) on a triangle
-    _draw_sphere(ax_b, -1.05, -0.58, 0.21, "#3B82F6", "#1D4ED8", zorder=5)
-    ax_b.text(-1.05, -0.58, r"$a$", fontsize=6.8, color="white", fontweight="bold", ha="center", va="center", zorder=7)
-    _draw_sphere(ax_b, 1.05, -0.58, 0.21, "#EF4444", "#B91C1C", zorder=5)
-    ax_b.text(1.05, -0.58, r"$b$", fontsize=6.8, color="white", fontweight="bold", ha="center", va="center", zorder=7)
-    _draw_sphere(ax_b, 0.0, 1.05, 0.21, "#94A3B8", "#475569", zorder=5)
-    ax_b.text(0.0, 1.05, "?", fontsize=7.0, color="white", fontweight="bold", ha="center", va="center", zorder=7)
+    # (b) Frustrated antiferromagnetic pseudospin XY exchange +J_ex > 0 around all 3 bonds of a triangular loop
+    _draw_sphere(ax_b, -1.08, -0.64, 0.23, "#3B82F6", "#1D4ED8", zorder=5, labeled=True)
+    ax_b.text(-1.08, -0.64, r"$a$", fontsize=8.4, color="white", fontweight="bold", ha="center", va="center", zorder=7)
+    _draw_sphere(ax_b, 1.08, -0.64, 0.23, "#EF4444", "#B91C1C", zorder=5, labeled=True)
+    ax_b.text(1.08, -0.64, r"$b$", fontsize=8.4, color="white", fontweight="bold", ha="center", va="center", zorder=7)
+    _draw_sphere(ax_b, 0.0, 1.14, 0.23, "#64748B", "#334155", zorder=5, labeled=True)
+    ax_b.text(0.0, 1.14, "?", fontsize=8.6, color="white", fontweight="bold", ha="center", va="center", zorder=7)
+
+    # Bottom bond opposing flavor-exchange arcs + left/right frustrated exchange arcs
     ax_b.add_patch(FancyArrowPatch(
-        (-0.75, -0.44), (0.75, -0.44), connectionstyle="arc3,rad=-0.28",
-        arrowstyle="-|>,head_length=3.3,head_width=1.9", color="#1D4ED8", lw=1.2, zorder=6,
+        (-0.76, -0.48), (0.76, -0.48), connectionstyle="arc3,rad=-0.26",
+        arrowstyle="-|>,head_length=3.6,head_width=2.0", color="#1D4ED8", lw=1.35, zorder=6,
     ))
     ax_b.add_patch(FancyArrowPatch(
-        (0.75, -0.72), (-0.75, -0.72), connectionstyle="arc3,rad=-0.28",
-        arrowstyle="-|>,head_length=3.3,head_width=1.9", color="#B91C1C", lw=1.2, zorder=6,
+        (0.76, -0.80), (-0.76, -0.80), connectionstyle="arc3,rad=-0.26",
+        arrowstyle="-|>,head_length=3.6,head_width=2.0", color="#B91C1C", lw=1.35, zorder=6,
     ))
-    ax_b.text(0.0, 0.05, r"$+J_{\mathrm{ex}} > 0$", fontsize=7.0, color="#1E293B",
+    ax_b.add_patch(FancyArrowPatch(
+        (-0.92, -0.34), (-0.18, 0.88), connectionstyle="arc3,rad=-0.18",
+        arrowstyle="<->,head_length=3.2,head_width=1.8", color="#64748B", lw=1.10, ls="--", zorder=4,
+    ))
+    ax_b.add_patch(FancyArrowPatch(
+        (0.92, -0.34), (0.18, 0.88), connectionstyle="arc3,rad=0.18",
+        arrowstyle="<->,head_length=3.2,head_width=1.8", color="#64748B", lw=1.10, ls="--", zorder=4,
+    ))
+    ax_b.text(0.0, 0.04, r"$+J_{\mathrm{ex}} > 0$", fontsize=8.5, color="#1E293B",
               fontweight="bold", ha="center", va="center")
-    ax_b.text(0.0, -1.22, r"$+\,J_{\mathrm{ex}}(\hat S_i^+ \hat S_j^- + \hat S_i^- \hat S_j^+)$",
-              fontsize=6.5, color="#334155", ha="center", va="center")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, metadata={"CreationDate": None, "ModDate": None})
@@ -1481,12 +1578,12 @@ def draw_sm_model_bond(out_path: pathlib.Path) -> None:
 def draw_sm_model_pyrochlore(out_path: pathlib.Path) -> None:
     """Draw Fig. S13 (Sec. V.E): 3D pyrochlore ring of 6 corner-sharing tetrahedra hosting flat-band localization."""
     _apply_style()
-    fig = plt.figure(figsize=(3.85, 2.38))
-    ax = fig.add_axes([0.02, 0.03, 0.96, 0.94])
+    fig = plt.figure(figsize=(4.15, 2.38))
+    ax = fig.add_axes([0.02, 0.02, 0.96, 0.96])
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_xlim(-2.35, 2.35)
-    ax.set_ylim(-1.72, 1.62)
+    ax.set_xlim(-2.28, 2.28)
+    ax.set_ylim(-1.46, 1.54)
 
     def _proj3d(pt: np.ndarray) -> tuple[float, float]:
         th_z, th_x = np.deg2rad(16.0), np.deg2rad(56.0)
@@ -1494,7 +1591,7 @@ def draw_sm_model_pyrochlore(out_path: pathlib.Path) -> None:
         cx, sx = np.cos(th_x), np.sin(th_x)
         x1 = cz * pt[0] - sz * pt[1]
         y1 = sz * pt[0] + cz * pt[1]
-        return float(1.04 * x1), float(1.04 * (cx * y1 + sx * pt[2]) - 0.04)
+        return float(1.06 * x1), float(1.06 * (cx * y1 + sx * pt[2]) + 0.04)
 
     r_hex = [np.array([np.cos(np.pi * m / 3.0), np.sin(np.pi * m / 3.0), 0.0]) for m in range(6)]
     tets = []
@@ -1512,26 +1609,32 @@ def draw_sm_model_pyrochlore(out_path: pathlib.Path) -> None:
         fcol = "#DBEAFE" if m % 2 == 0 else "#FEE2E2"
         for tri in ([q1, q2, qv], [q1, qu, qv], [q2, qu, qv], [q1, q2, qu]):
             ax.add_patch(Polygon(tri, closed=True, facecolor=fcol, edgecolor="#64748B",
-                                 lw=0.70, alpha=0.44, zorder=2))
-        ax.add_patch(Circle(qu, 0.085, facecolor="white", edgecolor="#64748B", lw=0.75, zorder=4))
-        ax.add_patch(Circle(qv, 0.085, facecolor="white", edgecolor="#334155", lw=0.80, zorder=4))
+                                 lw=0.75, alpha=0.45, zorder=2))
+        # Outward hopping cancellation arrows from alternating (+) and (-) vertices onto shared 3D apices
+        for q_src, col_ar in ((q1, "#1D4ED8" if m % 2 == 0 else "#B91C1C"),
+                              (q2, "#B91C1C" if m % 2 == 0 else "#1D4ED8")):
+            ax.add_patch(FancyArrowPatch(
+                (0.76 * q_src[0] + 0.24 * qv[0], 0.76 * q_src[1] + 0.24 * qv[1]),
+                (0.24 * q_src[0] + 0.76 * qv[0], 0.24 * q_src[1] + 0.76 * qv[1]),
+                arrowstyle="-|>,head_length=2.5,head_width=1.4", color=col_ar, lw=0.75, alpha=0.78, zorder=3.5,
+            ))
+        ax.add_patch(Circle(qu, 0.092, facecolor="white", edgecolor="#64748B", lw=0.85, zorder=4))
+        ax.add_patch(Circle(qv, 0.095, facecolor="white", edgecolor="#334155", lw=0.90, zorder=4))
 
     hex_2d = [_proj3d(p) for p in r_hex]
     ax.plot([q[0] for q in hex_2d + [hex_2d[0]]],
-            [q[1] for q in hex_2d + [hex_2d[0]]], color="#1E293B", lw=1.40, zorder=5)
+            [q[1] for q in hex_2d + [hex_2d[0]]], color="#1E293B", lw=1.50, zorder=5)
     for m, (qx, qy) in enumerate(hex_2d):
         if m % 2 == 0:
-            _draw_sphere(ax, qx, qy, 0.19, "#3B82F6", "#1D4ED8", zorder=6)
-            ax.text(qx, qy, "+", fontsize=7.2, fontweight="bold", color="white",
+            _draw_sphere(ax, qx, qy, 0.205, "#3B82F6", "#1D4ED8", zorder=6, labeled=True)
+            ax.text(qx, qy, "+", fontsize=8.8, fontweight="bold", color="white",
                     ha="center", va="center", zorder=8)
         else:
-            _draw_sphere(ax, qx, qy, 0.19, "#EF4444", "#B91C1C", zorder=6)
-            ax.text(qx, qy, "\u2212", fontsize=8.0, fontweight="bold", color="white",
+            _draw_sphere(ax, qx, qy, 0.205, "#EF4444", "#B91C1C", zorder=6, labeled=True)
+            ax.text(qx, qy, "\u2212", fontsize=9.2, fontweight="bold", color="white",
                     ha="center", va="center", zorder=8)
-    ax.text(1.52, 1.34, r"$\varepsilon_{\mathrm{flat}}=-2t$", fontsize=6.8, color="#1E293B",
+    ax.text(1.52, 1.32, r"$\varepsilon_{\mathrm{flat}} = -2t$", fontsize=8.5, color="#1E293B",
             fontweight="bold", ha="center", va="center", zorder=7)
-    ax.text(0.0, -1.52, r"3D pyrochlore: $(+1) + (-1) = 0$ on every shared apex",
-            fontsize=6.5, color="#334155", ha="center", va="center")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, metadata={"CreationDate": None, "ModDate": None})

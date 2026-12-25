@@ -53,3 +53,16 @@ bash scripts/build-diffs.sh
 If `latexpand` or `latexdiff` is absent from the WSL TeX installation,
 `scripts/build-diff.sh` exits with a clear diagnostic while normal builds,
 word counts, and `sync-review.py` remain unaffected.
+
+## Official Overleaf Synchronization
+
+Export a verified self-contained `.zip` archive (`main.tex`, `SM.tex`,
+`references.bib`, and all 15 `figures/*.pdf`) or perform three-way
+bidirectional Git Bridge synchronization (`pull` / `push` once Git integration
+is enabled on a subscribed Overleaf account):
+
+```bash
+python3 scripts/sync-overleaf.py export-zip .build/BPQMC_paper.zip --verify-compile
+python3 scripts/sync-overleaf.py pull --git-url https://git.overleaf.com/<project_id>
+python3 scripts/sync-overleaf.py push --git-url https://git.overleaf.com/<project_id>
+```

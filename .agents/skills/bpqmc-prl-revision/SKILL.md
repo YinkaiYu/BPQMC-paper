@@ -12,7 +12,8 @@ metadata:
 # BPQMC Manuscript Revision
 
 Use this project-level skill together with the global `physics-prl-writing`
-skill, [`research/PROJECT_STATE.md`](../../../research/PROJECT_STATE.md),
+skill, [`research/AUTHOR_PHILOSOPHY.md`](../../../research/AUTHOR_PHILOSOPHY.md),
+[`research/PROJECT_STATE.md`](../../../research/PROJECT_STATE.md),
 [`research/FEEDBACK_LEDGER.md`](../../../research/FEEDBACK_LEDGER.md), and
 repository `AGENTS.md` when drafting, auditing, or revising `main.tex`,
 `SM.tex`, `figures/`, `references.bib`, and `review/`. When harvesting HPC runs
@@ -102,7 +103,15 @@ or patching `reproducibility/data/`, also load
    by BPQMC in `SM.tex` Section V, follow a vivid **Stakes–Impasse–Breakthrough**
    narrative arc (celebrated physical controversy -> why world-line/SSE, tensor
    networks, ED, and grand-canonical BAFQMC hit a wall -> dedicated geometric
-   schematic + elementary two-line $\Theta^2=+I$ decoupling proof) and maintain
+   schematic + elementary two-line $\Theta^2=+I$ decoupling proof), back
+   **every SM subsection** (including `Section V` model showcases and
+   `Sections I–IV` derivations/mechanisms) with rich, CrossRef/arXiv-verified
+   multi-paper citation clusters equal in rigor to `main.tex`, and enforce
+   **PRL/Nature-grade schematic visual laws** (zero prose/formula footnotes
+   inside figures, 1:1 print-scale font size $\ge 7.8\text{--}9.0\text{ pt}$,
+   glyph-safe `labeled=True` spheres without colliding specular dots, and
+   first-principles vector/arrow orientation checks such as opposite
+   $+\Phi / -\Phi$ flux loops and head-to-tail vertical dipole arrows). Maintain
    first-time broad-reader zero-jargon clarity across both `main.tex` and `SM.tex`.
 4. **Match plot dimensionality & observable to state symmetry (zero noise maps or trivial spikes):**
    - *Spatially uniform momentum condensates* (e.g., frustrated
@@ -161,7 +170,12 @@ or patching `reproducibility/data/`, also load
 6. **Visual QA, converged-domain curation, pure-symbol axis labels, broad referee-aware citations, confident prose & bilingual review loop:**
    Enforce zero subplot titles, **pure mathematical-symbol axis labels** across every figure (`$n$`, `$U_1/t$`, `$|U_2|/U_1$`, `$r/a$`, `$N_{\mathrm{tot}}$`, `$1/L$`, `$\xi$`, `$\boldsymbol{k}$`—never stuffing English prose words like `Total filling`, `Distance`, `Boson number` or inline `=` definitions into axis labels), **tight physical-point-offset `(a)`–`(f)` panel tags** (`ScaledTranslation` anchored right beside each panel's own top-left spine so labels never drift toward a left neighbor or colorbar), **non-trivial main-text data panels** (relocating near-binary black-box Bragg-dot maps to SM in favor of informative multi-$L$ finite-size scaling curves), and **strictly converged parameter domains** (checking multi-`iniHam` trial-state hysteresis and excluding frozen-acceptance ultra-high-$N_b$ or box-overflowing columns rather than narrating MC stiffness or hatching excuses in figures). Enforce zero
    text-boundary/contour/frame overlaps, zero opaque insets covering curves,
-   consistent full phase naming across all panels (writing `Pair Superfluid` and
+   **whole-paper phase-diagram colorbar harmony** (unifying `Fig. 1` and
+   `Fig. 2` on the bright, high-luminance `RdYlBu` palette family so extended
+   superfluids are royal blue, transition boundaries glow pale gold, and
+   localized/collapsed states span vibrant vermilion-coral to deep ruby-crimson—never
+   dark `inferno` maps where multiple phases look gloomy), consistent full phase
+   naming across all panels (writing `Pair Superfluid` and
    `Uniform Superfluid` without parenthetical `(PSF)` acronym definitions inside
    plots, and centering every phase label at the visual centroid of its uniform
    color region well clear of transition gradients), **zero arbitrary reference
@@ -170,16 +184,26 @@ or patching `reproducibility/data/`, also load
    zero baselines—never arbitrary heuristic midpoints such as $R = 0.5$ on
    correlation-length-ratio plots), 100% sans-serif typography, and
    100% print-scale PNG + compiled `pdf/main.pdf` visual QA. Weave concise,
-   100% API-verified multi-citation clusters spanning all relevant referee
-   communities and flagship venues (*Nature*, *Science*, *Nat. Phys.*, *PRX*,
-   *PRL*, *RMP*, *Sci. Adv.*), recording `unavailable_paywalled` honestly in
-   `local_reference_pdfs/cache-manifest.tsv` without substitution. Use direct
+   100% API-verified, **selectively curated** multi-citation clusters across
+   **both `main.tex` and every subsection of `SM.tex`**—prioritizing true
+   field-defining foundational classics (never cutting a foundational pioneer
+   merely for being old), high-stature flagship venues (*Nature*, *Science*,
+   *Nat. Phys.*, *PRX*, *PRL*, *RMP*, *ARCMP*, *Sci. Adv.*), recent 2022–2026
+   hotspots and arXiv preprints, active potential-referee representative works,
+   and indispensable direct must-cites, while archiving older non-foundational
+   follow-ups and lower-tier redundancies in `local_reference_pdfs/candidates/`
+   (`candidates.bib` + `candidates-manifest.tsv`) and recording
+   `unavailable_paywalled` honestly in `local_reference_pdfs/cache-manifest.tsv`
+   without substitution. Use direct
    positive phrasing with zero `"not X, but Y"` / `"不是……而是……"` reversals,
    minimal semicolons/colons, and zero custom shorthand macros (`\ii`, `\ee`,
    `\dd`, `\mc`, `\bb`, `\hc`, `\trans`, `\Tr`, `\diag`, `\avg`, `\Eq`,
    `\Fig`). Run LaTeX builds (`build-manuscript`, `count-prl-words`,
    `build-diffs`) sequentially, generate clean-baseline (`--clean`) or
-   integer-sorted `review-r*` mirrors, and keep 1-to-1 Chinese mirrors
+   integer-sorted `review-r*` mirrors, keep 1-to-1 Chinese mirrors
    (`review/main_zh.md`, `review/SM_zh.md`) with exact author names (`余荫铠`,
    `魏忠超`, `李自翔`), verified via `python scripts/sync-review.py --check-zh`
-   with KaTeX validation and LF line endings.
+   with KaTeX validation and LF line endings, and **proactively evolve**
+   `research/AUTHOR_PHILOSOPHY.md`, synchronized `.agents`/`.codex` skills,
+   global `physics-prl-writing`, Overleaf sync (`scripts/sync-overleaf.py`),
+   and mechanical regression gates in `scripts/test-manuscript-integrity.py`.

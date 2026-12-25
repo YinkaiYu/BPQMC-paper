@@ -9,18 +9,22 @@ references, research notes, and self-contained reproduction scripts.
 Every newly opened conversation or agent session should orient itself in 30
 seconds without loading unnecessary context:
 
-1. **Live dashboard & feedback ledger first:** Run `python3 scripts/project-status.py`
-   and read [`research/PROJECT_STATE.md`](research/PROJECT_STATE.md) (plus
+1. **Author philosophy, live dashboard & feedback ledger first:** Run
+   `python3 scripts/project-status.py` and read
+   [`research/AUTHOR_PHILOSOPHY.md`](research/AUTHOR_PHILOSOPHY.md) and
+   [`research/PROJECT_STATE.md`](research/PROJECT_STATE.md) (plus
    [`research/FEEDBACK_LEDGER.md`](research/FEEDBACK_LEDGER.md) when editing
-   prose or figures) for the current baseline tag, Figure-to-Dataset-to-Claim
-   matrix, active HPC data requests (`REQ-*`), streaming author feedback
-   principles (`FB-*`), and companion solver state.
+   prose or figures) for the complete Day-1 author scientific/visual/citation
+   constitution, current baseline tag, Figure-to-Dataset-to-Claim matrix, active
+   HPC data requests (`REQ-*`), streaming author feedback principles (`FB-*`),
+   and companion solver state.
 2. **Load only task-relevant skills & guides:**
 
 | Current Task | Load Skill / Document |
 |---|---|
-| Draft, revise, or audit `main.tex`, `SM.tex`, `references.bib`, or `review/*.md` | [`.agents/skills/bpqmc-prl-revision/SKILL.md`](.agents/skills/bpqmc-prl-revision/SKILL.md) + [`research/FEEDBACK_LEDGER.md`](research/FEEDBACK_LEDGER.md) + global `physics-prl-writing` |
+| Draft, revise, or audit `main.tex`, `SM.tex`, `references.bib`, or `review/*.md` | [`research/AUTHOR_PHILOSOPHY.md`](research/AUTHOR_PHILOSOPHY.md) + [`.agents/skills/bpqmc-prl-revision/SKILL.md`](.agents/skills/bpqmc-prl-revision/SKILL.md) + [`research/FEEDBACK_LEDGER.md`](research/FEEDBACK_LEDGER.md) + global `physics-prl-writing` |
 | Launch/harvest HPC runs, patch `reproducibility/data/`, or update `figures/` | [`.agents/skills/bpqmc-data-figure-loop/SKILL.md`](.agents/skills/bpqmc-data-figure-loop/SKILL.md) + [`reproducibility/README.md`](reproducibility/README.md) |
+| Sync manuscript with official Overleaf (`www.overleaf.com` / `cn.overleaf.com`) | `python3 scripts/sync-overleaf.py --help` (`export-zip`, `pull`, `push`) |
 | Explore all 32 datasets interactively or check derivations & notation | [`note/atlas.html`](note/atlas.html) (`python3 scripts/build-data-atlas.py`) + [`note/README.md`](note/README.md) + [`docs/notation.md`](docs/notation.md) |
 | Connect to remote Slurm cluster or manage `yyk_` jobs *(local only)* | `research/local/hpc-operations.md` *(gitignored)* |
 

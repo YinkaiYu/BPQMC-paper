@@ -17,17 +17,18 @@ colliding with concurrent sessions.
 
 ## 1. Session Check-In & Lane Isolation
 
-1. Run `python3 scripts/project-status.py` and read `research/PROJECT_STATE.md`
+1. Run `python3 scripts/project-status.py` and read
+   `research/AUTHOR_PHILOSOPHY.md` and `research/PROJECT_STATE.md`
    before editing data or figures.
 2. Respect concurrent ownership lanes:
    - **Data / HPC Lane:** `reproducibility/data/`, `reproducibility/patch_phase_data.py`, `research/PROJECT_STATE.md`, `research/hpc-inventory.md`, and gitignored `research/local/hpc-operations.md` (plus the sibling `BPQMC` solver repo when authorized).
    - **Manuscript / Prose Lane:** `main.tex`, `SM.tex`, `references.bib`, `review/*.md`.
    - **Shared Bridge (`reproducibility/plot_figures.py`, `figures/*.pdf`):** Check `git status --short` first; apply minimal targeted edits and commit/sync cleanly once verified.
-3. If you are in a **manuscript-editing** session and the author asks for new
-   runs or flags noisy points, add or update a `REQ-*` row in
-   `research/PROJECT_STATE.md` (and note cluster specifics in gitignored
-   `research/local/hpc-operations.md` if needed) so any HPC/data session picks
-   it up seamlessly.
+3. Proactively plan multi-wave production campaigns (`REQ-*` in
+   `research/PROJECT_STATE.md`, including larger-$L$ 2D phase diagrams,
+   critical-window $1/L \to 0$ finite-size scaling, multi-`iniHam` hysteresis
+   checks, and `auto_shift` / `pair_move_prob` runs) so idle or holiday cluster
+   capacity stays productively stocked.
 
 ## 2. Launching & Harvesting HPC Runs Safely
 

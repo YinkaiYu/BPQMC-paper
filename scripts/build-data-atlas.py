@@ -268,31 +268,31 @@ def build_dataset_catalog(data_dir: pathlib.Path, manifest: dict[str, Any]) -> l
         "triangular/n2_U1_U2_phase_diagram.csv": (["Main Fig. 1"], "Triangular", "triangular"),
         "triangular/tri_n2_U1_U2_L36.npz": (["Main Fig. 1"], "Triangular", "triangular"),
         "triangular/tri_n2_U1_U2_L18.npz": (["Extended Atlas Only"], "Triangular", "triangular"),
-        "triangular/droplet_scaling.csv": (["Main Fig. 1", "SM Fig. S2"], "Triangular", "triangular"),
-        "triangular/tri_droplet_scaling.json": (["SM Fig. S2", "Extended Atlas Only"], "Triangular", "triangular"),
-        "triangular/droplet_fit_summary.json": (["Main Fig. 1", "SM Fig. S2"], "Triangular", "triangular"),
-        "triangular/tri_corr_snapshots.npz": (["Main Fig. 1"], "Triangular", "triangular"),
+        "triangular/droplet_scaling.csv": (["Main Fig. 1", "SM Fig. S3", "SM Fig. S4"], "Triangular", "triangular"),
+        "triangular/tri_droplet_scaling.json": (["SM Fig. S4", "Extended Atlas Only"], "Triangular", "triangular"),
+        "triangular/droplet_fit_summary.json": (["Main Fig. 1", "SM Fig. S3"], "Triangular", "triangular"),
+        "triangular/tri_corr_snapshots.npz": (["Main Fig. 1", "SM Fig. S2", "SM Fig. S3"], "Triangular", "triangular"),
         "triangular/tri_varyLU_n1over18.npz": (["Extended Atlas Only"], "Triangular", "triangular"),
         "triangular/tri_varyLU_n2.npz": (["Extended Atlas Only"], "Triangular", "triangular"),
-        "triangular/tri_varyLU_n2_b1024.npz": (["SM Fig. S2", "Extended Atlas Only"], "Triangular", "triangular"),
-        "triangular/tri_varyLU_n2_b512.npz": (["SM Fig. S2"], "Triangular", "triangular"),
+        "triangular/tri_varyLU_n2_b1024.npz": (["SM Fig. S2"], "Triangular", "triangular"),
+        "triangular/tri_varyLU_n2_b512.npz": (["Main Fig. 1"], "Triangular", "triangular"),
         "triangular/tri_varyLU_n8.npz": (["Extended Atlas Only"], "Triangular", "triangular"),
         "triangular/tri_varyLU_n16.npz": (["Extended Atlas Only"], "Triangular", "triangular"),
-        "kagome/phase_diagram.csv": (["Main Fig. 2", "SM Fig. S3"], "Kagome", "kagome"),
-        "kagome/kag_L12_phase_diagram.npz": (["Main Fig. 2", "SM Fig. S3"], "Kagome", "kagome"),
-        "kagome/U1_U2_phase_diagram.csv": (["Main Fig. 2", "SM Fig. S3"], "Kagome", "kagome"),
-        "kagome/kag_n2_U1_U2_L12.npz": (["Main Fig. 2", "SM Fig. S3"], "Kagome", "kagome"),
-        "kagome/kag_L12_U2ratio_0.001.npz": (["SM Fig. S3"], "Kagome", "kagome"),
-        "kagome/kag_L12_U2ratio_0.01.npz": (["SM Fig. S3"], "Kagome", "kagome"),
-        "kagome/kag_L12_U2ratio_0.1.npz": (["SM Fig. S3"], "Kagome", "kagome"),
-        "kagome/kag_varyLU_n1over18.npz": (["SM Fig. S3"], "Kagome", "kagome"),
+        "kagome/phase_diagram.csv": (["Main Fig. 2", "SM Fig. S7", "SM Fig. S8"], "Kagome", "kagome"),
+        "kagome/kag_L12_phase_diagram.npz": (["Main Fig. 2", "SM Fig. S7", "SM Fig. S8"], "Kagome", "kagome"),
+        "kagome/U1_U2_phase_diagram.csv": (["Main Fig. 2", "SM Fig. S8"], "Kagome", "kagome"),
+        "kagome/kag_n2_U1_U2_L12.npz": (["Main Fig. 2", "SM Fig. S8"], "Kagome", "kagome"),
+        "kagome/kag_L12_U2ratio_0.001.npz": (["SM Fig. S8"], "Kagome", "kagome"),
+        "kagome/kag_L12_U2ratio_0.01.npz": (["SM Fig. S8"], "Kagome", "kagome"),
+        "kagome/kag_L12_U2ratio_0.1.npz": (["SM Fig. S8"], "Kagome", "kagome"),
+        "kagome/kag_varyLU_n1over18.npz": (["SM Fig. S6"], "Kagome", "kagome"),
         "kagome/kag_varyLU_n1over9.npz": (["Extended Atlas Only"], "Kagome", "kagome"),
         "kagome/kag_varyLU_n2.npz": (["Main Fig. 2"], "Kagome", "kagome"),
         "kagome/kag_varyLU_n2_fine.npz": (["Extended Atlas Only"], "Kagome", "kagome"),
-        "kagome/kag_varyL_U1_0.001_n20.npz": (["Extended Atlas Only"], "Kagome", "kagome"),
-        "kagome/kag_varyL_U1_0.1_n2e4.npz": (["Main Fig. 2"], "Kagome", "kagome"),
-        "kagome/kag_varyL_U1_1_n2e3.npz": (["Main Fig. 2"], "Kagome", "kagome"),
-        "kagome/kag_corr_snapshots.npz": (["Main Fig. 2", "Main Fig. 3"], "Kagome", "kagome"),
+        "kagome/kag_varyL_U1_0.001_n20.npz": (["SM Fig. S6"], "Kagome", "kagome"),
+        "kagome/kag_varyL_U1_0.1_n2e4.npz": (["Extended Atlas Only"], "Kagome", "kagome"),
+        "kagome/kag_varyL_U1_1_n2e3.npz": (["Extended Atlas Only"], "Kagome", "kagome"),
+        "kagome/kag_corr_snapshots.npz": (["Main Fig. 2", "SM Fig. S7"], "Kagome", "kagome"),
     }
 
     rows: list[dict[str, Any]] = []
@@ -410,8 +410,8 @@ def pack_triangular_snapshots(npz_path: pathlib.Path) -> dict[str, Any]:
 
     out: dict[str, Any] = {}
     configs = [
-        ("sf", "tri_sf_L36_n1_U1_0.05", "Uniform SF (L=36, n=1, U₁=0.05)", 36, 1.0, 0.05, "Main Fig. 1d / Extended 2D"),
-        ("droplet", "tri_droplet_L36_n32_U1_5", "Superfluid Droplet (L=36, n=32, U₁=5)", 36, 32.0, 5.0, "Main Fig. 1c,d"),
+        ("sf", "tri_sf_L36_n1_U1_0.05", "Uniform SF (L=36, n=1, U₁=0.05)", 36, 1.0, 0.05, "SM Fig. S2b / Main Fig. 1d"),
+        ("droplet", "tri_droplet_L36_n32_U1_5", "Superfluid Droplet (L=36, n=32, U₁=5)", 36, 32.0, 5.0, "Main Fig. 1c,d / SM Fig. S3a"),
     ]
     for key, pref, title, L, n_val, u1_val, badge in configs:
         rx = tc[f"{pref}__SF_corr__rx"]
@@ -492,10 +492,10 @@ def pack_kagome_snapshots(npz_path: pathlib.Path) -> dict[str, Any]:
     """Pack kagome correlation snapshots including 1D BZ path, radial shells, 2D maps & 3-sublattice hex."""
     kc = np.load(npz_path)
     configs = [
-        ("psf_L48", "kag_psf_L48_n20_U1_0.001", "PSF (L=48, n=20, U₁=0.001)", 48, 20.0, 0.001, "Main Fig. 3c", False),
-        ("psf_L36", "kag_psf_L36_n2_U1_0.005", "PSF (L=36, n=2, U₁=0.005)", 36, 2.0, 0.005, "Main Fig. 2c,d", False),
+        ("psf_L48", "kag_psf_L48_n20_U1_0.001", "PSF (L=48, n=20, U₁=0.001)", 48, 20.0, 0.001, "Main Fig. 2c,d / SM Fig. S6a", False),
+        ("psf_L36", "kag_psf_L36_n2_U1_0.005", "PSF (L=36, n=2, U₁=0.005)", 36, 2.0, 0.005, "Extended Atlas Only", False),
         ("psf_L12", "kag_psf_L12_n2_U1_0.001", "PSF (L=12, n=2, U₁=0.001)", 12, 2.0, 0.001, "Extended Atlas Only", False),
-        ("hex_L12", "kag_hex_L12_n2_U1_10", "Hexagonal Collapse (L=12, n=2, U₁=10)", 12, 2.0, 10.0, "Main Fig. 3b,c", True),
+        ("hex_L12", "kag_hex_L12_n2_U1_10", "Hexagonal Collapse (L=12, n=2, U₁=10)", 12, 2.0, 10.0, "SM Fig. S7a", True),
     ]
     out: dict[str, Any] = {}
     for key, pref, title, L, n_val, u1_val, badge, has_sub in configs:
@@ -701,11 +701,11 @@ def pack_vary_lu(
 
 
 def pack_kag_vary_l(data_dir: pathlib.Path) -> dict[str, Any]:
-    """Pack the 3 kagome high-filling varyL scans (L=6..48) plus SM Fig. S3 cuts."""
+    """Pack the 3 kagome varyL scans (L=6..48) plus SM Figs. S6–S8 cuts."""
     specs = [
-        ("U1_0.001_n20", "kag_varyL_U1_0.001_n20.npz", "U₁=0.001, n=20 (PSF)", "Extended Atlas Only"),
-        ("U1_0.1_n2e4", "kag_varyL_U1_0.1_n2e4.npz", "U₁=0.1, n=2×10⁴ (High-n PSF)", "Main Fig. 2e inset"),
-        ("U1_1_n2e3", "kag_varyL_U1_1_n2e3.npz", "U₁=1, n=2×10³ (High-n boundary)", "Main Fig. 2e inset"),
+        ("U1_0.001_n20", "kag_varyL_U1_0.001_n20.npz", "U₁=0.001, n=20 (PSF)", "SM Fig. S6a"),
+        ("U1_0.1_n2e4", "kag_varyL_U1_0.1_n2e4.npz", "U₁=0.1, n=2×10⁴ (cold-start hysteresis)", "Extended Atlas Only"),
+        ("U1_1_n2e3", "kag_varyL_U1_1_n2e3.npz", "U₁=1, n=2×10³ (cold-start hysteresis)", "Extended Atlas Only"),
     ]
     obs_specs = [
         ("R_PSF", "RtPSF_data", "RtPSF_err", "R_PSF(Γ)"),
@@ -735,7 +735,7 @@ def pack_kag_vary_l(data_dir: pathlib.Path) -> dict[str, Any]:
             "obs": obs,
         })
 
-    # SM Fig. S3(c): U2 < 0 PSF boundary shift at n=2 (L=12, Nbos=432)
+    # SM Fig. S8(a): U2 < 0 PSF boundary shift at n=2 (L=12, Nbos=432)
     u2_shift: list[dict[str, Any]] = []
     for fname, lbl in [
         ("kag_L12_phase_diagram.npz", "U₂/U₁ = 0"),
@@ -754,7 +754,7 @@ def pack_kag_vary_l(data_dir: pathlib.Path) -> dict[str, Any]:
             "err": arr_1d(z["RtPSF_err"][in2, mask], 3),
         })
 
-    # SM Fig. S3(b): Finite-N_b CLS plateau (C_NN and IPR vs n at L=12)
+    # SM Fig. S7(b): Finite-N_b CLS plateau (C_NN and IPR vs n at L=12)
     k_pd = np.load(data_dir / "kagome" / "kag_L12_phase_diagram.npz")
     n_vals = arr_1d(2.0 * k_pd["Nbos_list"] / (3.0 * 144.0), 5)
     u1_grid = k_pd["U1_list"]
@@ -770,7 +770,7 @@ def pack_kag_vary_l(data_dir: pathlib.Path) -> dict[str, Any]:
             "ipr_err": arr_1d(k_pd["IPR_err"][:, iu], 3),
         })
 
-    # SM Fig. S3(d): U1=0.1 cut of kag_n2_U1_U2_L12 (IPR, C_NN, R_PSF vs |U2|/U1)
+    # SM Fig. S8(b): U1=0.1 cut of kag_n2_U1_U2_L12 (IPR, C_NN, R_PSF vs |U2|/U1)
     k_n2 = np.load(data_dir / "kagome" / "kag_n2_U1_U2_L12.npz")
     r_all = k_n2["abs_U2_over_U1_list"]
     m_pos = r_all > 0
@@ -937,7 +937,7 @@ def collect_atlas_payload(repo_root: pathlib.Path) -> dict[str, Any]:
             data_dir / "triangular" / "tri_varyLU_n2_b512.npz",
             scan_id="tri_varyLU_n2_b512",
             title="tri_varyLU_n2_b512 (2θ=512, Δτ=0.05, L=12..48, 22 fine U₁ pts)",
-            badge="SM Fig. S2c",
+            badge="Main Fig. 1e",
             subtitle="Fine finite-size crossover at n = 2, U₂ = 0, 2θ = 512, Δτ = 0.05",
         ),
         pack_vary_lu(
@@ -951,7 +951,7 @@ def collect_atlas_payload(repo_root: pathlib.Path) -> dict[str, Any]:
             data_dir / "triangular" / "tri_varyLU_n2_b1024.npz",
             scan_id="tri_varyLU_n2_b1024",
             title="tri_varyLU_n2_b1024 (2θ=1024, L=12..42)",
-            badge="Extended Atlas Only",
+            badge="SM Fig. S2c",
             subtitle="Long projection-time check (2θ = 1024) at n = 2, U₂ = 0",
         ),
         pack_vary_lu(
@@ -1007,7 +1007,7 @@ def collect_atlas_payload(repo_root: pathlib.Path) -> dict[str, Any]:
             data_dir / "kagome" / "kag_L12_U2ratio_0.001.npz",
             ds_id="kag_L12_U2r_0.001",
             title="Kagome L=12: U₁–n at |U₂|/U₁ = 0.001",
-            badge="SM Fig. S3c / Extended",
+            badge="SM Fig. S8a / Extended",
             lattice="kagome",
             L=12,
             x_mode="n",
@@ -1020,7 +1020,7 @@ def collect_atlas_payload(repo_root: pathlib.Path) -> dict[str, Any]:
             data_dir / "kagome" / "kag_L12_U2ratio_0.01.npz",
             ds_id="kag_L12_U2r_0.01",
             title="Kagome L=12: U₁–n at |U₂|/U₁ = 0.01",
-            badge="SM Fig. S3c / Extended",
+            badge="SM Fig. S8a / Extended",
             lattice="kagome",
             L=12,
             x_mode="n",
@@ -1033,7 +1033,7 @@ def collect_atlas_payload(repo_root: pathlib.Path) -> dict[str, Any]:
             data_dir / "kagome" / "kag_L12_U2ratio_0.1.npz",
             ds_id="kag_L12_U2r_0.1",
             title="Kagome L=12: U₁–n at |U₂|/U₁ = 0.1",
-            badge="SM Fig. S3c / Extended",
+            badge="SM Fig. S8a / Extended",
             lattice="kagome",
             L=12,
             x_mode="n",
@@ -1063,8 +1063,8 @@ def collect_atlas_payload(repo_root: pathlib.Path) -> dict[str, Any]:
             data_dir / "kagome" / "kag_varyLU_n1over18.npz",
             scan_id="kag_varyLU_n1over18",
             title="kag_varyLU_n1over18 (dilute n = 1/18, L=6..36)",
-            badge="SM Fig. S3a",
-            subtitle="Dilute filling n = 1/18 finite-size scaling at U₂ = 0",
+            badge="SM Fig. S6b",
+            subtitle="Dilute filling n = 1/18 finite-size scaling at U₂ = 0 (L≥12 in publication)",
         ),
         pack_vary_lu(
             data_dir / "kagome" / "kag_varyLU_n1over9.npz",
@@ -1806,7 +1806,7 @@ footer.atlas-footer {
       <div>
         <div style="font-weight:700; font-size:13px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
           <span id="tri-snap-left-title">Uniform SF (L=36, n=1, U₁=0.05)</span>
-          <span class="badge badge-atlas" id="tri-snap-left-badge">Extended 2D / Fig. 1d</span>
+          <span class="badge badge-sm" id="tri-snap-left-badge">SM Fig. S2b / Fig. 1d</span>
         </div>
         <div class="canvas-box" style="height:385px;"><canvas id="tri-snap-left"></canvas></div>
         <div class="panel-caption" id="tri-snap-left-cap"></div>
@@ -1814,7 +1814,7 @@ footer.atlas-footer {
       <div>
         <div style="font-weight:700; font-size:13px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
           <span id="tri-snap-right-title">Superfluid Droplet (L=36, n=32, U₁=5)</span>
-          <span class="badge badge-main" id="tri-snap-right-badge">Main Fig. 1c,d</span>
+          <span class="badge badge-main" id="tri-snap-right-badge">Main Fig. 1c,d / SM Fig. S3a</span>
         </div>
         <div class="canvas-box" style="height:385px;"><canvas id="tri-snap-right"></canvas></div>
         <div class="panel-caption" id="tri-snap-right-cap"></div>
@@ -1826,7 +1826,7 @@ footer.atlas-footer {
   <div class="card">
     <div class="card-head">
       <div>
-        <h2 class="card-title">Droplet Power-Law Scaling Workbench <span class="badge badge-main">droplet_scaling.csv</span> <span class="badge badge-sm">SM Fig. S2</span></h2>
+        <h2 class="card-title">Droplet Power-Law Scaling Workbench <span class="badge badge-main">droplet_scaling.csv</span> <span class="badge badge-sm">SM Figs. S3–S4</span></h2>
         <p class="card-desc">Interactive Bogoliubov zero-point confinement scaling ξ ∝ (t/U₁)<sup>1/6</sup> N<sub>tot</sub><sup>1/6</sup> and compressibility n<sub>eff</sub> ∝ (U₁/t)<sup>1/3</sup> N<sub>tot</sub><sup>2/3</sup> across all 1,008 curated data points with live log-log OLS exponent fit.</p>
       </div>
     </div>
@@ -1843,10 +1843,10 @@ footer.atlas-footer {
       <div class="ctrl-group">
         <span class="ctrl-label">Preset:</span>
         <select class="ctrl-select" id="drop-preset">
-          <option value="main_fig1e">Main Fig. 1(e) Joint Collapse (U₁=5,10,50,100; 10³≤N≤1.2×10⁵, ξ&lt;0.45L)</option>
-          <option value="l21_strong">Strong-Coupling Converged L=21 U₁=50..100 [Main Fig. 1f / Deep Droplet]</option>
+          <option value="main_fig1e">Joint Collapse (U₁=5,10,50,100; 10³≤N≤1.2×10⁵, ξ&lt;0.45L)</option>
+          <option value="l21_strong">Strong-Coupling Converged L=21 U₁=50..100 [Main Fig. 1f / SM Fig. S3c]</option>
           <option value="l21_b256">L=21 2θ=256 Δτ=0.001 U₁=1..1000</option>
-          <option value="multi_l">Multi-L Size Independence L=30..60 at U₁=5,10 [SM Fig. S2a]</option>
+          <option value="multi_l">Multi-L Size Independence L=30..60 at U₁=5,10 [SM Fig. S3b]</option>
           <option value="l30_dt001">L=30 Δτ=0.001 U₁=50,100</option>
           <option value="unfiltered">Unfiltered Raw All-L Overlay [Diagnostic: unconverged L=54,60 &amp; box-saturated weak-U₁ scatter]</option>
         </select>
@@ -1877,7 +1877,7 @@ footer.atlas-footer {
   <details class="atlas-details" id="tri-scans-details">
     <summary>
       <span>Triangular Parameter &amp; Finite-Size Crossover Scans (6 varyLU datasets: n = 1/18, 2 [2θ=256/512/1024], 8, 16)</span>
-      <span class="badge badge-sm">SM Fig. S2c + Extended Atlas</span>
+      <span class="badge badge-main">Main Fig. 1e</span> <span class="badge badge-sm">SM Fig. S2c</span>
     </summary>
     <div class="details-body">
       <div class="controls">
@@ -1953,10 +1953,10 @@ footer.atlas-footer {
     </div>
     <div class="controls">
       <div class="ctrl-group" id="kag-snap-btns">
-        <button class="pill-btn active" data-snap="psf_L48">PSF L=48, n=20, U₁=0.001 [Fig. 3c]</button>
-        <button class="pill-btn" data-snap="psf_L36">PSF L=36, n=2, U₁=0.005 [Fig. 2c,d]</button>
+        <button class="pill-btn active" data-snap="psf_L48">PSF L=48, n=20, U₁=0.001 [Fig. 2c,d / SM Fig. S6a]</button>
+        <button class="pill-btn" data-snap="psf_L36">PSF L=36, n=2, U₁=0.005 [Atlas]</button>
         <button class="pill-btn" data-snap="psf_L12">PSF L=12, n=2, U₁=0.001 [Atlas]</button>
-        <button class="pill-btn" data-snap="hex_L12">Hexagonal Collapse L=12, n=2, U₁=10 [Fig. 3b,c]</button>
+        <button class="pill-btn" data-snap="hex_L12">Hexagonal Collapse L=12, n=2, U₁=10 [SM Fig. S7a]</button>
       </div>
       <div class="ctrl-group">
         <label class="check-pill"><input type="checkbox" id="kag-bz-log"> Log Y (BZ path)</label>
@@ -1978,7 +1978,7 @@ footer.atlas-footer {
     <div class="card" style="background:#f8fafc; margin-bottom:12px;">
       <div class="card-head" style="border-bottom-color:#e2e8f0;">
         <div>
-          <h3 class="card-title" style="font-size:14px;">2D Kagome 3-Sublattice Density Correlation ⟨n<sub>a,0</sub> n<sub>a,r</sub>⟩ — Hexagonal Collapse (L=12, n=2, U₁=10) <span class="badge badge-main">Main Fig. 3b</span></h3>
+          <h3 class="card-title" style="font-size:14px;">2D Kagome 3-Sublattice Density Correlation ⟨n<sub>a,0</sub> n<sub>a,r</sub>⟩ — Hexagonal Collapse (L=12, n=2, U₁=10) <span class="badge badge-sm">SM Fig. S7a</span></h3>
           <p class="card-desc">Exact kagome sublattice bond network reconstructed from <code>dencorr_up_sub11/12/13</code>, highlighting the 6-site flat-band CLS ring (IPR ≈ C_NN ≈ 1/6; two adjacent hexagons sharing the origin site).</p>
         </div>
       </div>
@@ -2019,21 +2019,21 @@ footer.atlas-footer {
   <details class="atlas-details" id="kag-diag-details">
     <summary>
       <span>Kagome Finite-Size, High-Filling (L ≤ 48) &amp; Attractive-U₂ Diagnostics (8 curated scans &amp; cuts)</span>
-      <span class="badge badge-main">Main Fig. 2e</span> <span class="badge badge-sm">SM Fig. S3</span>
+      <span class="badge badge-main">Main Fig. 2e</span> <span class="badge badge-sm">SM Figs. S6–S8</span>
     </summary>
     <div class="details-body">
       <div class="controls">
         <div class="ctrl-group">
           <span class="ctrl-label">Diagnostic View:</span>
           <select class="ctrl-select" id="kag-diag-mode">
-            <option value="kag_varyLU_n2">1. kag_varyLU_n2 (n=2, L=6..36, U₂=0) [Main Fig. 2e]</option>
+            <option value="kag_varyLU_n2">1. kag_varyLU_n2 (n=2, L=6..36, U₂=0) [Main Fig. 2e, L≥12]</option>
             <option value="kag_varyLU_n2_fine">2. kag_varyLU_n2_fine (n=2 fine boundary, L=6..24, 15 U₁ pts) [Atlas]</option>
-            <option value="kag_varyLU_n1over18">3. kag_varyLU_n1over18 (dilute n=1/18, L=6..36) [SM Fig. S3a]</option>
+            <option value="kag_varyLU_n1over18">3. kag_varyLU_n1over18 (dilute n=1/18, L=6..36) [SM Fig. S6b, L≥12]</option>
             <option value="kag_varyLU_n1over9">4. kag_varyLU_n1over9 (dilute n=1/9, L=6..36) [Atlas]</option>
-            <option value="high_n_varyL">5. High-Filling L-Scaling (L=6..48: n=20, 2×10⁴, 2×10³) [Main Fig. 2e inset]</option>
-            <option value="u2_shift">6. Attractive U₂ &lt; 0 PSF Boundary Shift (n=2, L=12) [SM Fig. S3c]</option>
-            <option value="cls_plateau">7. Finite-N_b Hexagonal CLS Plateau (C_NN &amp; IPR vs n, L=12) [SM Fig. S3b]</option>
-            <option value="u1_01_cut">8. U₁=0.1 |U₂|/U₁ Cut (IPR, C_NN, R_PSF: 1/6 → 1 Collapse) [SM Fig. S3d]</option>
+            <option value="high_n_varyL">5. High-Filling L-Scaling (n=20 [SM Fig. S6a]; n=2×10³, 2×10⁴ [cold-start hysteresis])</option>
+            <option value="u2_shift">6. Attractive U₂ &lt; 0 PSF Boundary Shift (n=2, L=12) [SM Fig. S8a]</option>
+            <option value="cls_plateau">7. Finite-N_b Hexagonal CLS Plateau (C_NN &amp; IPR vs n, L=12) [SM Fig. S7b]</option>
+            <option value="u1_01_cut">8. U₁=0.1 |U₂|/U₁ Cut (IPR, C_NN, R_PSF: 1/6 → 1 Collapse) [SM Fig. S8b]</option>
           </select>
         </div>
         <div class="ctrl-group" id="kag-diag-obs-btns"></div>
@@ -2834,17 +2834,17 @@ footer.atlas-footer {
         ctx.fillText("0", x0 + zeroW / 2, pad.t + ph + 6);
       }
 
-      // Special hatching for kagome L=12 U1-n sampling stiffness corner (n >= 1000, U1 >= 10)
+      // Hatching marks raw kagome L=12 U1-n region excluded from Fig. 2a (iniHam=0 cold-start hysteresis at n > 100)
       if (ds.id === "kag_L12_U1_n") {
-        const sx0 = clamp(mapX(Math.log10(1000)), plotL, plotL + pw);
-        const sy1 = clamp(mapY(Math.log10(10)), pad.t, pad.t + ph);
+        const sx0 = clamp(mapX(Math.log10(100)), plotL, plotL + pw);
+        const sy1 = pad.t + ph;
         ctx.save();
         ctx.beginPath();
         ctx.rect(sx0, pad.t, plotL + pw - sx0, sy1 - pad.t);
         ctx.clip();
-        ctx.strokeStyle = "rgba(226,232,240,0.65)";
+        ctx.strokeStyle = "rgba(226,232,240,0.55)";
         ctx.lineWidth = 1;
-        for (let d = -200; d < 400; d += 8) {
+        for (let d = -400; d < 400; d += 10) {
           ctx.beginPath();
           ctx.moveTo(sx0 + d, pad.t);
           ctx.lineTo(sx0 + d + 200, pad.t + 200);
@@ -3871,16 +3871,15 @@ footer.atlas-footer {
       coordsId: "kag-pd-coords", insRowsId: "kag-pd-ins-rows", unpinId: "kag-pd-unpin",
       regimeLabels: {
         kag_L12_U1_n: [
-          { x: 14, y: 22, text: "Hexagonal Collapse" },
-          { x: 12, y: 0.0005, text: "Pair Superfluid (PSF)" },
-          { x: 3e4, y: 0.08, text: "High-n PSF" },
-          { x: 3e4, y: 300, text: "Sampling\nstiffness" },
+          { x: 4.7, y: 1.6, text: "Hexagonal Collapse" },
+          { x: 2.6, y: 0.0005, text: "Pair Superfluid" },
+          { x: 2e4, y: 1.0, text: "n > 100 excluded\nfrom Fig. 2a\n(cold-start hysteresis)" },
           { x: 0.055, y: 360, text: "Finite-N\ncluster" }
         ],
         kag_L12_U1_U2: [
-          { x: 0.006, y: 0.0004, text: "Pair Superfluid\n(PSF)" },
-          { x: 0.0065, y: 0.032, text: "Hexagonal\nCollapse" },
-          { x: 1.75, y: 0.017, text: "Single-Site\nCollapse" }
+          { x: 0.0036, y: 0.00026, text: "Pair\nSuperfluid" },
+          { x: 0.030, y: 0.0028, text: "Hexagonal\nCollapse" },
+          { x: 0.88, y: 0.028, text: "Single-Site\nCollapse" }
         ]
       }
     });

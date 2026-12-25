@@ -3,7 +3,7 @@
 
 Examples:
     python3 reproducibility/run_paper_point.py --list
-    python3 reproducibility/run_paper_point.py --target fig1c_tri_uniform_sf --quick --bpqmc-root /path/to/BPQMC
+    python3 reproducibility/run_paper_point.py --target fig1c_tri_droplet --quick --bpqmc-root /path/to/BPQMC
     python3 reproducibility/run_paper_point.py --target figs1a_ed_tri --quick --bpqmc-root /path/to/BPQMC
     python3 reproducibility/run_paper_point.py --target fig2c_kag_psf --production --bpqmc-root /path/to/BPQMC --np 16
 """

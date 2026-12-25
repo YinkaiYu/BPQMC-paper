@@ -32,9 +32,9 @@ Fortran/MPI solver, visit the dedicated
 | Content | Location |
 |---|---|
 | Main manuscript | [main.tex](main.tex) |
-| Supplemental Material (compiled with `main.tex`; includes Figs. S1--S3) | [SM.tex](SM.tex) |
+| Supplemental Material (compiled with `main.tex`; includes inline Figs. S1--S13) | [SM.tex](SM.tex) |
 | Bibliography | [references.bib](references.bib) |
-| Publication and SM figures (`triangular_phase.pdf`, `kagome_phase.pdf`, `benchmark.pdf`, `sm_triangular.pdf`, `sm_kagome.pdf`) | [figures/](figures/) |
+| Publication and SM figures (`triangular_phase.pdf`, `kagome_phase.pdf`, and 13 subsection-inline SM figures `sm_*.pdf`) | [figures/](figures/) |
 | Interactive offline HTML Numerical Physics Atlas (all 32 datasets) | [note/atlas.html](note/atlas.html) (`python3 scripts/build-data-atlas.py`) |
 | Repository documentation & canonical notation map | [docs/](docs/README.md) |
 | Interactive Markdown review mirrors | [review/](review/README.md) |
@@ -91,8 +91,8 @@ python3 reproduce.py --mode plot
 
 This regenerates the balanced 6-panel main-text master figures (`figures/triangular_phase.pdf` as Fig. 1 and
 `figures/kagome_phase.pdf` as Fig. 2)
-and Supplemental Material figures (`figures/benchmark.pdf` as Fig. S1,
-`figures/sm_triangular.pdf` as Fig. S2, `figures/sm_kagome.pdf` as Fig. S3)
+and all 13 subsection-inline Supplemental Material figures (`figures/sm_benchmark.pdf` as Fig. S1 through
+`figures/sm_model_pyrochlore.pdf` as Fig. S13)
 from the archived datasets under `reproducibility/data/`. To run a live BPQMC simulation for any individual figure panel in one command, use `python3 reproducibility/run_paper_point.py --list` and `--target <panel_id> --bpqmc-root /path/to/BPQMC`.
 
 ### Validate data schemas and run ED cross-checks
