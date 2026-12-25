@@ -168,6 +168,20 @@ class ManuscriptIntegrityTests(unittest.TestCase):
         ]
         self.assertEqual(crlf_files, [], f"Files with CRLF line endings: {crlf_files}")
 
+    def test_skill_mirrors_and_project_state_present(self) -> None:
+        state_file = ROOT / "research" / "PROJECT_STATE.md"
+        self.assertTrue(state_file.is_file(), "Missing research/PROJECT_STATE.md live dashboard")
+        agents_skills = sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
+        self.assertGreaterEqual(len(agents_skills), 2)
+        for sk in agents_skills:
+            mirror = ROOT / ".codex" / "skills" / sk.parent.name / "SKILL.md"
+            self.assertTrue(mirror.is_file(), f"Missing .codex mirror for skill {sk.parent.name}")
+            self.assertEqual(
+                sk.read_text(encoding="utf-8"),
+                mirror.read_text(encoding="utf-8"),
+                f"Skill drift between .agents and .codex for {sk.parent.name}",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

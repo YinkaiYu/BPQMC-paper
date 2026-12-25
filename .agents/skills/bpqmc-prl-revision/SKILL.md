@@ -12,8 +12,11 @@ metadata:
 # BPQMC Manuscript Revision
 
 Use this project-level skill together with the global `physics-prl-writing`
-skill and repository `AGENTS.md` when drafting, auditing, or revising `main.tex`,
-`SM.tex`, `figures/`, `references.bib`, and `review/`.
+skill, [`research/PROJECT_STATE.md`](../../../research/PROJECT_STATE.md), and
+repository `AGENTS.md` when drafting, auditing, or revising `main.tex`,
+`SM.tex`, `figures/`, `references.bib`, and `review/`. When harvesting HPC runs
+or patching `reproducibility/data/`, also load
+[`bpqmc-data-figure-loop`](../bpqmc-data-figure-loop/SKILL.md).
 
 ## Canonical BPQMC Physics & Notation Contract
 

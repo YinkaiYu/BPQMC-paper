@@ -35,6 +35,15 @@ fi
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
+mkdir -p .build pdf
+exec 9> .build/.build.lock
+if command -v flock >/dev/null 2>&1; then
+  flock -w 300 9 || {
+    printf '%s\n' 'error: timed out waiting for .build/.build.lock (another TeX build is active)' >&2
+    exit 1
+  }
+fi
+
 git rev-parse --verify "${baseline}^{commit}" >/dev/null
 rm -rf .build/diff-work
 rm -f ".build/${output_name}."*

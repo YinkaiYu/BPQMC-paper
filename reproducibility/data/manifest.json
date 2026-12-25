@@ -40,5 +40,19 @@
     "kagome/kag_varyL_U1_0.1_n2e4.npz": "Kagome finite-size scan (L = 6..48) in the high-density PSF regime at U1 = 0.1, n = 20000 (U2 = 0).",
     "kagome/kag_varyL_U1_1_n2e3.npz": "Kagome finite-size scan (L = 6..48) at U1 = 1.0, n = 2000 (U2 = 0).",
     "kagome/kag_corr_snapshots.npz": "Binned real-space & momentum-space correlation snapshots (L=12, 36, 48 PSF and L=12 Hexagonal Collapse)."
-  }
+  },
+  "provenance_updates": [
+    {
+      "patch_id": "20261225_tri_varyLU_b512_rtksf",
+      "patch_file": "provenance_patches/20261225_tri_varyLU_b512_rtksf.json",
+      "summary": "Extracted converged 22-point L=12..48 triangular n=2 R_SF(K) finite-size crossover curves (2theta=512, dtau=0.05) from raw SF_structure outputs into triangular/tri_varyLU_n2_b512.npz.",
+      "solver_commit": "legacy_local_vector"
+    },
+    {
+      "patch_id": "20261225_wave1_kagome_outliers",
+      "patch_file": "provenance_patches/20261225_wave1_kagome.json",
+      "summary": "Converged multi-replica warmed local-update reruns resolving isolated single-chain dimer-saddle traps at (|U2|/U1=1.0, U1=0.1, 0.01) in kag_n2_U1_U2_L12 and the shiftLoc=5.0 high-Nb acceptance freeze at (Nbos=2160000, U1=0.5, U2=0) in kag_L12_phase_diagram.",
+      "solver_commit": "fa920b1"
+    }
+  ]
 }

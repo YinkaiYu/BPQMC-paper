@@ -6,6 +6,7 @@ Only scratch copies in .build/ are changed. No report is generated.
 """
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -197,7 +198,29 @@ def main():
         raise ValueError('Install the TeX Live wordcount package first.')
     build = ROOT / '.build'
     build.mkdir(exist_ok=True)
+    lock_fh = (build / '.build.lock').open('w')
+    fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+    for stale in build.glob('prl-wordcount-*'):
+        if stale.is_dir():
+            shutil.rmtree(stale, ignore_errors=True)
     scratch = Path(tempfile.mkdtemp(prefix='prl-wordcount-', dir=build))
+    keep_scratch = True
+    try:
+        return _run_count(args, build, scratch)
+    except Exception:
+        keep_scratch = True
+        raise
+    else:
+        keep_scratch = False
+        return 0
+    finally:
+        if not keep_scratch:
+            shutil.rmtree(scratch, ignore_errors=True)
+        fcntl.flock(lock_fh.fileno(), fcntl.LOCK_UN)
+        lock_fh.close()
+
+
+def _run_count(args, build, scratch):
     if args.no_build:
         outputs = [build / 'main.pdf', build / 'main.aux', build / 'main.fls']
         if not all(p.exists() for p in outputs):
@@ -267,8 +290,9 @@ def main():
     print('Excluded: abstract, acknowledgments, title/authors, references, Supplemental Material.')
     print('Equation rows are source layout rows; inspect the PDF after changing formula layout.')
     print('APS provides an estimator, not a uniquely specified production word count.')
-    print(f'Scratch logs: {scratch.relative_to(ROOT)} (no report generated)')
-    return 1 if args.check and total + matrix_extra > LIMIT else 0
+    if args.check and total + matrix_extra > LIMIT:
+        raise SystemExit(1)
+    return 0
 
 
 if __name__ == '__main__':

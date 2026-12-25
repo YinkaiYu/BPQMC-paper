@@ -1,7 +1,19 @@
 # BPQMC-paper Documentation
 
-This guide indexes the manuscript sources, notation contracts, reproduction
-tools, and research materials in `BPQMC-paper`.
+This guide indexes the manuscript sources, live project dashboard, notation
+contracts, reproduction tools, and research materials in `BPQMC-paper`.
+
+## Quick Orientation (New Sessions & Multi-Agent Workflows)
+
+- [Live project state & figure/data ledger](../research/PROJECT_STATE.md):
+  30-second cross-session snapshot of manuscript baseline, figure-to-dataset
+  provenance, active `REQ-*` HPC campaigns, and settled vs. open physics.
+- Run `python3 scripts/project-status.py` to inspect active Git baseline tags
+  and detect uncommitted edits across concurrent agent sessions.
+- Project skills: [`.agents/skills/bpqmc-prl-revision/SKILL.md`](../.agents/skills/bpqmc-prl-revision/SKILL.md)
+  (PRL writing & review sync) and
+  [`.agents/skills/bpqmc-data-figure-loop/SKILL.md`](../.agents/skills/bpqmc-data-figure-loop/SKILL.md)
+  (HPC campaigns, atomic dataset patching, and figure QA).
 
 ## Manuscript & Review
 

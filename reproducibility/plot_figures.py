@@ -715,7 +715,7 @@ def draw_sm_triangular(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     """Draw Fig. S2: Triangular L-independence, compressibility, finite-size & U2 collapse."""
     _apply_style()
     fit_info = json.loads((data_dir / "triangular" / "droplet_fit_summary.json").read_text(encoding="utf-8"))
-    t_b1024 = np.load(data_dir / "triangular" / "tri_varyLU_n2_b1024.npz")
+    t_b512 = np.load(data_dir / "triangular" / "tri_varyLU_n2_b512.npz")
     with (data_dir / "triangular" / "droplet_scaling.csv").open("r", encoding="utf-8", newline="") as fh:
         drows = list(csv.DictReader(fh))
 
@@ -785,14 +785,14 @@ def draw_sm_triangular(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
               columnspacing=0.45, handletextpad=0.25)
     ax.grid(alpha=0.2, ls=":")
 
-    # (c) Triangular finite-size R_SF(K) crossover at n=2 (2theta=1024, L=12..42)
+    # (c) Triangular finite-size R_SF(K) crossover at n=2 (2theta=512, dtau=0.05, L=12..48, 22 fine U1 pts)
     ax = axes[1, 0]
-    pal_L = ["#1E3A8A", "#2563EB", "#0D9488", "#D97706", "#DC2626", "#7C3AED"]
-    mk_L = ["o", "s", "^", "D", "v", "P"]
-    for idx_L, (L_val, col_L, mk) in enumerate(zip(t_b1024["L_list"], pal_L, mk_L)):
-        ax.errorbar(t_b1024["U1_list"], t_b1024["RtKSF_data"][idx_L],
-                    yerr=t_b1024["RtKSF_err"][idx_L], fmt=f"{mk}-",
-                    ms=2.6, mfc="white", mew=0.75, color=col_L, lw=0.9, capsize=1.2,
+    pal_L = ["#1E3A8A", "#2563EB", "#0D9488", "#16A34A", "#D97706", "#DC2626", "#7C3AED"]
+    mk_L = ["o", "s", "^", "D", "v", "P", "h"]
+    for idx_L, (L_val, col_L, mk) in enumerate(zip(t_b512["L_list"], pal_L, mk_L)):
+        ax.errorbar(t_b512["U1_list"], t_b512["RtKSF_data"][idx_L],
+                    yerr=t_b512["RtKSF_err"][idx_L], fmt=f"{mk}-",
+                    ms=2.3, mfc="white", mew=0.7, color=col_L, lw=0.85, capsize=1.0,
                     label=f"$L={int(L_val)}$")
     ax.axhline(0.5, color="#64748B", lw=0.75, ls="--")
     _clean_log_axes(ax, xlog=True, ylog=False)
@@ -800,8 +800,8 @@ def draw_sm_triangular(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     ax.set_xlabel(r"$U_1 / t$")
     ax.set_ylabel(r"$R_{\mathrm{SF}}(\boldsymbol{K})$")
     _panel_tag(ax, "(c)", x=-0.22, y=1.0)
-    ax.legend(frameon=False, loc="lower left", fontsize=5.8, ncol=2,
-              columnspacing=0.45, handlelength=1.1)
+    ax.legend(frameon=False, loc="lower left", fontsize=5.3, ncol=2,
+              columnspacing=0.38, handlelength=1.0, labelspacing=0.14)
     ax.grid(alpha=0.2, ls=":")
 
     # (d) U2 = -0.001 U1 droplet destabilization -> single-site collapse (L=18)
@@ -910,10 +910,10 @@ def draw_sm_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
             ha="left", va="bottom", fontsize=6.0, color="#334155")
     ax.grid(alpha=0.2, ls=":")
 
-    # (d) U1=0.1 cut of kag_n2_U1_U2_L12 showing Hex (1/6) -> single-site collapse (1), omitting unconverged |U2|/U1=1.0 outlier
+    # (d) U1=0.1 cut of kag_n2_U1_U2_L12 showing Hex (1/6) -> single-site collapse (1) across all 12 ratios
     ax = axes[1, 1]
     r_all = k_n2["abs_U2_over_U1_list"]
-    m_pos = (r_all > 0) & (np.abs(r_all - 1.0) > 1e-6)
+    m_pos = r_all > 0
     r_pos = r_all[m_pos]
     ipr_s = k_n2["IPR_data"][m_pos, -1]
     ipr_e = k_n2["IPR_err"][m_pos, -1]

@@ -18,6 +18,10 @@ manuscript:
 3. **Optional live-solver verification** (`--bpqmc-root`): when an external
    `BPQMC` build is supplied explicitly via `--bpqmc-root`, runs small-system
    cross-checks without hardcoding sibling directory paths.
+4. **Provenance-tracked dataset updates** (`patch_phase_data.py` and
+   `data/provenance_patches/*.json`): atomically applies converged HPC rerun
+   or system-size extension batches to both `.npz` arrays and companion `.csv`
+   tables while logging lineage in `data/manifest.json`.
 
 ## Canonical vs. Legacy Data Conventions
 

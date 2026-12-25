@@ -4,7 +4,7 @@
 
 **Authors:** Yin-Kai Yu, Zhong-Chao Wei, and Zi-Xiang Li
 
-**Baseline:** `review-r1` (`d6cade6`) — Clean baseline — zero diff highlights.
+**Baseline:** `review-r2` (`1db4a8a`) — Clean baseline — zero diff highlights.
 
 ---
 
@@ -115,7 +115,7 @@ $$
     n_{\mathrm{eff}} \sim \left(\frac{U_1}{t}\right)^{1/3} N_{\mathrm{tot}}^{2/3}. \tag{5}
 $$
 
-Converged droplet simulations across $L \in \{18,\ldots,60\}$ and $N_{\mathrm{tot}} \in [10^3, 10^5]$ collapse cleanly onto Eq. (5) [Fig. 1(e) and SM Fig. S2 [121]]. Fitting $\xi \propto N_{\mathrm{tot}}^\alpha U_1^{-\beta}$ gives $\alpha = 0.169(2)$ at $U_1 = 50$, while a joint multi-$U_1$ fit across $U_1 \in \{5,10,50,100\}$ yields $\alpha = 0.178(4)$ and $\beta = 0.158(4)$, closely tracking the analytical $1/6$ exponents. Comparing the resulting subextensive droplet energy against the uniform superfluid further predicts that the crossover scale decreases systematically with $L$ at fixed filling, consistent with finite-size scans up to $L = 42$ (SM Fig. S2 [121]). Introducing attractive $U_2 < 0$ shrinks the Uniform SF regime and compresses droplets further into single-site collapse [Fig. 1(b) and SM Fig. S2(d)].
+Converged droplet simulations across $L \in \{18,\ldots,60\}$ and $N_{\mathrm{tot}} \in [10^3, 10^5]$ collapse cleanly onto Eq. (5) [Fig. 1(e) and SM Fig. S2 [121]]. Fitting $\xi \propto N_{\mathrm{tot}}^\alpha U_1^{-\beta}$ gives $\alpha = 0.169(2)$ at $U_1 = 50$, while a joint multi-$U_1$ fit across $U_1 \in \{5,10,50,100\}$ yields $\alpha = 0.178(4)$ and $\beta = 0.158(4)$, closely tracking the analytical $1/6$ exponents. Comparing the resulting subextensive droplet energy against the uniform superfluid further predicts that the crossover scale decreases systematically with $L$ at fixed filling, consistent with finite-size scans up to $L = 48$ (SM Fig. S2 [121]). Introducing attractive $U_2 < 0$ shrinks the Uniform SF regime and compresses droplets further into single-site collapse [Fig. 1(b) and SM Fig. S2(d)].
 
 > **FIG. 2. Kagome-lattice phase diagrams and pair superfluidity ($t=1$).** (a) $U_1$–$n$ phase diagram at $U_2=0$ ($L=12$, $2\theta=1024$, $\Delta\tau=0.1$) colored by $\mathrm{IPR}$, separating Pair Superfluid (PSF) from Hexagonal Collapse ($\mathrm{IPR} \approx 1/6$). Hatching ($n \ge 10^3, U_1 \ge 10$) marks local-update sampling stiffness. (b) $U_1$–$U_2$ diagram at $n=2$ ($L=12$) on the same $\mathrm{IPR}$ scale, showing PSF, Hexagonal Collapse, and Single-Site Collapse ($\mathrm{IPR} \approx 1$). (c),(d) Real-space 2D pair correlation $C_{\mathrm{PSF}}(\boldsymbol{r})/n^2$ and single-particle correlation $|C_{\mathrm{SF}}(\boldsymbol{r})|/n$ inside the PSF ($L=36$, $n=2$, $U_1=0.005$) on a shared color scale. (e) Finite-size scaling of $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ at $n=2$ for $L=6\text{--}36$. The inset confirms persistent PSF order up to $L=48$ at high $n$ and moderate $U_1$.
 
