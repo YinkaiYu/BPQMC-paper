@@ -1,0 +1,35 @@
+{
+  "patch_id": "20261226_wave1_triangular_outliers",
+  "solver_commit": "15648e1",
+  "summary": "Converged 4-replica warmed local-update reruns on L=36 triangular lattice (n=2, 2theta=32, dtau=0.01) resolving the isolated early-timeout 2-site saddle trap at (|U2|/U1=0.5, U1=5.0, RtKSF: 0.2931 -> 0.0335) and refreshing (|U2|/U1=0.001, U1=10.0) in triangular/tri_n2_U1_U2_L36.npz.",
+  "tri_n2_U1_U2_L36": [
+    {
+      "abs_U2_over_U1": 0.5,
+      "U1": 5.0,
+      "U2": -2.5,
+      "n_replicas": 4,
+      "bins_per_replica": [16, 20, 24, 18],
+      "discard_fraction": 0.25,
+      "observables": {
+        "IPR_data": [0.7607356672734259, 0.1380184894811715],
+        "C_NN_data": [0.11843496173051264, 0.06829585260557448],
+        "RtPSF_data": [0.0024724692987904417, 0.02390201135158205],
+        "RtKSF_data": [0.033460774392459924, 0.027095296921031076]
+      }
+    },
+    {
+      "abs_U2_over_U1": 0.001,
+      "U1": 10.0,
+      "U2": -0.01,
+      "n_replicas": 4,
+      "bins_per_replica": [18, 15, 18, 16],
+      "discard_fraction": 0.25,
+      "observables": {
+        "IPR_data": [0.9435523589261708, 0.027996800150985778],
+        "C_NN_data": [0.027856143371234033, 0.01388068996905362],
+        "RtPSF_data": [0.0037816746150913794, 0.010702323843008232],
+        "RtKSF_data": [0.05138612417727245, 0.04738901069055997]
+      }
+    }
+  ]
+}

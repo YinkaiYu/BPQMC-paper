@@ -1,0 +1,1834 @@
+{
+  "schema_version": "bpqmc_paper_parameter_catalog_v1",
+  "canonical_hamiltonian": "H = t sum_<ij>(a_i^dag a_j + b_i^dag b_j + h.c.) + U1 sum_i (n_ai - n_bi)^2 + U2 sum_i (n_ai + n_bi)^2",
+  "canonical_conventions": {
+    "t_hop": "1.0 (frustrated hopping, t > 0)",
+    "U1": ">= 0, couples to (n_a - n_b)^2",
+    "U2": "<= 0, couples to (n_a + n_b)^2",
+    "Beta": "2 * theta (total projection imaginary time)",
+    "dtau": "Beta / Ltrot (symmetric second-order Trotter time step)",
+    "N_tot": "2 * Nbos (rank2_product, balanced N_a = N_b = Nbos)"
+  },
+  "figures": {
+    "fig1": {
+      "label": "Fig. 1",
+      "file": "figures/triangular_phase.pdf",
+      "title": "Triangular-lattice phase diagrams, frustrated +-K superfluidity, and compressible superfluid droplets (t=1)",
+      "panels": {
+        "a": {
+          "description": "U1-n phase diagram colored by R_SF(K) at U2=0",
+          "datasets": [
+            "triangular/tri_L36_phase_diagram.npz",
+            "triangular/phase_diagram.csv"
+          ],
+          "lattice_type": "triangular",
+          "L": 36,
+          "Nbos": [
+            36,
+            165888
+          ],
+          "n": [
+            0.0556,
+            256.0
+          ],
+          "U1": [
+            0.01,
+            100.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 32.0,
+          "dtau": 0.01,
+          "Ltrot": 3200,
+          "observables": [
+            "R_SF_K"
+          ],
+          "representative_targets": [
+            "fig1c_tri_uniform_sf",
+            "fig1d_tri_droplet"
+          ]
+        },
+        "b": {
+          "description": "U1-|U2|/U1 phase diagram colored by R_SF(K) at n=2",
+          "datasets": [
+            "triangular/tri_n2_U1_U2_L36.npz",
+            "triangular/n2_U1_U2_phase_diagram.csv"
+          ],
+          "lattice_type": "triangular",
+          "L": 36,
+          "Nbos": 1296,
+          "n": 2.0,
+          "U1": [
+            0.01,
+            10.0
+          ],
+          "abs_U2_over_U1": [
+            0.0,
+            1.0
+          ],
+          "Beta_2theta": 32.0,
+          "dtau": null,
+          "Ltrot": null,
+          "observables": [
+            "R_SF_K"
+          ],
+          "notes": "Exact per-point historical dtau not embedded inside tri_n2_U1_U2_L36.npz; see triangular/tri_L36_phase_diagram.npz convention (Beta=32, dtau=0.01).",
+          "representative_targets": [
+            "figs2f_tri_u2_collapse"
+          ]
+        },
+        "c": {
+          "description": "2D momentum-space structure factor S_SF(k) in the Uniform SF",
+          "datasets": [
+            "triangular/tri_corr_snapshots.npz"
+          ],
+          "lattice_type": "triangular",
+          "L": 36,
+          "Nbos": 648,
+          "n": 1.0,
+          "U1": 0.05,
+          "U2": 0.0,
+          "Beta_2theta": 32.0,
+          "dtau": 0.01,
+          "Ltrot": 3200,
+          "observables": [
+            "SF_structure"
+          ],
+          "representative_targets": [
+            "fig1c_tri_uniform_sf"
+          ]
+        },
+        "d": {
+          "description": "2D real-space single-particle correlation C_SF(r) in the Superfluid Droplet",
+          "datasets": [
+            "triangular/tri_corr_snapshots.npz"
+          ],
+          "lattice_type": "triangular",
+          "L": 36,
+          "Nbos": 20736,
+          "n": 32.0,
+          "U1": 5.0,
+          "U2": 0.0,
+          "Beta_2theta": 32.0,
+          "dtau": 0.01,
+          "Ltrot": 3200,
+          "observables": [
+            "SF_corr"
+          ],
+          "representative_targets": [
+            "fig1d_tri_droplet"
+          ]
+        },
+        "e": {
+          "description": "Radial correlation C_SF(r)/C_SF(0) along cos(K.r)=+1 comparing Uniform SF and Droplet",
+          "datasets": [
+            "triangular/tri_corr_snapshots.npz"
+          ],
+          "lattice_type": "triangular",
+          "L": 36,
+          "Nbos": [
+            648,
+            20736
+          ],
+          "n": [
+            1.0,
+            32.0
+          ],
+          "U1": [
+            0.05,
+            5.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 32.0,
+          "dtau": 0.01,
+          "Ltrot": 3200,
+          "observables": [
+            "SF_corr"
+          ],
+          "representative_targets": [
+            "fig1c_tri_uniform_sf",
+            "fig1d_tri_droplet"
+          ]
+        },
+        "f": {
+          "description": "Strong-coupling rescaled droplet collapse xi*(U1/t)^(1/6) vs N_tot onto N_tot^(1/6)",
+          "datasets": [
+            "triangular/droplet_scaling.csv",
+            "triangular/droplet_fit_summary.json"
+          ],
+          "lattice_type": "triangular",
+          "L": 21,
+          "Nbos": [
+            1000,
+            50000
+          ],
+          "n": [
+            4.54,
+            226.76
+          ],
+          "U1": [
+            50.0,
+            70.0,
+            90.0,
+            100.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 32.0,
+          "dtau": 0.005,
+          "Ltrot": 6400,
+          "observables": [
+            "IPR",
+            "xi"
+          ],
+          "representative_targets": [
+            "fig1f_tri_droplet_sc"
+          ]
+        }
+      }
+    },
+    "fig2": {
+      "label": "Fig. 2",
+      "file": "figures/kagome_phase.pdf",
+      "title": "Kagome-lattice phase diagrams, pair superfluidity, and flat-band hexagonal collapse (t=1)",
+      "panels": {
+        "a": {
+          "description": "U1-n phase diagram colored by IPR at U2=0 (hatched extreme-density strong-U1 sampling-stiffness corner)",
+          "datasets": [
+            "kagome/kag_L12_phase_diagram.npz",
+            "kagome/phase_diagram.csv"
+          ],
+          "lattice_type": "kagome",
+          "L": 12,
+          "Nbos": [
+            2,
+            43200000
+          ],
+          "n": [
+            0.00926,
+            200000.0
+          ],
+          "U1": [
+            0.0001,
+            10000.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 1024.0,
+          "dtau": 0.1,
+          "Ltrot": 10240,
+          "observables": [
+            "IPR"
+          ],
+          "representative_targets": [
+            "fig2e_kag_psf_n2",
+            "figs3b_kag_hex_collapse"
+          ]
+        },
+        "b": {
+          "description": "U1-|U2|/U1 phase diagram colored by IPR at n=2 showing PSF, Hexagonal Collapse, and Single-Site Collapse",
+          "datasets": [
+            "kagome/kag_n2_U1_U2_L12.npz",
+            "kagome/U1_U2_phase_diagram.csv"
+          ],
+          "lattice_type": "kagome",
+          "L": 12,
+          "Nbos": 432,
+          "n": 2.0,
+          "U1": [
+            0.0001,
+            0.1
+          ],
+          "abs_U2_over_U1": [
+            0.0,
+            5.0
+          ],
+          "Beta_2theta": 1024.0,
+          "dtau": 0.1,
+          "Ltrot": 10240,
+          "observables": [
+            "IPR"
+          ],
+          "representative_targets": [
+            "figs3f_kag_single_site"
+          ]
+        },
+        "c": {
+          "description": "Momentum-space S_PSF(k)/n^2 vs S_SF(k)/n along M -> Gamma -> K -> M in the PSF",
+          "datasets": [
+            "kagome/kag_corr_snapshots.npz"
+          ],
+          "lattice_type": "kagome",
+          "L": 48,
+          "Nbos": 69120,
+          "n": 20.0,
+          "U1": 0.001,
+          "U2": 0.0,
+          "Beta_2theta": 1024.0,
+          "dtau": null,
+          "Ltrot": null,
+          "observables": [
+            "PF_structure",
+            "SF_structure"
+          ],
+          "notes": "Production template uses Beta=1024, dtau=0.1 (Ltrot=10240); exact historical dtau not embedded inside kag_corr_snapshots.npz header.",
+          "representative_targets": [
+            "fig2c_kag_psf"
+          ]
+        },
+        "d": {
+          "description": "Real-space radial profiles C_PSF(r)/n^2 vs C_SF(r)/n in the PSF",
+          "datasets": [
+            "kagome/kag_corr_snapshots.npz"
+          ],
+          "lattice_type": "kagome",
+          "L": 48,
+          "Nbos": 69120,
+          "n": 20.0,
+          "U1": 0.001,
+          "U2": 0.0,
+          "Beta_2theta": 1024.0,
+          "dtau": null,
+          "Ltrot": null,
+          "observables": [
+            "PF_corr",
+            "SF_corr"
+          ],
+          "representative_targets": [
+            "fig2c_kag_psf"
+          ]
+        },
+        "e": {
+          "description": "Finite-size scaling of R_PSF(Gamma) at n=2 (L=6..36) plus high-n inset (U1=0.1, n=2e4 and U1=1, n=2e3 up to L=48)",
+          "datasets": [
+            "kagome/kag_varyLU_n2.npz",
+            "kagome/kag_varyL_U1_0.1_n2e4.npz",
+            "kagome/kag_varyL_U1_1_n2e3.npz"
+          ],
+          "lattice_type": "kagome",
+          "L": [
+            6,
+            12,
+            18,
+            24,
+            30,
+            36,
+            42,
+            48
+          ],
+          "n": [
+            2.0,
+            2000.0,
+            20000.0
+          ],
+          "U1": [
+            0.001,
+            1.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 1024.0,
+          "dtau": null,
+          "Ltrot": null,
+          "observables": [
+            "R_PSF_Gamma"
+          ],
+          "notes": "Main curve covers L=6..36 at n=2; inset covers L=6..48 at high filling.",
+          "representative_targets": [
+            "fig2e_kag_psf_n2"
+          ]
+        },
+        "f": {
+          "description": "Analytical compact localized flat-band eigenstate |psi_hex> (epsilon_flat=-2t) illustrating Hexagonal Collapse",
+          "datasets": [],
+          "lattice_type": "kagome",
+          "L": null,
+          "Nbos": null,
+          "U1": null,
+          "U2": 0.0,
+          "Beta_2theta": null,
+          "dtau": null,
+          "Ltrot": null,
+          "observables": [
+            "analytic_CLS"
+          ],
+          "notes": "Analytical schematic drawn directly in plot_figures.py; companion live QMC verification is figs3b_kag_hex_collapse.",
+          "representative_targets": [
+            "figs3b_kag_hex_collapse"
+          ]
+        }
+      }
+    },
+    "figs1": {
+      "label": "Fig. S1",
+      "file": "figures/benchmark.pdf",
+      "title": "Exact-diagonalization validation of BPQMC against QuSpin",
+      "panels": {
+        "a": {
+          "description": "Triangular 3x3 cluster E_kin/L^2 vs U1/t (Nbos=2,3,4, U2=0)",
+          "datasets": [
+            "benchmarks/observables.csv",
+            "benchmarks/ed_vs_bpqmc.json"
+          ],
+          "lattice_type": "triangular",
+          "L": 3,
+          "Nbos": [
+            2,
+            3,
+            4
+          ],
+          "U1": [
+            0.01,
+            2.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 128.0,
+          "dtau": 0.01,
+          "Ltrot": 12800,
+          "observables": [
+            "kinetic"
+          ],
+          "representative_targets": [
+            "figs1a_ed_tri"
+          ]
+        },
+        "b": {
+          "description": "Triangular 3x3 cluster S_SF(K) vs U1/t (Nbos=2,3,4, U2=0)",
+          "datasets": [
+            "benchmarks/observables.csv",
+            "benchmarks/ed_vs_bpqmc.json"
+          ],
+          "lattice_type": "triangular",
+          "L": 3,
+          "Nbos": [
+            2,
+            3,
+            4
+          ],
+          "U1": [
+            0.01,
+            2.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 128.0,
+          "dtau": 0.01,
+          "Ltrot": 12800,
+          "observables": [
+            "SF_K"
+          ],
+          "representative_targets": [
+            "figs1a_ed_tri"
+          ]
+        },
+        "c": {
+          "description": "Kagome 2x2x3 cluster double occupancy <N_dbl>/L^2 vs U1/t (Nbos=2,3,4, U2=0)",
+          "datasets": [
+            "benchmarks/observables.csv",
+            "benchmarks/ed_vs_bpqmc.json"
+          ],
+          "lattice_type": "kagome",
+          "L": 2,
+          "Nbos": [
+            2,
+            3,
+            4
+          ],
+          "U1": [
+            0.0,
+            3.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 256.0,
+          "dtau": 0.01,
+          "Ltrot": 25600,
+          "observables": [
+            "doubleOcc"
+          ],
+          "representative_targets": [
+            "figs1c_ed_kag_u1"
+          ]
+        },
+        "d": {
+          "description": "Kagome 2x2x3 cluster E_kin/L^2 vs |U2|/t (Nbos=2,3,4, U1=0)",
+          "datasets": [
+            "benchmarks/observables.csv",
+            "benchmarks/ed_vs_bpqmc.json"
+          ],
+          "lattice_type": "kagome",
+          "L": 2,
+          "Nbos": [
+            2,
+            3,
+            4
+          ],
+          "U1": 0.0,
+          "U2": [
+            -1.0,
+            0.0
+          ],
+          "Beta_2theta": 128.0,
+          "dtau": 0.01,
+          "Ltrot": 12800,
+          "observables": [
+            "kinetic"
+          ],
+          "representative_targets": [
+            "figs1d_ed_kag_u2"
+          ]
+        }
+      }
+    },
+    "figs2": {
+      "label": "Fig. S2",
+      "file": "figures/sm_triangular.pdf",
+      "title": "Extended triangular-lattice droplet scaling and thermodynamic-limit diagnostics (t=1)",
+      "panels": {
+        "a": {
+          "description": "Lattice-size independence of droplet extent xi vs N_tot across L=30..60 at U1=10",
+          "datasets": [
+            "triangular/droplet_scaling.csv"
+          ],
+          "lattice_type": "triangular",
+          "L": [
+            30,
+            36,
+            42,
+            48,
+            54,
+            60
+          ],
+          "N_tot": [
+            800,
+            250000
+          ],
+          "U1": 10.0,
+          "U2": 0.0,
+          "Beta_2theta": 32.0,
+          "dtau": 0.01,
+          "Ltrot": 3200,
+          "observables": [
+            "IPR",
+            "xi"
+          ],
+          "representative_targets": [
+            "figs2a_tri_droplet_L30"
+          ]
+        },
+        "b": {
+          "description": "Strong-coupling internal density compressibility collapse n_eff*(U1/t)^(-1/3) vs N_tot (L=21)",
+          "datasets": [
+            "triangular/droplet_scaling.csv",
+            "triangular/droplet_fit_summary.json"
+          ],
+          "lattice_type": "triangular",
+          "L": 21,
+          "N_tot": [
+            2000,
+            100000
+          ],
+          "U1": [
+            50.0,
+            70.0,
+            90.0,
+            100.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 32.0,
+          "dtau": 0.005,
+          "Ltrot": 6400,
+          "observables": [
+            "IPR",
+            "n_eff"
+          ],
+          "representative_targets": [
+            "fig1f_tri_droplet_sc"
+          ]
+        },
+        "c": {
+          "description": "Real-space 2D total-density correlation <n_r n_0>/n^2 for the self-bound droplet (L=36, n=32, U1=5)",
+          "datasets": [
+            "triangular/tri_corr_snapshots.npz"
+          ],
+          "lattice_type": "triangular",
+          "L": 36,
+          "Nbos": 20736,
+          "n": 32.0,
+          "U1": 5.0,
+          "U2": 0.0,
+          "Beta_2theta": 32.0,
+          "dtau": 0.01,
+          "Ltrot": 3200,
+          "observables": [
+            "dentot_corr"
+          ],
+          "representative_targets": [
+            "fig1d_tri_droplet"
+          ]
+        },
+        "d": {
+          "description": "1/L extrapolation of long-range K-point superfluid correlation C_SF(L/2)/n at n=2 (2theta=1024, L=12..42)",
+          "datasets": [
+            "triangular/tri_varyLU_n2_b1024.npz"
+          ],
+          "lattice_type": "triangular",
+          "L": [
+            12,
+            18,
+            24,
+            30,
+            36,
+            42
+          ],
+          "n": 2.0,
+          "U1": [
+            0.01,
+            0.05,
+            1.0,
+            10.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 1024.0,
+          "dtau": null,
+          "Ltrot": null,
+          "observables": [
+            "SF_corr"
+          ],
+          "representative_targets": [
+            "figs2e_tri_crossover_n2"
+          ]
+        },
+        "e": {
+          "description": "Finite-size crossover of R_SF(K) at n=2 (2theta=512, dtau=0.05, L=12..48, 22 U1 points)",
+          "datasets": [
+            "triangular/tri_varyLU_n2_b512.npz"
+          ],
+          "lattice_type": "triangular",
+          "L": [
+            12,
+            18,
+            24,
+            30,
+            36,
+            42,
+            48
+          ],
+          "n": 2.0,
+          "U1": [
+            0.01,
+            10.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 512.0,
+          "dtau": 0.05,
+          "Ltrot": 10240,
+          "observables": [
+            "R_SF_K"
+          ],
+          "representative_targets": [
+            "figs2e_tri_crossover_n2"
+          ]
+        },
+        "f": {
+          "description": "Droplet extent xi vs N_tot under attractive U2 = -10^-3 U1 driving Single-Site Collapse (L=18)",
+          "datasets": [
+            "triangular/droplet_scaling.csv",
+            "triangular/tri_droplet_scaling.json"
+          ],
+          "lattice_type": "triangular",
+          "L": 18,
+          "U1": [
+            1.0,
+            2.0,
+            5.0,
+            10.0
+          ],
+          "U2_over_U1": -0.001,
+          "Beta_2theta": 32.0,
+          "dtau": 0.005,
+          "Ltrot": 6400,
+          "observables": [
+            "IPR",
+            "xi"
+          ],
+          "representative_targets": [
+            "figs2f_tri_u2_collapse"
+          ]
+        }
+      }
+    },
+    "figs3": {
+      "label": "Fig. S3",
+      "file": "figures/sm_kagome.pdf",
+      "title": "Extended kagome-lattice thermodynamic-limit scaling and collapse diagnostics (t=1)",
+      "panels": {
+        "a": {
+          "description": "1/L extrapolation of PSF order (C_PSF(L/2)/n^2, C_SF(L/2)/n, R_PSF(Gamma)) at U1=0.001, n=20 (L=6..48)",
+          "datasets": [
+            "kagome/kag_varyL_U1_0.001_n20.npz"
+          ],
+          "lattice_type": "kagome",
+          "L": [
+            6,
+            12,
+            18,
+            24,
+            30,
+            36,
+            42,
+            48
+          ],
+          "n": 20.0,
+          "U1": 0.001,
+          "U2": 0.0,
+          "Beta_2theta": 1024.0,
+          "dtau": null,
+          "Ltrot": null,
+          "observables": [
+            "PF_corr",
+            "SF_corr",
+            "R_PSF_Gamma"
+          ],
+          "representative_targets": [
+            "fig2c_kag_psf"
+          ]
+        },
+        "b": {
+          "description": "Real-space 2D QMC Hexagonal Collapse density correlation <n_{a,0} n_{a,r}> (L=12, n=2, U1=10)",
+          "datasets": [
+            "kagome/kag_corr_snapshots.npz"
+          ],
+          "lattice_type": "kagome",
+          "L": 12,
+          "Nbos": 432,
+          "n": 2.0,
+          "U1": 10.0,
+          "U2": 0.0,
+          "Beta_2theta": 1024.0,
+          "dtau": 0.1,
+          "Ltrot": 10240,
+          "observables": [
+            "dencorr_up_sub11",
+            "dencorr_up_sub12",
+            "dencorr_up_sub13"
+          ],
+          "representative_targets": [
+            "figs3b_kag_hex_collapse"
+          ]
+        },
+        "c": {
+          "description": "Dilute filling n=1/18 finite-size scaling of R_PSF(Gamma) from L=6 to 36",
+          "datasets": [
+            "kagome/kag_varyLU_n1over18.npz"
+          ],
+          "lattice_type": "kagome",
+          "L": [
+            6,
+            12,
+            18,
+            24,
+            30,
+            36
+          ],
+          "n": 0.05555555555555555,
+          "U1": [
+            0.001,
+            100.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 1024.0,
+          "dtau": null,
+          "Ltrot": null,
+          "observables": [
+            "R_PSF_Gamma"
+          ],
+          "representative_targets": [
+            "fig2e_kag_psf_n2"
+          ]
+        },
+        "d": {
+          "description": "Nearest-neighbor correlation C_NN vs filling n at L=12 showing CLS 1/6 hexagonal plateau",
+          "datasets": [
+            "kagome/kag_L12_phase_diagram.npz"
+          ],
+          "lattice_type": "kagome",
+          "L": 12,
+          "Nbos": [
+            2,
+            43200000
+          ],
+          "U1": [
+            1.0,
+            10.0,
+            100.0,
+            1000.0
+          ],
+          "U2": 0.0,
+          "Beta_2theta": 1024.0,
+          "dtau": 0.1,
+          "Ltrot": 10240,
+          "observables": [
+            "C_NN"
+          ],
+          "representative_targets": [
+            "figs3b_kag_hex_collapse"
+          ]
+        },
+        "e": {
+          "description": "Attractive-U2 shift of the PSF boundary R_PSF(Gamma) at n=2 (L=12, U2/U1 in {0, -1e-3, -1e-2, -1e-1})",
+          "datasets": [
+            "kagome/kag_L12_phase_diagram.npz",
+            "kagome/kag_L12_U2ratio_0.001.npz",
+            "kagome/kag_L12_U2ratio_0.01.npz",
+            "kagome/kag_L12_U2ratio_0.1.npz"
+          ],
+          "lattice_type": "kagome",
+          "L": 12,
+          "Nbos": 432,
+          "n": 2.0,
+          "U1": [
+            0.0001,
+            1.0
+          ],
+          "U2_over_U1": [
+            0.0,
+            -0.001,
+            -0.01,
+            -0.1
+          ],
+          "Beta_2theta": 1024.0,
+          "dtau": 0.1,
+          "Ltrot": 10240,
+          "observables": [
+            "R_PSF_Gamma"
+          ],
+          "representative_targets": [
+            "fig2e_kag_psf_n2",
+            "figs3f_kag_single_site"
+          ]
+        },
+        "f": {
+          "description": "Cut along U1=0.1, n=2 (L=12) tracking IPR and C_NN from Hexagonal Collapse (1/6) to Single-Site Collapse (1, 0)",
+          "datasets": [
+            "kagome/kag_n2_U1_U2_L12.npz"
+          ],
+          "lattice_type": "kagome",
+          "L": 12,
+          "Nbos": 432,
+          "n": 2.0,
+          "U1": 0.1,
+          "abs_U2_over_U1": [
+            0.001,
+            5.0
+          ],
+          "Beta_2theta": 1024.0,
+          "dtau": 0.1,
+          "Ltrot": 10240,
+          "observables": [
+            "IPR",
+            "C_NN"
+          ],
+          "representative_targets": [
+            "figs3f_kag_single_site"
+          ]
+        }
+      }
+    }
+  },
+  "targets": [
+    {
+      "id": "fig1c_tri_uniform_sf",
+      "figure": "fig1",
+      "panel": "Fig. 1(c),(e)",
+      "title": "Triangular Uniform +-K Superfluid (L=36, n=1, U1=0.05)",
+      "config_file": "fig1c_tri_uniform_sf.nml",
+      "source_dataset": "triangular/tri_corr_snapshots.npz (tri_sf_L36_n1_U1_0.05)",
+      "description": "Representative weak-coupling frustrated triangular superfluid exhibiting Bragg peaks at the six +-K corners and non-decaying radial C_SF(r).",
+      "production": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.05,
+        "U2": 0.0,
+        "Nbos": 648,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 36,
+        "Nly": 36,
+        "Beta": 32.0,
+        "Ltrot": 3200,
+        "dtau": 0.01,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 1.5,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 20,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.05,
+        "U2": 0.0,
+        "Nbos": 36,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 6,
+        "Nly": 6,
+        "Beta": 16.0,
+        "Ltrot": 160,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 8,
+        "Nsweep": 8,
+        "shiftLoc": 1.5,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 10,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "R_SF_K": 0.9996693107560936,
+        "SF_K": 0.49736202734424556,
+        "IPR_sq": 0.002280875798508756
+      },
+      "notes": "Production uses Beta=2*theta=32, dtau=0.01 (Ltrot=3200) matching triangular/tri_L36_phase_diagram.npz. Quick mode uses L=6, n=2, Beta=16, dtau=0.1 and reproduces R_SF(K) ~ 1.0."
+    },
+    {
+      "id": "fig1d_tri_droplet",
+      "figure": "fig1",
+      "panel": "Fig. 1(d),(e) & Fig. S2(c)",
+      "title": "Triangular Superfluid Droplet (L=36, n=32, U1=5)",
+      "config_file": "fig1d_tri_droplet.nml",
+      "source_dataset": "triangular/tri_corr_snapshots.npz (tri_droplet_L36_n32_U1_5)",
+      "description": "Self-bound compressible superfluid droplet retaining local 120-degree phase oscillations inside a localized circular core surrounded by vacuum.",
+      "production": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 5.0,
+        "U2": 0.0,
+        "Nbos": 20736,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 36,
+        "Nly": 36,
+        "Beta": 32.0,
+        "Ltrot": 3200,
+        "dtau": 0.01,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 0.5,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.1,
+        "is_warm": true,
+        "Nwarm": 30,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 10.0,
+        "U2": 0.0,
+        "Nbos": 288,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 12,
+        "Nly": 12,
+        "Beta": 12.0,
+        "Ltrot": 240,
+        "dtau": 0.05,
+        "Nwrap": 5,
+        "Nbin": 8,
+        "Nsweep": 6,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.1,
+        "is_warm": true,
+        "Nwarm": 12,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "R_SF_K": 0.27251266835419063,
+        "IPR_sq": 0.019491321775587583,
+        "xi_sq": 7.162742761073645
+      },
+      "notes": "Production matches triangular/tri_L36_phase_diagram.npz (Beta=32, dtau=0.01). auto_shift=true scales the local step for high Nbos=20736. Quick mode runs L=12, n=4, U1=10 showing sharp localization IPR >> 1/L^2."
+    },
+    {
+      "id": "fig1f_tri_droplet_sc",
+      "figure": "fig1",
+      "panel": "Fig. 1(f) & Fig. S2(b)",
+      "title": "Triangular Strong-Coupling Droplet Scaling (L=21, N_tot=2000, U1=50)",
+      "config_file": "fig1f_tri_droplet_sc.nml",
+      "source_dataset": "triangular/droplet_scaling.csv (L21_beta32_dtau0.005)",
+      "description": "Benchmark point on the universal Bogoliubov power-law collapse xi*(U1/t)^(1/6) ~ N_tot^(1/6) and n_eff*(U1/t)^(-1/3) ~ N_tot^(2/3).",
+      "production": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 50.0,
+        "U2": 0.0,
+        "Nbos": 1000,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 21,
+        "Nly": 21,
+        "Beta": 32.0,
+        "Ltrot": 6400,
+        "dtau": 0.005,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 0.2,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.2,
+        "is_warm": true,
+        "Nwarm": 30,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 50.0,
+        "U2": 0.0,
+        "Nbos": 100,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 9,
+        "Nly": 9,
+        "Beta": 8.0,
+        "Ltrot": 800,
+        "dtau": 0.01,
+        "Nwrap": 5,
+        "Nbin": 8,
+        "Nsweep": 6,
+        "shiftLoc": 0.5,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.2,
+        "is_warm": true,
+        "Nwarm": 12,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "IPR_sq": 0.12752717689594947,
+        "xi_sq": 2.8002617430869723
+      },
+      "notes": "Exact production row from droplet_scaling.csv (L=21, Nbos=1000, U1=50, Beta=32, dtau=0.005, Ltrot=6400). Quick mode runs a compact L=9 strong-coupling droplet."
+    },
+    {
+      "id": "fig2c_kag_psf",
+      "figure": "fig2",
+      "panel": "Fig. 2(c),(d) & Fig. S3(a)",
+      "title": "Kagome Flat-Band Pair Superfluid (L=48, n=20, U1=0.001)",
+      "config_file": "fig2c_kag_psf.nml",
+      "source_dataset": "kagome/kag_corr_snapshots.npz (kag_psf_L48_n20_U1_0.001)",
+      "description": "Large-scale kagome flat-band pair superfluid (6912 sites) displaying macroscopic Gamma-point pair condensation without single-particle condensation.",
+      "production": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.001,
+        "U2": 0.0,
+        "Nbos": 69120,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 48,
+        "Nly": 48,
+        "Beta": 1024.0,
+        "Ltrot": 10240,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 20,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.002,
+        "U2": 0.0,
+        "Nbos": 108,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 6,
+        "Nly": 6,
+        "Beta": 32.0,
+        "Ltrot": 320,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 8,
+        "Nsweep": 6,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 12,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "R_PSF_Gamma": 0.9721738007327252,
+        "PF_Gamma": 119.0917379165312,
+        "SF_K": 0.024137370607945973
+      },
+      "notes": "Production Beta=1024, dtau=0.1 (Ltrot=10240) matches the kagome PSF production protocol (exact dtau not embedded inside kag_corr_snapshots.npz header); quick mode runs L=6, n=2, U1=0.002, Beta=32 giving R_PSF(Gamma) ~ 0.92 in ~2 s."
+    },
+    {
+      "id": "fig2e_kag_psf_n2",
+      "figure": "fig2",
+      "panel": "Fig. 2(e) & Fig. 2(a)",
+      "title": "Kagome PSF Scaling Point at n=2 (L=12, U1=0.001)",
+      "config_file": "fig2e_kag_psf_n2.nml",
+      "source_dataset": "kagome/kag_L12_phase_diagram.npz & kag_varyLU_n2.npz",
+      "description": "Fixed-filling n=2 kagome pair-superfluid benchmark inside the finite-size R_PSF(Gamma) scaling regime.",
+      "production": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.001,
+        "U2": 0.0,
+        "Nbos": 432,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 12,
+        "Nly": 12,
+        "Beta": 1024.0,
+        "Ltrot": 10240,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 20,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.002,
+        "U2": 0.0,
+        "Nbos": 108,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 6,
+        "Nly": 6,
+        "Beta": 32.0,
+        "Ltrot": 320,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 8,
+        "Nsweep": 6,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 12,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "R_PSF_Gamma": 0.9843330649366993,
+        "PF_Gamma": 1.333295915839943,
+        "IPR_sq": 0.009551364577240202,
+        "C_NN": 0.00817073373859375
+      },
+      "notes": "Production matches kagome/kag_L12_phase_diagram.npz (Beta=1024, dtau=0.1, Ltrot=10240)."
+    },
+    {
+      "id": "figs1a_ed_tri",
+      "figure": "figs1",
+      "panel": "Fig. S1(a),(b)",
+      "title": "Triangular Cluster ED Benchmark (L=3, Nbos=2, U1=1.0)",
+      "config_file": "figs1a_ed_tri.nml",
+      "source_dataset": "benchmarks/observables.csv",
+      "description": "Canonical repulsive U1 benchmark on a periodic 3x3 triangular cluster with exact QuSpin ground-state references.",
+      "production": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 1.0,
+        "U2": 0.0,
+        "Nbos": 2,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 3,
+        "Nly": 3,
+        "Beta": 128.0,
+        "Ltrot": 12800,
+        "dtau": 0.01,
+        "Nwrap": 5,
+        "Nbin": 400,
+        "Nsweep": 40,
+        "shiftLoc": 1.0,
+        "auto_shift": false,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 20,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 1.0,
+        "U2": 0.0,
+        "Nbos": 2,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 3,
+        "Nly": 3,
+        "Beta": 16.0,
+        "Ltrot": 320,
+        "dtau": 0.05,
+        "Nwrap": 5,
+        "Nbin": 12,
+        "Nsweep": 15,
+        "shiftLoc": 1.0,
+        "auto_shift": false,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 10,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "kinetic": -1.292762109821309,
+        "doubleOcc": 0.11929375379878528,
+        "squareOcc": 0.4972924585529811,
+        "SF_K": 0.21576153208861443,
+        "PF_Gamma": 0.10704493621795132
+      },
+      "notes": "Reference values are exact QuSpin ED ground-state observables from benchmarks/observables.csv."
+    },
+    {
+      "id": "figs1c_ed_kag_u1",
+      "figure": "figs1",
+      "panel": "Fig. S1(c)",
+      "title": "Kagome Repulsive-U1 ED Benchmark (L=2, Nbos=2, U1=1.0)",
+      "config_file": "figs1c_ed_kag_u1.nml",
+      "source_dataset": "benchmarks/observables.csv",
+      "description": "Canonical repulsive relative-density U1 benchmark on a periodic 2x2x3 kagome cluster with exact QuSpin ground-state references.",
+      "production": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 1.0,
+        "U2": 0.0,
+        "Nbos": 2,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 2,
+        "Nly": 2,
+        "Beta": 256.0,
+        "Ltrot": 25600,
+        "dtau": 0.01,
+        "Nwrap": 5,
+        "Nbin": 400,
+        "Nsweep": 40,
+        "shiftLoc": 1.0,
+        "auto_shift": false,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 20,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 1.0,
+        "U2": 0.0,
+        "Nbos": 2,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 2,
+        "Nly": 2,
+        "Beta": 16.0,
+        "Ltrot": 320,
+        "dtau": 0.05,
+        "Nwrap": 5,
+        "Nbin": 12,
+        "Nsweep": 15,
+        "shiftLoc": 1.0,
+        "auto_shift": false,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 10,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "kinetic": -1.9124835935603244,
+        "doubleOcc": 0.37735888467279904,
+        "squareOcc": 1.1467154218804732
+      },
+      "notes": "Reference values are exact QuSpin ED ground-state observables from benchmarks/observables.csv."
+    },
+    {
+      "id": "figs1d_ed_kag_u2",
+      "figure": "figs1",
+      "panel": "Fig. S1(d)",
+      "title": "Kagome Attractive-U2 ED Benchmark (L=2, Nbos=2, U2=-0.5)",
+      "config_file": "figs1d_ed_kag_u2.nml",
+      "source_dataset": "benchmarks/observables.csv",
+      "description": "Canonical attractive total-density U2 benchmark on a periodic 2x2x3 kagome cluster with exact QuSpin ground-state references.",
+      "production": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.0,
+        "U2": -0.5,
+        "Nbos": 2,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 2,
+        "Nly": 2,
+        "Beta": 128.0,
+        "Ltrot": 12800,
+        "dtau": 0.01,
+        "Nwrap": 5,
+        "Nbin": 400,
+        "Nsweep": 40,
+        "shiftLoc": 1.0,
+        "auto_shift": false,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 20,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.0,
+        "U2": -0.5,
+        "Nbos": 2,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 2,
+        "Nly": 2,
+        "Beta": 16.0,
+        "Ltrot": 320,
+        "dtau": 0.05,
+        "Nwrap": 5,
+        "Nbin": 12,
+        "Nsweep": 15,
+        "shiftLoc": 1.0,
+        "auto_shift": false,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 10,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "kinetic": -1.784455820346211,
+        "doubleOcc": 0.5346357375137996,
+        "squareOcc": 1.5346357375138013
+      },
+      "notes": "Reference values are exact QuSpin ED ground-state observables from benchmarks/observables.csv."
+    },
+    {
+      "id": "figs2a_tri_droplet_L30",
+      "figure": "figs2",
+      "panel": "Fig. S2(a)",
+      "title": "Triangular Droplet Size-Independence Point (L=30, N_tot=900, U1=10)",
+      "config_file": "figs2a_tri_droplet_L30.nml",
+      "source_dataset": "triangular/droplet_scaling.csv (varyLN_U1_10_beta32)",
+      "description": "Lattice-size independence benchmark showing xi << L matches larger boxes L=36..60 at identical N_tot and U1=10.",
+      "production": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 10.0,
+        "U2": 0.0,
+        "Nbos": 450,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 30,
+        "Nly": 30,
+        "Beta": 32.0,
+        "Ltrot": 3200,
+        "dtau": 0.01,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 0.5,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.1,
+        "is_warm": true,
+        "Nwarm": 25,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 10.0,
+        "U2": 0.0,
+        "Nbos": 162,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 9,
+        "Nly": 9,
+        "Beta": 8.0,
+        "Ltrot": 160,
+        "dtau": 0.05,
+        "Nwrap": 5,
+        "Nbin": 8,
+        "Nsweep": 6,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.1,
+        "is_warm": true,
+        "Nwarm": 12,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "IPR_sq": 0.08993437889936277,
+        "xi_sq": 3.3345492038307722
+      },
+      "notes": "Exact integer-Nbos row from droplet_scaling.csv (L=30, Nbos=450, N_tot=900, U1=10, Beta=32, dtau=0.01)."
+    },
+    {
+      "id": "figs2e_tri_crossover_n2",
+      "figure": "figs2",
+      "panel": "Fig. S2(e)",
+      "title": "Triangular n=2 Finite-Size Crossover Point (L=12, U1=1.0)",
+      "config_file": "figs2e_tri_crossover_n2.nml",
+      "source_dataset": "triangular/tri_varyLU_n2_b512.npz",
+      "description": "Fixed-filling n=2 crossover scan point (2theta=512, dtau=0.05) used to track the downward shift of U_{1,c}(L) from L=12 to 48.",
+      "production": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 1.0,
+        "U2": 0.0,
+        "Nbos": 288,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 12,
+        "Nly": 12,
+        "Beta": 512.0,
+        "Ltrot": 10240,
+        "dtau": 0.05,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 20,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 1.0,
+        "U2": 0.0,
+        "Nbos": 72,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 6,
+        "Nly": 6,
+        "Beta": 16.0,
+        "Ltrot": 160,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 8,
+        "Nsweep": 8,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 10,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "R_SF_K": 0.8519835322486329
+      },
+      "notes": "Production matches tri_varyLU_n2_b512.npz (Beta=512, dtau=0.05, Ltrot=10240)."
+    },
+    {
+      "id": "figs2f_tri_u2_collapse",
+      "figure": "figs2",
+      "panel": "Fig. S2(f) & Fig. 1(b)",
+      "title": "Triangular Attractive-U2 Collapse Cut (L=18, N_tot=72, U1=1.0, U2=-0.001)",
+      "config_file": "figs2f_tri_u2_collapse.nml",
+      "source_dataset": "triangular/droplet_scaling.csv (L18_beta32_dtau0.005_U2ratio-0.001)",
+      "description": "Attractive total-density channel U2 = -10^-3 U1 compressing a triangular droplet toward single-site collapse as N_tot grows.",
+      "production": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 1.0,
+        "U2": -0.001,
+        "Nbos": 36,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 18,
+        "Nly": 18,
+        "Beta": 32.0,
+        "Ltrot": 6400,
+        "dtau": 0.005,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 20,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "triangular",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 1.0,
+        "U2": -0.001,
+        "Nbos": 36,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 6,
+        "Nly": 6,
+        "Beta": 12.0,
+        "Ltrot": 240,
+        "dtau": 0.05,
+        "Nwrap": 5,
+        "Nbin": 8,
+        "Nsweep": 8,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.0,
+        "is_warm": true,
+        "Nwarm": 10,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "IPR_sq": 0.0699583474855736,
+        "xi_sq": 3.780769744375442
+      },
+      "notes": "Exact row from droplet_scaling.csv (L=18, Nbos=36, U1=1.0, U2=-0.001, Beta=32, dtau=0.005)."
+    },
+    {
+      "id": "figs3b_kag_hex_collapse",
+      "figure": "figs3",
+      "panel": "Fig. S3(b) & Fig. 2(f)",
+      "title": "Kagome Flat-Band Hexagonal Collapse (L=12, n=2, U1=10)",
+      "config_file": "figs3b_kag_hex_collapse.nml",
+      "source_dataset": "kagome/kag_corr_snapshots.npz (kag_hex_L12_n2_U1_10) & kag_L12_phase_diagram.npz",
+      "description": "Compact six-site flat-band CLS localization yielding IPR ~ C_NN ~ 1/6 = 0.1667 and vanishing single-particle coherence.",
+      "production": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 10.0,
+        "U2": 0.0,
+        "Nbos": 432,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 12,
+        "Nly": 12,
+        "Beta": 1024.0,
+        "Ltrot": 10240,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 0.5,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.2,
+        "is_warm": true,
+        "Nwarm": 30,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 10.0,
+        "U2": 0.0,
+        "Nbos": 216,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 6,
+        "Nly": 6,
+        "Beta": 16.0,
+        "Ltrot": 160,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 10,
+        "Nsweep": 6,
+        "shiftLoc": 0.5,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.2,
+        "is_warm": true,
+        "Nwarm": 15,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "IPR_sq": 0.1676265313300362,
+        "C_NN": 0.16648770341089925,
+        "R_PSF_Gamma": 0.04478997270677676
+      },
+      "notes": "Production matches kagome/kag_L12_phase_diagram.npz (Beta=1024, dtau=0.1, Ltrot=10240). Quick mode runs L=6, n=2, U1=10 and hits IPR ~ 0.165, C_NN ~ 0.166 (~1/6) in ~2 s."
+    },
+    {
+      "id": "figs3f_kag_single_site",
+      "figure": "figs3",
+      "panel": "Fig. S3(f) & Fig. 2(b)",
+      "title": "Kagome Single-Site Collapse (L=12, n=2, U1=0.1, U2=-0.1)",
+      "config_file": "figs3f_kag_single_site.nml",
+      "source_dataset": "kagome/kag_n2_U1_U2_L12.npz (Wave-1 converged rerun)",
+      "description": "Converged attractive-U2 point where total-density attraction overcomes the +2t N_tot flat-band kinetic barrier, driving IPR -> 1 and C_NN -> 0.",
+      "production": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.1,
+        "U2": -0.1,
+        "Nbos": 432,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 12,
+        "Nly": 12,
+        "Beta": 1024.0,
+        "Ltrot": 10240,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 200,
+        "Nsweep": 20,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.2,
+        "is_warm": true,
+        "Nwarm": 30,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "quick": {
+        "lattice_type": "kagome",
+        "trial_type": "rank2_product",
+        "updater": "local",
+        "t_hop": 1.0,
+        "U1": 0.1,
+        "U2": -0.1,
+        "Nbos": 108,
+        "imbalance": 0.0,
+        "allow_sign_problem": false,
+        "Nlx": 6,
+        "Nly": 6,
+        "Beta": 16.0,
+        "Ltrot": 160,
+        "dtau": 0.1,
+        "Nwrap": 5,
+        "Nbin": 10,
+        "Nsweep": 8,
+        "shiftLoc": 1.0,
+        "auto_shift": true,
+        "target_accept": 0.5,
+        "shift_min": 0.0001,
+        "shift_max": 10.0,
+        "pair_move_prob": 0.2,
+        "is_warm": true,
+        "Nwarm": 15,
+        "Nthermal": 0,
+        "is_tau": false,
+        "iniType": 2,
+        "iniAmpl": 0.1
+      },
+      "reference_observables": {
+        "IPR_sq": 0.981041712045907,
+        "C_NN": 0.009444111277049312,
+        "R_PSF_Gamma": 3.990287230304368e-06
+      },
+      "notes": "Reference matches the converged Wave-1 multi-replica rerun in kag_n2_U1_U2_L12.npz (|U2|/U1=1.0, U1=0.1)."
+    }
+  ]
+}

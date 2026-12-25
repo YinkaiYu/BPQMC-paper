@@ -4,438 +4,470 @@
 
 **Authors:** Yin-Kai Yu, Zhong-Chao Wei, and Zi-Xiang Li
 
-**Baseline:** `review-r2` (`1db4a8a`) — Clean baseline — zero diff highlights.
+**Baseline:** `review-r3` (`4ae73e3`) — Clean baseline — zero diff highlights.
 
 ---
 
 ## Review Map
 
-- I. Hubbard-Stratonovich Decoupling and Symmetric Trotter Structure
-  - I.A. Symmetric second-order Trotter-Suzuki factorization
-  - I.B. Gaussian Hubbard-Stratonovich identities
-- II. Fixed-Number Product Trial States and Vector Algorithm
-  - II.A. Normalization and two-state overlap
-  - II.B. Closure under one-body Gaussian propagators
-  - II.C. Equal-time Green's function, $n$-body correlations, and shot-noise estimators
-  - II.D. Fast local updates and vector stabilization
-  - II.E. Two-flavor trial states
-- III. Time-Reversal Symmetry Proofs and Bosonic Permanents
-  - III.A. Single-orbital states under $\Theta^2 = +I$
-  - III.B. Two-orbital bosonic permanents under $\Theta^2 = +I$
-  - III.C. Why $\Theta^2 = -I$ fails in bosonic projector QMC
-- IV. Exact-Diagonalization Benchmarks and Simulation Observables
-- V. Droplet Bogoliubov Theory, Kagome Collapse, and Extended Diagnostics
-  - V.A. Bogoliubov derivation of compressible triangular-lattice droplets
-  - V.B. Kagome flat-band collapse and extended finite-size diagnostics
+- I. Details of the Bosonic Projector Quantum Monte Carlo Method
+  - I.A. Hubbard-Stratonovich decoupling and symmetric Trotter decomposition
+  - I.B. Condensate closure and configuration weight
+  - I.C. Equal-time correlations and fast vector updates
+  - I.D. Comparison with exact diagonalization
+- II. Time-Reversal Symmetry Criterion and Multi-Orbital Structure of Bosonic Permanents
+  - II.A. Time-reversal-paired permanent positivity
+  - II.B. Multi-orbital trial states and sign-problem-free parameter domain
+  - II.C. Unified comparison of sign-problem-free auxiliary-field quantum Monte Carlo methods
+- III. More Details for the Triangular-Lattice Bose-Hubbard Model
+  - III.A. Superfluid correlations and thermodynamic-limit stability of the uniform phase
+  - III.B. Mechanism of fluctuation-bound compressible superfluid droplets
+  - III.C. Finite-size crossover and effect of total-density attraction
+- IV. More Details for the Kagome-Lattice Bose-Hubbard Model
+  - IV.A. Mechanism and thermodynamic-limit scaling of pair superfluidity
+  - IV.B. Flat-band hexagonal collapse and attractive single-site collapse
+- V. Representative Frustrated Quantum Models Unlocked by BPQMC
+  - V.A. Plaquette ring-exchange models and the two-dimensional Bose-metal controversy
+  - V.B. Symmetry-protected bosonic integer quantum Hall matter and spin-orbit-coupled topological transitions
+  - V.C. Long-range dipolar atomic bilayers and moir\'e excitonic condensates
+  - V.D. Correlated pair hopping and frustrated antiferromagnetic pseudospin XY magnets
+  - V.E. Three-dimensional frustrated pyrochlore and hyperkagome flat-band matter
 
 ---
 
-## I. Hubbard-Stratonovich Decoupling and Symmetric Trotter Structure
+## I. Details of the Bosonic Projector Quantum Monte Carlo Method
 
-This Supplemental Material presents step-by-step derivations, benchmark validations, and extended finite-size diagnostics in the exact notation of the main text. We begin by setting up the canonical two-flavor Hamiltonian, verifying the second-order imaginary-time discretization, and completing the Gaussian Hubbard-Stratonovich (HS) identities that decouple both interaction channels into one-body operators.
+### I.A. Hubbard-Stratonovich decoupling and symmetric Trotter decomposition
 
-Consider two bosonic flavors $\hat a_i$ and $\hat b_i$ residing on a lattice of $N$ sites ($N = L^2$ on the triangular lattice and $N = 3L^2$ on the kagome lattice), with local number operators $\hat n_{a,i} = \hat a_i^\dagger \hat a_i$ and $\hat n_{b,i} = \hat b_i^\dagger \hat b_i$ obeying $[\hat a_i, \hat a_j^\dagger] = [\hat b_i, \hat b_j^\dagger] = \delta_{ij}$ and $[\hat a_i, \hat b_j^\dagger] = 0$. Working in a fixed particle-number sector with $N_a = N_b$ bosons per flavor ($N_{\mathrm{tot}} = 2N_b$ bosons total, total filling $n = N_{\mathrm{tot}}/N$), the Hamiltonian of Eq. (4) separates into a quadratic hopping part and an onsite interaction part,
+In zero-temperature projector quantum Monte Carlo (PQMC), ground-state expectation values of an interacting bosonic Hamiltonian $\hat H$ are obtained by propagating a fixed-particle-number trial state $|\Phi_T\rangle$ along imaginary time,
+
+$$
+\langle \hat O \rangle = \lim_{\theta \to \infty} \frac{\langle \Phi_T | e^{-\theta \hat H} \hat O e^{-\theta \hat H} | \Phi_T \rangle}{\langle \Phi_T | e^{-2\theta \hat H} | \Phi_T \rangle}, \tag{S1}
+$$
+
+whenever $|\Phi_T\rangle$ has nonzero overlap with the true ground state. For two bosonic flavors $\hat a_i$ and $\hat b_i$ on a lattice of $N$ sites ($N = L^2$ on the triangular lattice and $N = 3L^2$ on the kagome lattice) with balanced populations $N_a = N_b$ ($N_{\mathrm{tot}} = 2N_b$, filling $n = N_{\mathrm{tot}}/N$), the Hamiltonian of Eq. (4) separates into hopping and onsite interaction parts,
 
 $$
 \hat H = \hat H_0 + \hat H_{\mathrm{int}}, \qquad
     \hat H_0 = t \sum_{\langle ij \rangle} \left(\hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\right), \qquad
-    \hat H_{\mathrm{int}} = U_1 \sum_{i=1}^{N} \left(\hat n_{a,i} - \hat n_{b,i}\right)^2 + U_2 \sum_{i=1}^{N} \left(\hat n_{a,i} + \hat n_{b,i}\right)^2, \tag{S1}
+    \hat H_{\mathrm{int}} = U_1 \sum_{i=1}^{N} \left(\hat n_{a,i} - \hat n_{b,i}\right)^2 + U_2 \sum_{i=1}^{N} \left(\hat n_{a,i} + \hat n_{b,i}\right)^2, \tag{S2}
 $$
 
-where $t > 0$ denotes frustrated nearest-neighbor hopping, $U_1 \ge 0$ is the repulsive relative-density coupling, and $U_2 \le 0$ is the attractive total-density coupling.
+with frustrated nearest-neighbor hopping $t > 0$, repulsive relative-density coupling $U_1 \ge 0$, and attractive total-density coupling $U_2 \le 0$.
 
-### I.A. Symmetric second-order Trotter-Suzuki factorization
-
-To evolve a trial state by total imaginary time $2\theta = N_\tau \Delta\tau$, we divide the projection interval into $N_\tau$ equal slices of width $\Delta\tau$. Expanding the symmetric product $e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0}$ via the Baker-Campbell-Hausdorff series confirms cancellation of all terms at order $\Delta\tau^2$:
-
-$$
-\begin{aligned}
-    e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0}
-    &= \left(1 - \frac{\Delta\tau}{2}\hat H_0 + \frac{\Delta\tau^2}{8}\hat H_0^2\right)
-       \left(1 - \Delta\tau \hat H_{\mathrm{int}} + \frac{\Delta\tau^2}{2}\hat H_{\mathrm{int}}^2\right)
-       \left(1 - \frac{\Delta\tau}{2}\hat H_0 + \frac{\Delta\tau^2}{8}\hat H_0^2\right) + O(\Delta\tau^3) \\
-    &= 1 - \Delta\tau(\hat H_0 + \hat H_{\mathrm{int}}) + \frac{\Delta\tau^2}{2}(\hat H_0 + \hat H_{\mathrm{int}})^2 + O(\Delta\tau^3)
-    = e^{-\Delta\tau \hat H} + O(\Delta\tau^3).
-\end{aligned} \tag{S2}
-$$
-
-Multiplying $N_\tau = 2\theta/\Delta\tau$ slices accumulates a global discretization error of order $N_\tau \Delta\tau^3 = O(\Delta\tau^2)$ [72, 105]:
-
-$$
-e^{-2\theta \hat H}
-    = \prod_{\ell=1}^{N_\tau} \left( e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0} \right) + O(\Delta\tau^2). \tag{S3}
-$$
-
-Because all onsite operators $\hat n_{a,i}$ and $\hat n_{b,i}$ commute mutually across sites and flavors, the interaction slice factorizes exactly into local site factors,
-
-$$
-e^{-\Delta\tau \hat H_{\mathrm{int}}}
-    = \prod_{i=1}^{N} e^{-\Delta\tau U_1 (\hat n_{a,i} - \hat n_{b,i})^2} e^{-\Delta\tau U_2 (\hat n_{a,i} + \hat n_{b,i})^2}. \tag{S4}
-$$
-
-### I.B. Gaussian Hubbard-Stratonovich identities
-
-To decouple each quartic interaction channel into a one-body potential, we introduce an auxiliary real Gaussian field [66, 67]. A key feature of working at fixed particle number is that every configuration weight is a finite-degree polynomial of single-particle matrix elements, so both repulsive ($U_1 \ge 0$) and attractive ($U_2 \le 0$) Gaussian channels remain completely finite across arbitrary auxiliary-field values without grand-canonical trace-convergence restrictions. Because $\hat O_\gamma = \hat n_{a,i} \mp \hat n_{b,i}$ has integer eigenvalues and commutes with scalars, completing the square in the exponent evaluates the Gaussian integral directly:
-
-$$
-\int_{-\infty}^{\infty} \frac{\mathrm{d}\phi}{\sqrt{2\pi}}\, e^{-\frac{1}{2}\phi^2 + \alpha_\gamma \phi \hat O_\gamma}
-    = e^{\frac{1}{2}\alpha_\gamma^2 \hat O_\gamma^2} \int_{-\infty}^{\infty} \frac{\mathrm{d}\phi}{\sqrt{2\pi}}\, e^{-\frac{1}{2}(\phi - \alpha_\gamma \hat O_\gamma)^2}
-    = e^{\frac{1}{2}\alpha_\gamma^2 \hat O_\gamma^2}, \tag{S5}
-$$
-
-where the Gaussian contour shift $\phi \to \phi + \alpha_\gamma \hat O_\gamma$ is valid for any complex coefficient $\alpha_\gamma \in \mathbb{C}$ by analyticity of $e^{-z^2/2}$. Matching $\frac{1}{2}\alpha_\gamma^2 = -\Delta\tau g_\gamma$ selects the two distinct real-field branches for the two physical channels of Eq. (S1):
+Dividing the total projection length $2\theta = N_\tau \Delta\tau$ into $N_\tau$ slices of step $\Delta\tau$, we factorize each slice symmetrically as $e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0} = e^{-\Delta\tau \hat H} + O(\Delta\tau^3)$, which cancels second-order commutator errors and yields a global discretization accuracy of $O(\Delta\tau^2)$ [72, 105]. Because all local density operators $\hat n_{a,i}$ and $\hat n_{b,i}$ commute mutually, each interaction slice factorizes over sites and channels. Applying the Gaussian Hubbard-Stratonovich (HS) identity $\int \frac{\mathrm{d}\phi}{\sqrt{2\pi}} e^{-\frac{1}{2}\phi^2 + \alpha_\gamma \phi \hat O_\gamma} = e^{\frac{1}{2}\alpha_\gamma^2 \hat O_\gamma^2}$ [66, 67] decouples the two quartic terms into fluctuating one-body potentials:
 
 $$
 e^{-\Delta\tau U_1 (\hat n_{a,i} - \hat n_{b,i})^2}
     = \int \frac{\mathrm{d}\phi_{1,i\ell}}{\sqrt{2\pi}}\,
        e^{-\frac{1}{2}\phi_{1,i\ell}^2 + \mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}(\hat n_{a,i} - \hat n_{b,i})}
-       \qquad (U_1 \ge 0,\; \alpha_1 = \mathrm{i}\sqrt{2\Delta\tau U_1}), \tag{S6}
+       \qquad (U_1 \ge 0), \tag{S3}
 $$
 
 $$
 e^{-\Delta\tau U_2 (\hat n_{a,i} + \hat n_{b,i})^2}
     = \int \frac{\mathrm{d}\phi_{2,i\ell}}{\sqrt{2\pi}}\,
        e^{-\frac{1}{2}\phi_{2,i\ell}^2 + \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}(\hat n_{a,i} + \hat n_{b,i})}
-       \qquad (U_2 \le 0,\; \alpha_2 = \sqrt{-2\Delta\tau U_2}). \tag{S7}
+       \qquad (U_2 \le 0). \tag{S4}
 $$
 
-In Eq. (S6), the repulsive coupling $U_1 \ge 0$ produces an imaginary coupling $+\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}$ on flavor $a$ and its exact complex conjugate $-\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}$ on flavor $b$. In Eq. (S7), the attractive coupling $U_2 \le 0$ produces a shared real coupling $+\sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}$ on both flavors.
-
-Collecting the nearest-neighbor hopping matrix $T_{ij} = \Delta\tau t$ ($T = T^{\mathsf{T}} \in \mathbb{R}^{N\times N}$) and the diagonal auxiliary-field potential matrix $V(\phi_\ell)$ with entries
+Working at fixed particle number ensures that every configuration overlap is a finite-degree polynomial of single-particle matrix elements, so both Gaussian integrals converge unconditionally across all auxiliary fields without grand-canonical chemical-potential bounds. Repulsive $U_1 \ge 0$ generates opposite imaginary potentials on flavors $a$ and $b$, while attractive $U_2 \le 0$ generates a common real potential on both flavors. Writing the real symmetric hopping matrix $T_{ij} = \Delta\tau t$ on nearest-neighbor bonds and the diagonal onsite potential matrix $V_{ii}(\phi_\ell) = -\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell} - \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}$ on flavor $a$, the single-slice matrices for the two flavors form a complex-conjugate pair,
 
 $$
-V_{ii}(\phi_\ell) = -\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell} - \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}, \tag{S8}
+\mathcal{B}_{a,\ell}(\phi_\ell) = e^{-\frac{1}{2}T} e^{-V(\phi_\ell)} e^{-\frac{1}{2}T}, \qquad
+    \mathcal{B}_{b,\ell}(\phi_\ell) = e^{-\frac{1}{2}T} e^{-V^*(\phi_\ell)} e^{-\frac{1}{2}T} = \mathcal{B}_{a,\ell}(\phi_\ell)^*, \tag{S5}
 $$
 
-each symmetric time slice acts on flavor $a$ via $e^{-\frac{1}{2}\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} e^{-\hat{\boldsymbol{a}}^\dagger V(\phi_\ell) \hat{\boldsymbol{a}}} e^{-\frac{1}{2}\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}$ and on flavor $b$ via the complex-conjugate potential $V^*(\phi_\ell)$. Consequently, the full $N_\tau$-slice single-particle propagators satisfy $\mathcal{B}_b(\tau_2,\tau_1) = \mathcal{B}_a(\tau_2,\tau_1)^*$.
+so the full single-particle propagators satisfy $\mathcal{B}_b(\tau_2,\tau_1) = \mathcal{B}_a(\tau_2,\tau_1)^*$.
 
----
+### I.B. Condensate closure and configuration weight
 
-## II. Fixed-Number Product Trial States and Vector Algorithm
-
-In general many-boson systems, evaluating overlaps between arbitrary Fock states requires computing matrix permanents whose exact cost scales exponentially with particle number [107]. This section shows step by step how choosing product trial condensates eliminates that bottleneck, collapsing every configuration overlap, equal-time observable, and local Metropolis update onto $N$-component vector arithmetic.
-
-### II.A. Normalization and two-state overlap
-
-Let $P = (P_1, \ldots, P_N)^{\mathsf{T}} \in \mathbb{C}^N$ be a single-particle orbital vector, and define the $N_b$-boson trial condensate
+To see why a condensate trial state eliminates exponential permanent evaluation, consider $N_b$ bosons occupying a single orbital vector $P = (P_1, \ldots, P_N)^{\mathsf{T}} \in \mathbb{C}^N$,
 
 $$
 |\Phi_T^{(1)}(P)\rangle = \frac{1}{\sqrt{N_b!}} \left(\hat{\boldsymbol{a}}^\dagger P\right)^{N_b} |0\rangle,
-    \qquad \hat{\boldsymbol{a}}^\dagger P \equiv \sum_{i=1}^N \hat a_i^\dagger P_i. \tag{S9}
+    \qquad \hat{\boldsymbol{a}}^\dagger P \equiv \sum_{i=1}^N \hat a_i^\dagger P_i. \tag{S6}
 $$
 
-To compute the overlap between two unnormalized condensates $|\Phi_T^{(1)}(P_L)\rangle$ and $|\Phi_T^{(1)}(P_R)\rangle$, expand both $N_b$-fold products in the site basis:
-
-$$
-\langle \Phi_T^{(1)}(P_L) | \Phi_T^{(1)}(P_R) \rangle
-    = \frac{1}{N_b!} \sum_{i_1,\ldots,i_{N_b}=1}^N \sum_{j_1,\ldots,j_{N_b}=1}^N (P_L^*)_{i_1}\cdots (P_L^*)_{i_{N_b}} (P_R)_{j_1}\cdots (P_R)_{j_{N_b}}
-      \langle 0 | \hat a_{i_1}\cdots\hat a_{i_{N_b}} \hat a_{j_1}^\dagger\cdots\hat a_{j_{N_b}}^\dagger |0\rangle. \tag{S10}
-$$
-
-Contracting all $N_b$ annihilation operators rightward against the creation operators via $[\hat a_i, \hat a_j^\dagger] = \delta_{ij}$ sums over the symmetric group $S_{N_b}$ of all $N_b!$ permutations, giving $\langle 0 | \hat a_{i_1}\cdots\hat a_{i_{N_b}} \hat a_{j_1}^\dagger\cdots\hat a_{j_{N_b}}^\dagger |0\rangle = \sum_{\pi \in S_{N_b}} \prod_{m=1}^{N_b} \delta_{i_m, j_{\pi(m)}}$. Because every permutation yields the identical product $\prod_{m=1}^{N_b} \sum_{i=1}^N (P_L^*)_i (P_R)_i = (P_L^\dagger P_R)^{N_b}$, summing over all $N_b!$ terms cancels the $1/N_b!$ normalization factor exactly:
+Because $[P_L^\dagger \hat{\boldsymbol{a}}, \hat{\boldsymbol{a}}^\dagger P_R] = P_L^\dagger P_R$, contracting all $N_b$ operators in $\langle \Phi_T^{(1)}(P_L) | \Phi_T^{(1)}(P_R) \rangle$ produces $N_b!$ identical terms equal to $(P_L^\dagger P_R)^{N_b}$, canceling the $1/N_b!$ normalization factor and giving
 
 $$
 \langle \Phi_T^{(1)}(P_L) | \Phi_T^{(1)}(P_R) \rangle
-    = \left(P_L^\dagger P_R\right)^{N_b}. \tag{S11}
+    = \left(P_L^\dagger P_R\right)^{N_b}. \tag{S7}
 $$
 
-In particular, setting $P_L = P_R = P$ shows that $|\Phi_T^{(1)}(P)\rangle$ has unit norm whenever $P^\dagger P = 1$.
-
-### II.B. Closure under one-body Gaussian propagators
-
-The central algebraic simplification of our projector algorithm is that one-body Gaussian evolution maps any single-orbital condensate directly onto another single-orbital condensate, replacing $N_b$-particle Fock-space propagation with $N$-component vector multiplication. To prove this closure explicitly, let $\hat H_{\mathrm{1b}} = \hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}} = \sum_{jk} \hat a_j^\dagger T_{jk} \hat a_k$ for an arbitrary $N\times N$ complex matrix $T$, and define the similarity-transformed row vector of creation operators $\hat{\boldsymbol{A}}(\lambda) \equiv e^{-\lambda \hat H_{\mathrm{1b}}} \hat{\boldsymbol{a}}^\dagger e^{\lambda \hat H_{\mathrm{1b}}}$. Differentiating with respect to $\lambda$ yields
+Under any one-body operator $\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}$, the commutator $[\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}, \hat{\boldsymbol{a}}^\dagger] = \hat{\boldsymbol{a}}^\dagger M$ implies $e^{-\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}} \hat{\boldsymbol{a}}^\dagger = \hat{\boldsymbol{a}}^\dagger e^{-M} e^{-\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}}$. Pulling the exponential past all $N_b$ creation operators onto the vacuum $|0\rangle$ shows that one-body propagation maps a condensate directly onto another condensate:
 
 $$
-\frac{\mathrm{d}}{\mathrm{d}\lambda} \hat A_i(\lambda)
-    = - e^{-\lambda \hat H_{\mathrm{1b}}} [\hat H_{\mathrm{1b}}, \hat a_i^\dagger] e^{\lambda \hat H_{\mathrm{1b}}}. \tag{S12}
+e^{-\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}} |\Phi_T^{(1)}(P)\rangle
+    = |\Phi_T^{(1)}(e^{-M} P)\rangle. \tag{S8}
 $$
 
-Using $[\hat a_j^\dagger \hat a_k, \hat a_i^\dagger] = \hat a_j^\dagger \delta_{ki}$ gives the explicit commutator
+Iterating Eq. (S8) across all slices evolves the ket and bra at imaginary time $\tau$ into condensates defined by the propagated single-particle vectors $P_R(\tau) = \mathcal{B}(\tau,0)P$ and $P_L^\dagger(\tau) = P^\dagger \mathcal{B}(2\theta,\tau)$. Substituting these vectors into Eq. (S7) yields Eq. (1) of the main text, $\langle \Phi_T^{(1)}(P) | \hat U(2\theta,0) | \Phi_T^{(1)}(P) \rangle = [P_L^\dagger(\tau) P_R(\tau)]^{N_b} = [P^\dagger \mathcal{B}(2\theta,0) P]^{N_b}$. For the flavor-exchange-paired product state $|\Phi_T(P)\rangle$ of Eq. (2) with $\mathcal{B}_b = \mathcal{B}_a^*$, the configuration overlap factorizes into $|P^\dagger \mathcal{B}_a(2\theta,0)P|^{2N_b} \ge 0$. When cross-flavor hopping is present, one may alternatively propagate a total-number condensate $|\tilde\Phi_T(P)\rangle = [(2N_b)!]^{-1/2}(\hat{\boldsymbol{a}}^\dagger P + \hat{\boldsymbol{b}}^\dagger P^*)^{2N_b}|0\rangle$ as a single $2N$-component vector.
+
+### I.C. Equal-time correlations and fast vector updates
+
+At a fixed auxiliary-field configuration $\phi$, acting with $\hat a_i$ on $|\Phi_T^{(1)}(P_R, N_b)\rangle$ brings down $\sqrt{N_b}\,[P_R]_i$ and reduces the boson count by one. Taking the overlap with $\langle \Phi_T^{(1)}(P_L, N_b)| \hat a_j^\dagger$ via Eq. (S7) immediately gives the single-configuration normal-ordered Green's function $\overline{G}_{ij}(\tau) \equiv \langle \hat a_j^\dagger \hat a_i \rangle_\phi$ as an outer product of the two propagated vectors:
 
 $$
-[\hat H_{\mathrm{1b}}, \hat a_i^\dagger]
-    = \sum_{j,k=1}^N T_{jk} \hat a_j^\dagger \delta_{ki}
-    = \sum_{j=1}^N \hat a_j^\dagger T_{ji}
-    = \left(\hat{\boldsymbol{a}}^\dagger T\right)_i. \tag{S13}
-$$
-
-Thus $\hat{\boldsymbol{A}}(\lambda)$ obeys the linear differential equation $\frac{\mathrm{d}}{\mathrm{d}\lambda} \hat{\boldsymbol{A}}(\lambda) = - \hat{\boldsymbol{A}}(\lambda) T$ with initial condition $\hat{\boldsymbol{A}}(0) = \hat{\boldsymbol{a}}^\dagger$. Integrating to $\lambda = 1$ gives $\hat{\boldsymbol{A}}(1) = \hat{\boldsymbol{a}}^\dagger e^{-T}$, which rearranges into the operator pulling identity
-
-$$
-e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} \hat{\boldsymbol{a}}^\dagger
-    = \hat{\boldsymbol{a}}^\dagger e^{-T} e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}. \tag{S14}
-$$
-
-Commuting $e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}$ past all $N_b$ factors of $(\hat{\boldsymbol{a}}^\dagger P)$ and using invariance of the Fock vacuum, $e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}|0\rangle = |0\rangle$, proves algebraic closure:
-
-$$
-e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} |\Phi_T^{(1)}(P)\rangle
-    = \frac{1}{\sqrt{N_b!}} \left(\hat{\boldsymbol{a}}^\dagger e^{-T} P\right)^{N_b} |0\rangle
-    = |\Phi_T^{(1)}(e^{-T} P)\rangle. \tag{S15}
-$$
-
-Iterating Eq. (S15) slice by slice through the imaginary-time propagator $\hat U(\tau_2, \tau_1) = \prod_\ell e^{-\hat{\boldsymbol{a}}^\dagger h_\ell(\phi_\ell) \hat{\boldsymbol{a}}}$ maps the ket and bra states onto $|\Phi_T^{(1)}(P_R(\tau))\rangle$ and $\langle \Phi_T^{(1)}(P_L(\tau))|$, where
-
-$$
-P_R(\tau) = \mathcal{B}(\tau,0)P, \qquad
-    P_L^\dagger(\tau) = P^\dagger \mathcal{B}(2\theta,\tau), \qquad
-    \mathcal{B}(\tau_2,\tau_1) = \prod_\ell e^{-h_\ell(\phi_\ell)}. \tag{S16}
-$$
-
-Inserting this propagated decomposition into Eq. (S11) yields Eq. (1) of the main text:
-
-$$
-\langle \Phi_T^{(1)}(P) | \hat U(2\theta,0) | \Phi_T^{(1)}(P) \rangle
-    = \langle \Phi_T^{(1)}(P_L(\tau)) | \Phi_T^{(1)}(P_R(\tau)) \rangle
-    = \left[P_L^\dagger(\tau) P_R(\tau)\right]^{N_b}
-    = \left[P^\dagger \mathcal{B}(2\theta,0) P\right]^{N_b}. \tag{S17}
-$$
-
-### II.C. Equal-time Green's function, $n$-body correlations, and shot-noise estimators
-
-For a fixed auxiliary-field configuration $\phi$ at imaginary time $\tau$, the equal-time normal-ordered Green's function is $\overline{G}_{ij}(\tau) \equiv \langle \hat a_j^\dagger \hat a_i \rangle_\phi = G_{ij}(\tau) - \delta_{ij}$, where $G_{ij}(\tau) = \langle \hat a_i \hat a_j^\dagger \rangle_\phi$. Introducing the $N\times N$ source matrix $E^{(ji)}$ with single nonzero entry $E^{(ji)}_{ji} = 1$ (so $\hat{\boldsymbol{a}}^\dagger E^{(ji)} \hat{\boldsymbol{a}} = \hat a_j^\dagger \hat a_i$), we evaluate $\overline{G}_{ij}(\tau)$ by logarithmic differentiation with respect to a source parameter $\lambda$:
-
-$$
-\begin{aligned}
 \overline{G}_{ij}(\tau)
-    &= \left.\frac{\partial}{\partial \lambda} \ln \langle \Phi_T^{(1)} | \hat U(2\theta,\tau) e^{\lambda \hat a_j^\dagger \hat a_i} \hat U(\tau,0) | \Phi_T^{(1)} \rangle \right|_{\lambda=0} \\
-&= \left.\frac{\partial}{\partial \lambda} \ln \left( \left[ P^\dagger \mathcal{B}(2\theta,\tau) e^{\lambda E^{(ji)}} \mathcal{B}(\tau,0) P \right]^{N_b} \right) \right|_{\lambda=0} \\
-&= N_b \frac{P_L^\dagger(\tau) E^{(ji)} P_R(\tau)}{P_L^\dagger(\tau) P_R(\tau)}
-    = N_b \frac{[P_R(\tau)]_i [P_L^\dagger(\tau)]_j}{P_L^\dagger(\tau) P_R(\tau)},
-\end{aligned} \tag{S18}
+    = N_b \frac{[P_R(\tau)]_i [P_L^\dagger(\tau)]_j}{P_L^\dagger(\tau) P_R(\tau)}. \tag{S9}
 $$
 
-demonstrating explicitly that the equal-time Green's function collapses to a pure rank-1 outer product of the forward- and backward-propagated single-particle vectors.
-
-General normal-ordered $n$-body expectation values follow directly from the bosonic ladder action on $|\Phi_T^{(1)}(P, N_b)\rangle$ (writing particle number explicitly). Because $[\hat a_j, (\hat{\boldsymbol{a}}^\dagger P)^{N_b}] = N_b P_j (\hat{\boldsymbol{a}}^\dagger P)^{N_b-1}$ and $\hat a_j |0\rangle = 0$,
+Repeating the same ladder reduction $n$ times ($n \le N_b$) evaluates any normal-ordered $n$-body correlation in closed form,
 
 $$
-\hat a_j |\Phi_T^{(1)}(P, N_b)\rangle = \sqrt{N_b}\, P_j |\Phi_T^{(1)}(P, N_b-1)\rangle,
-    \qquad
-    \langle \Phi_T^{(1)}(P, N_b)| \hat a_i^\dagger = \langle \Phi_T^{(1)}(P, N_b-1)| P_i^* \sqrt{N_b}. \tag{S19}
+\langle \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} \rangle_\phi
+    = \frac{N_b(N_b-1)\cdots(N_b-n+1)}{N_b^n}\, \overline{G}_{j_1 i_1} \cdots \overline{G}_{j_n i_n}, \tag{S10}
 $$
 
-Applying these relations $n$ times on both sides ($n \le N_b$) yields
+so that intra-flavor density correlations evaluate to $\langle \hat n_{a,i} \hat n_{a,j} \rangle_\phi = \frac{N_b - 1}{N_b} \overline{G}_{ii} \overline{G}_{jj} + \delta_{ij} \overline{G}_{ii}$, while for two conjugate flavors $\langle \hat n_{a,i} \hat n_{b,j} \rangle_\phi = \overline{G}_{ii} \overline{G}_{jj}^*$ and pair correlations simplify to $\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle_\phi = |\overline{G}_{ji}|^2$.
+
+This vector structure also eliminates matrix inversions from Monte Carlo updates. Changing an onsite field at site $i$ and slice $\tau$ multiplies the local potential factor by $1 + \Delta_i$ ($\Delta_i = e^{-(h_i'-h_i)} - 1$), yielding the exact single-particle overlap ratio in $O(1)$ scalar arithmetic:
+
+$$
+r_b = 1 + \frac{\Delta_i [P_R(\tau)]_i [P_L^\dagger(\tau)]_i}{P_L^\dagger(\tau) P_R(\tau)}
+    = 1 + \frac{\Delta_i}{N_b} \overline{G}_{ii}(\tau), \tag{S11}
+$$
+
+with many-boson weight ratio $|r_b|^{2N_b}$ for two conjugate flavors (and $r_b^{(ij)} = 1 + (\Delta_i \overline{G}_{ii} + \Delta_j \overline{G}_{jj})/N_b$ for simultaneous two-site updates). Accepting a move updates only one vector component $[P_R(\tau)]_i$ and the scalar inner product $P_L^\dagger P_R$. Advancing $P_R$ and $P_L^\dagger$ across all $N_\tau$ slices requires only matrix-vector products at $O(N_\tau N^2)$ sweep complexity (or $O(N_\tau N)$ for sparse hopping). Rescaling $P_R(\tau)$ and $P_L^\dagger(\tau)$ to unit norm every few slices prevents exponential overflow while canceling out of Eqs. (S9) and (S11), keeping simulations numerically stable across large boson numbers [154].
+
+### I.D. Comparison with exact diagonalization
+
+Figure S1 benchmarks BPQMC against fixed-sector exact diagonalization (ED) computed with QuSpin [154] on periodic $3\times 3$ triangular and $2\times 2\times 3$ kagome clusters across both the repulsive relative-density channel ($U_1 > 0, U_2 = 0$) and the attractive total-density channel ($U_2 < 0, U_1 = 0$). Starting from uniform trial orbitals $P_i = 1/\sqrt{N}$, we measure the kinetic energy $E_{\mathrm{kin}} = t \sum_{\langle ij\rangle}\langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\rangle$, total double occupancy $\langle \hat N_{\mathrm{dbl}}\rangle = \sum_i \langle \hat n_{a,i}\hat n_{b,i}\rangle$, and superfluid structure factor $S_{\mathrm{SF}}(\boldsymbol{K})$. Across all tested particle numbers and interaction strengths, BPQMC agrees quantitatively with exact ground-state results within statistical uncertainties estimated from coarse-grained bin blocking.
+
+> **FIG. S1. Exact-diagonalization validation of BPQMC.** Open-symbol BPQMC results with standard-error bars match solid-line QuSpin exact-diagonalization curves for per-flavor boson numbers $N_b = 2, 3,$ and $4$ ($t = 1$). (a),(b) Triangular $3\times 3$ cluster at $U_2 = 0$: kinetic energy per unit cell $E_{\mathrm{kin}}/L^2$ and superfluid structure factor $S_{\mathrm{SF}}(\boldsymbol{K})$ versus $U_1/t$. (c),(d) Kagome $2\times 2\times 3$ cluster: unit-cell double occupancy $\langle \hat N_{\mathrm{dbl}}\rangle/L^2$ versus $U_1/t$ ($U_2 = 0$) and $E_{\mathrm{kin}}/L^2$ versus $|U_2|/t$ ($U_1 = 0$).
+
+---
+
+## II. Time-Reversal Symmetry Criterion and Multi-Orbital Structure of Bosonic Permanents
+
+### II.A. Time-reversal-paired permanent positivity
+
+Let $\Theta = U\mathcal{K}$ ($U^\dagger U = I$) be an antiunitary time-reversal operator satisfying $\langle \Theta\phi | \Theta\psi \rangle = \langle \phi | \psi \rangle^*$. When every HS-decoupled slice commutes with $\Theta$, the full single-particle propagator $\mathcal{B} \equiv \mathcal{B}(2\theta,0)$ also commutes with $\Theta$, giving
+
+$$
+\langle \Theta\phi | \mathcal{B} | \Theta\psi \rangle = \langle \phi | \mathcal{B} | \psi \rangle^*. \tag{S12}
+$$
+
+Consider the time-reversal-paired trial state $|\Phi_T(P)\rangle = \mathcal{N}(\hat{\boldsymbol{\psi}}^\dagger P_1)^{N_b}(\hat{\boldsymbol{\psi}}^\dagger P_2)^{N_b}|0\rangle$ of Eq. (2), with $P_1 \equiv P$, $P_2 \equiv \Theta P$, and real normalization $\mathcal{N} > 0$. Contracting all $2N_b$ bosons expresses the configuration overlap under a general multi-mode propagator $\hat U(2\theta,0)$ commuting with $\Theta$ ($\Theta^2 = \pm I$) as the permanent of a $2N_b \times 2N_b$ block matrix formed by the single-particle amplitudes $M_{\sigma\sigma'} \equiv P_\sigma^\dagger \mathcal{B} P_{\sigma'}$ ($\sigma, \sigma' = 1, 2$):
+
+$$
+\langle \Phi_T(P) | \hat U(2\theta,0) | \Phi_T(P) \rangle
+    = \mathcal{N}^2 \operatorname{per}\begin{pmatrix} M_{11} J_{N_b} & M_{12} J_{N_b} \\ M_{21} J_{N_b} & M_{22} J_{N_b} \end{pmatrix}, \tag{S13}
+$$
+
+where $J_{N_b}$ is the $N_b \times N_b$ all-ones matrix. Using $\Theta P_1 = P_2$ and $\Theta P_2 = \pm P_1$ (for $\Theta^2 = \pm I$) in Eq. (S12) gives
+
+$$
+M_{22} = \langle \Theta P_1 | \mathcal{B} | \Theta P_1 \rangle = M_{11}^*, \qquad
+    M_{12}^* = \langle \Theta P_1 | \mathcal{B} | \Theta P_2 \rangle = \pm \langle P_2 | \mathcal{B} | P_1 \rangle = \pm M_{21}. \tag{S14}
+$$
+
+Each permutation in Eq. (S13) maps $k$ upper rows ($0 \le k \le N_b$) into the right column block and $k$ lower rows into the left column block, with $\binom{N_b}{k}^2$ block-crossing selections and $(N_b!)^2$ identical within-block orderings. Writing $\alpha = M_{11}$ and $\beta = M_{12}$, Eq. (S14) yields
 
 $$
 \begin{aligned}
-\langle \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} \rangle_\phi
-    &= \frac{\langle \Phi_T^{(1)}(P_L, N_b) | \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} | \Phi_T^{(1)}(P_R, N_b) \rangle}{\langle \Phi_T^{(1)}(P_L, N_b) | \Phi_T^{(1)}(P_R, N_b) \rangle} \\
-&= N_b(N_b-1)\cdots(N_b-n+1)\, (P_L^\dagger)_{i_1}\cdots (P_L^\dagger)_{i_n} (P_R)_{j_n}\cdots (P_R)_{j_1} \frac{(P_L^\dagger P_R)^{N_b - n}}{(P_L^\dagger P_R)^{N_b}} \\
-&= \frac{N_b(N_b-1)\cdots(N_b-n+1)}{N_b^n}\, \overline{G}_{j_1 i_1} \cdots \overline{G}_{j_n i_n}.
-\end{aligned} \tag{S20}
+    \langle \Phi_T(P) | \hat U(2\theta,0) | \Phi_T(P) \rangle
+    &= \mathcal{N}^2 (N_b!)^2 \sum_{k=0}^{N_b} \binom{N_b}{k}^2 (M_{11} M_{22})^{N_b - k} (M_{12} M_{21})^k \\
+    &= \mathcal{N}^2 (N_b!)^2 \sum_{k=0}^{N_b} \binom{N_b}{k}^2 (\pm 1)^k |\alpha|^{2(N_b - k)} |\beta|^{2k}.
+\end{aligned} \tag{S15}
 $$
 
-For $n = 2$ intra-flavor density correlations, reordering $\hat n_{a,i} \hat n_{a,j} = \hat a_i^\dagger \hat a_j^\dagger \hat a_j \hat a_i + \delta_{ij} \hat a_i^\dagger \hat a_i$ gives
+When $\Theta^2 = +I$, every term in Eq. (S15) is non-negative for all $N_b \ge 1$, proving Theorem 1. In particular, when $P$ is itself $\Theta$-invariant ($\Theta P = P$), $|\Phi_T(P)\rangle = \mathcal{N}(\hat{\boldsymbol{\psi}}^\dagger P)^{2N_b}|0\rangle$ becomes a single-orbital condensate of even total boson number $2N_b$; in this limit $\alpha = \beta = P^\dagger \mathcal{B} P \in \mathbb{R}$ and $\sum_{k=0}^{N_b}\binom{N_b}{k}^2 = \binom{2N_b}{N_b}$, recovering $[P^\dagger \mathcal{B} P]^{2N_b} \ge 0$ directly from Eq. (S15). Equivalently, decomposing any orbital into $\Theta$-real components $P = u + \mathrm{i}v$ and $\Theta P = u - \mathrm{i}v$ ($\Theta u = u, \Theta v = v$) rewrites the pair creation operator as $(\hat{\boldsymbol{\psi}}^\dagger P)(\hat{\boldsymbol{\psi}}^\dagger \Theta P) = (\hat{\boldsymbol{\psi}}^\dagger u)^2 + (\hat{\boldsymbol{\psi}}^\dagger v)^2$, showing that two-orbital pairing and even-number single-orbital condensation ($v = 0$) share the exact same algebraic origin.
 
-$$
-\langle \hat n_{a,i} \hat n_{a,j} \rangle_\phi
-    = \frac{N_b - 1}{N_b} \overline{G}_{ii} \overline{G}_{jj} + \delta_{ij} \overline{G}_{ii}, \tag{S21}
-$$
+### II.B. Multi-orbital trial states and sign-problem-free parameter domain
 
-while for two conjugate flavors $\langle \hat n_{a,i} \hat n_{b,j} \rangle_\phi = \langle \hat n_{a,i} \rangle_\phi \langle \hat n_{b,j} \rangle_\phi = \overline{G}_{ii} \overline{G}_{jj}^*$ and pair superfluid correlations evaluate to $\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle_\phi = \overline{G}_{ji} \overline{G}_{ji}^* = |\overline{G}_{ji}|^2$.
+We next examine general multi-orbital trial states occupying $M$ distinct orbitals, such as fragmented condensates or site-localized Mott Fock states, which separate into two symmetry regimes:
 
-Equation (S21) also reveals an important distinction between the two localization estimators discussed in the main text. Summing $\langle \hat n_{a,i}^2 \rangle_\phi$ over all sites defines the standard inverse participation ratio $\mathrm{IPR} \equiv N_b^{-2} \sum_i \overline{\langle \hat n_{a,i}^2 \rangle_\phi}$, which carries the linear shot-noise contribution $N_b^{-2}\sum_i \overline{\langle \hat n_{a,i} \rangle_\phi} = 1/N_b$. In a uniform superfluid where $\langle \hat n_{a,i} \rangle \approx N_b/N$, $\mathrm{IPR} \approx 1/N_b + (N_b-1)/(N_b N) \approx 1/N_b + 1/N$, so the shot-noise term dominates whenever $n \ll 1$. Subtracting the onsite bosonic commutator isolates the configuration-mean-field estimator
-
-$$
-\overline{\mathrm{IPR}} \equiv \frac{1}{N_b^2} \sum_{i=1}^{N} \operatorname{Re}\overline{\langle \hat n_{a,i} \rangle_\phi^2},
-    \qquad
-    \overline{\xi} = \overline{\mathrm{IPR}}^{-1/2}, \tag{S22}
-$$
-
-which yields $\overline{\xi} \approx \sqrt{N} = L$ cleanly across the uniform phase even at dilute filling $n = 1/18$, whereas in dense droplets ($N_b \gg 10^2$) $\mathrm{IPR}$ and $\overline{\mathrm{IPR}}$ agree to better than one percent.
-
-### II.D. Fast local updates and vector stabilization
-
-Because the configuration overlap depends only on the inner product $P_L^\dagger(\tau) P_R(\tau)$, proposing a local onsite field update avoids matrix inversions altogether. When a Metropolis proposal alters a single onsite field at site $i$ and slice $\tau$, the diagonal slice exponential changes by $e^{-h_i'} = (1 + \Delta_i)e^{-h_i}$ with $\Delta_i = e^{-(h_i'-h_i)}-1$. Introducing $\Delta = \operatorname{diag}(0,\ldots,\Delta_i,\ldots,0)$, the single-particle overlap ratio updates directly via the diagonal entry of Eq. (S18):
-
-$$
-r_b \equiv \frac{P_L^\dagger(\tau) (I_N + \Delta) P_R(\tau)}{P_L^\dagger(\tau) P_R(\tau)}
-    = 1 + \frac{\Delta_i [P_R(\tau)]_i [P_L^\dagger(\tau)]_i}{P_L^\dagger(\tau) P_R(\tau)}
-    = 1 + \frac{\Delta_i}{N_b} \overline{G}_{ii}(\tau). \tag{S23}
-$$
-
-Evaluating $r_b$ requires only $O(1)$ scalar arithmetic, and the single-flavor (or conjugate two-flavor) weight ratio is $r_b^{N_b}$ (or $|r_b|^{2N_b}$). On acceptance, only one entry $[P_R'(\tau)]_i = (1+\Delta_i)[P_R(\tau)]_i$ and the scalar overlap $(P_L^\dagger P_R)' = P_L^\dagger P_R + \Delta_i [P_R(\tau)]_i [P_L^\dagger(\tau)]_i$ change. Propagating $P_R$ or $P_L^\dagger$ through each slice requires $O(N^2)$ operations in general (or $O(N)$ for nearest-neighbor sparse hopping), yielding $O(N_\tau N^2)$ total sweep complexity without matrix inversions.
-
-During imaginary-time propagation, vector norms $\|P_R(\tau)\|_2$ and $\|P_L^\dagger(\tau)\|_2$ grow or decay exponentially with $\tau$. Replacing $P_R(\tau)$ and $P_L^\dagger(\tau)$ every $N_{\mathrm{wrap}}$ slices ($N_{\mathrm{wrap}} = 5$–$10$) by unit vectors $\tilde P_R(\tau) = P_R(\tau)/\|P_R(\tau)\|_2$ and $\tilde P_L^\dagger(\tau) = P_L^\dagger(\tau)/\|P_L^\dagger(\tau)\|_2$ keeps all numbers bounded without altering Eq. (S18) or Eq. (S23), because the norm factors cancel identically between numerator and denominator. Furthermore, evaluating $|r_b|^{2N_b} = \exp[2N_b \operatorname{Re}\ln(1 + \Delta_i \overline{G}_{ii}/N_b)]$ using a Taylor series for $\ln(1+z)$ at $|z| < 10^{-6}$ prevents floating-point overflow and cancellation even for $N_b > 10^6$.
-
-### II.E. Two-flavor trial states
-
-For two bosonic flavors $\hat{\boldsymbol{a}}$ and $\hat{\boldsymbol{b}}$ with $N_a = N_b$ and $\mathcal{B}_b = \mathcal{B}_a^*$, the conjugate product state Eq. (2),
-
-$$
-|\Phi_T^{(2)}(P)\rangle = \frac{1}{N_b!} \left(\hat{\boldsymbol{a}}^\dagger P\right)^{N_b} \left(\hat{\boldsymbol{b}}^\dagger P^*\right)^{N_b} |0\rangle, \tag{S24}
-$$
-
-has overlap $|P^\dagger \mathcal{B}_a(2\theta,0) P|^{2N_b} \ge 0$, satisfies $\langle \hat a_i^\dagger \hat b_j \rangle_\phi = 0$ identically per configuration, and enforces $\langle \hat b_i^\dagger \hat b_j \rangle_\phi = \overline{G}_{ji}^*$. When cross-flavor hopping is present in the Hamiltonian, a symmetrized total-number condensate $|\tilde\Phi_T(P)\rangle = [(2N_b)!]^{-1/2} (\hat{\boldsymbol{a}}^\dagger P + \hat{\boldsymbol{b}}^\dagger P^*)^{2N_b} |0\rangle$ remains closed under one-body propagation and admits nonzero single-configuration cross-flavor Green's functions while recovering $[2\operatorname{Re}(P^\dagger \mathcal{B}_a P)]^{2N_b} \ge 0$ when cross-flavor terms vanish.
-
----
-
-## III. Time-Reversal Symmetry Proofs and Bosonic Permanents
-
-This section supplies the complete proofs of Theorem 1 for both single-orbital condensates and general two-orbital bosonic permanents under an antiunitary time-reversal operator $\Theta = U \mathcal{K}$ ($U^\dagger U = I$, $\mathcal{K}$ complex conjugation), and proves why antiunitary symmetry with $\Theta^2 = -I$ fails to protect bosonic weight positivity. Because $\Theta^2 = U U^* = \pm I$ and $U^\dagger = U^{-1}$, multiplying by $U^{\mathsf{T}}$ shows that $U^{\mathsf{T}} = U$ when $\Theta^2 = +I$ and $U^{\mathsf{T}} = -U$ when $\Theta^2 = -I$.
-
-### III.A. Single-orbital states under $\Theta^2 = +I$
-
-Suppose every HS-decoupled slice matrix $h_\ell(\phi_\ell)$ commutes with $\Theta = U\mathcal{K}$, so $U h_\ell(\phi_\ell)^* U^\dagger = h_\ell(\phi_\ell)$ and hence $U \mathcal{B}(2\theta,0)^* U^\dagger = \mathcal{B}(2\theta,0)$. For a single-orbital trial state $|\Phi_T^{(1)}(P)\rangle$ satisfying $P = \Theta P = U P^*$ under $\Theta^2 = +I$ ($U^{\mathsf{T}} = U$), we have $P^* = U^\dagger P$ and $P^{\mathsf{T}} = (U P^*)^{\mathsf{T}} = P^\dagger U^{\mathsf{T}} = P^\dagger U$. Conjugating the single-particle overlap gives
-
-$$
-\left(P^\dagger \mathcal{B} P\right)^*
-    = P^{\mathsf{T}} \mathcal{B}^* P^*
-    = \left(P^\dagger U\right) \left(U^\dagger \mathcal{B} U\right) \left(U^\dagger P\right)
-    = P^\dagger \mathcal{B} P \in \mathbb{R}. \tag{S25}
-$$
-
-Raising this strictly real scalar to any even boson number $N_b = 2m$ ($m \in \mathbb{Z}_{\ge 1}$) guarantees $[P^\dagger \mathcal{B}(2\theta,0) P]^{2m} \ge 0$, proving the single-orbital part of Theorem 1. Physically, this applies to single-flavor attractive Bose-Hubbard models ($U_1 = 0$, $U_2 \le 0$) at even particle number.
-
-### III.B. Two-orbital bosonic permanents under $\Theta^2 = +I$
-
-Now consider a general $N_{\mathrm{m}}$-mode bosonic system with creation operators $\hat{\boldsymbol{\psi}}^\dagger$ and a one-body propagator $\hat U(2\theta,0)$ whose $N_{\mathrm{m}} \times N_{\mathrm{m}}$ matrix $\mathcal{B} \equiv \mathcal{B}(2\theta,0)$ commutes with $\Theta = U\mathcal{K}$ ($U \mathcal{B}^* U^\dagger = \mathcal{B}$), allowing arbitrary $\Theta$-invariant cross-flavor or spin-orbit couplings. Take a normalized two-orbital trial state pairing any single-particle vector $P_1 \equiv P$ ($P_1^\dagger P_1 = 1$) with its time-reversal partner $P_2 \equiv \Theta P = U P_1^*$,
-
-$$
-|\Phi_T^{(2)}(P_1, P_2)\rangle = \mathcal{N} \left(\hat{\boldsymbol{\psi}}^\dagger P_1\right)^{N_b} \left(\hat{\boldsymbol{\psi}}^\dagger P_2\right)^{N_b} |0\rangle, \tag{S26}
-$$
-
-with real normalization $\mathcal{N} > 0$ (reducing to $\mathcal{N} = 1/N_b!$ when $P_1^\dagger P_2 = 0$). Define the four single-particle overlap scalars
-
-$$
-\alpha \equiv P_1^\dagger \mathcal{B} P_1, \qquad
-    \tilde\alpha \equiv P_2^\dagger \mathcal{B} P_2, \qquad
-    \beta \equiv P_1^\dagger \mathcal{B} P_2, \qquad
-    \tilde\beta \equiv P_2^\dagger \mathcal{B} P_1. \tag{S27}
-$$
-
-Substituting $P_2 = U P_1^*$ and $\mathcal{B}^* = U^\dagger \mathcal{B} U$ evaluates $\tilde\alpha$ directly:
-
-$$
-\tilde\alpha = (P_1^{\mathsf{T}} U^\dagger) \mathcal{B} (U P_1^*) = P_1^{\mathsf{T}} \mathcal{B}^* P_1^* = \left(P_1^\dagger \mathcal{B} P_1\right)^* = \alpha^*. \tag{S28}
-$$
-
-Similarly, conjugating $\beta$ and applying $U U^* = \pm I$ for $\Theta^2 = \pm I$ relates $\tilde\beta$ to $\beta^*$:
-
-$$
-\beta^* = \left(P_1^\dagger \mathcal{B} U P_1^*\right)^*
-    = P_1^{\mathsf{T}} \mathcal{B}^* U^* P_1
-    = P_1^{\mathsf{T}} \left(U^\dagger \mathcal{B} U\right) U^* P_1
-    = \pm P_1^{\mathsf{T}} U^\dagger \mathcal{B} P_1
-    = \pm P_2^\dagger \mathcal{B} P_1
-    = \pm \tilde\beta \qquad (\Theta^2 = \pm I). \tag{S29}
-$$
-
-To evaluate the $2N_b$-boson overlap $\langle \Phi_T^{(2)}(P_1, P_2) | \hat U(2\theta,0) | \Phi_T^{(2)}(P_1, P_2) \rangle$, introduce propagated creation operators $\hat c_1^\dagger = \hat{\boldsymbol{\psi}}^\dagger (\mathcal{B} P_1)$ and $\hat c_2^\dagger = \hat{\boldsymbol{\psi}}^\dagger (\mathcal{B} P_2)$ alongside annihilation operators $\hat d_1 = P_1^\dagger \hat{\boldsymbol{\psi}}$ and $\hat d_2 = P_2^\dagger \hat{\boldsymbol{\psi}}$. Their canonical commutators are $[\hat d_1, \hat c_1^\dagger] = \alpha$, $[\hat d_1, \hat c_2^\dagger] = \beta$, $[\hat d_2, \hat c_1^\dagger] = \tilde\beta$, and $[\hat d_2, \hat c_2^\dagger] = \alpha^*$. Expanding $\langle 0 | \hat d_1^{N_b} \hat d_2^{N_b} (\hat c_1^\dagger)^{N_b} (\hat c_2^\dagger)^{N_b} | 0 \rangle$ over all $(2N_b)!$ Wick contractions gives the matrix permanent of the $2N_b \times 2N_b$ block matrix $\left(\begin{smallmatrix} \alpha J & \beta J \\ \tilde\beta J & \alpha^* J \end{smallmatrix}\right)$, where $J$ is the $N_b \times N_b$ all-ones matrix. Grouping contractions by the integer $k \in \{0, 1, \ldots, N_b\}$ of $\hat d_1$ operators paired with $\hat c_2^\dagger$ proceeds in three exact steps:
-
-1. Select which $k$ of the $N_b$ copies of $\hat d_1$ pair with which $k$ of the $N_b$ copies of $\hat c_2^\dagger$ ($\binom{N_b}{k}^2$ choices) and permute those $k$ pairings ($k!$ ways), giving factor $\binom{N_b}{k}^2 k! \beta^k$.
-2. Pair the remaining $N_b - k$ copies of $\hat d_1$ with $N_b - k$ of the $N_b$ copies of $\hat c_1^\dagger$ ($\binom{N_b}{N_b-k} = \binom{N_b}{k}$ choices for the target $\hat c_1^\dagger$ copies, and $(N_b-k)!$ permutations), giving factor $\binom{N_b}{k} (N_b - k)! \alpha^{N_b - k}$.
-3. Partition the $N_b$ copies of $\hat d_2$ into $k$ operators pairing with the remaining $k$ copies of $\hat c_1^\dagger$ and $N_b - k$ operators pairing with the remaining $N_b - k$ copies of $\hat c_2^\dagger$, contributing $\binom{N_b}{k} k! (N_b - k)! \tilde\beta^k (\alpha^*)^{N_b - k}$.
-
-Multiplying all combinatorial factors yields $\binom{N_b}{k}^4 [k!(N_b-k)!]^2 = (N_b!)^2 \binom{N_b}{k}^2$. Substituting Eq. (S29) ($\tilde\beta = \pm \beta^*$ for $\Theta^2 = \pm I$) therefore produces the exact permanent identity
-
-$$
-\langle \Phi_T^{(2)}(P_1, P_2) | \hat U(2\theta,0) | \Phi_T^{(2)}(P_1, P_2) \rangle
-    = \mathcal{N}^2 (N_b!)^2 \sum_{k=0}^{N_b} \binom{N_b}{k}^2 \left(\pm 1\right)^k |\alpha|^{2(N_b - k)} |\beta|^{2k}. \tag{S30}
-$$
-
-When $\Theta^2 = +I$, every summand in Eq. (S30) is strictly non-negative for all $N_b \ge 1$, completing the proof of Theorem 1.
-
-### III.C. Why $\Theta^2 = -I$ fails in bosonic projector QMC
-
-Unlike grand-canonical bosonic traces [96] and fermionic Kramers determinants [75, 80], an antiunitary symmetry with $\Theta^2 = -I$ ($U^{\mathsf{T}} = -U$) fails to enforce weight positivity in BPQMC for two algebraic reasons:
-
-1. *Single-orbital orthogonality:* For any vector $P \in \mathbb{C}^{N_{\mathrm{m}}}$ and antisymmetric $U$ ($U^{\mathsf{T}} = -U$), transposing the scalar $P^\dagger (\Theta P)$ yields
+1. *Partner-decoupled time-reversal symmetry ($\mathcal{B} = \mathcal{B}_a \oplus \mathcal{B}_a^*$):* Whenever $\Theta$ exchanges two bosonic sectors without single-particle cross-sector hopping [as in the two-flavor Bose-Hubbard Hamiltonian of Eq. (4) and general density-coupled two-component models], the many-body propagator factorizes as $\hat U(2\theta,0) = \hat U_a(2\theta,0) \otimes \hat U_b(2\theta,0)$ with $\hat U_b = \hat\Theta \hat U_a \hat\Theta^{-1}$. Consequently, for any $N_b$-boson trial wave function $|\Psi\rangle_a$—including an $M$-orbital product state $\prod_{m=1}^{M}(\hat{\boldsymbol{a}}^\dagger P_m)^{n_m}|0\rangle$, a Mott Fock state, or a correlated superposition—pairing $|\Psi\rangle_a$ with its time-reversal conjugate $|\Psi^*\rangle_b = \hat\Theta|\Psi\rangle_a$ yields
 
    $$
-   P^\dagger (\Theta P) = \sum_{ij} P_i^* U_{ij} P_j^* = -\sum_{ij} P_j^* U_{ji} P_i^* = -P^\dagger (\Theta P) = 0, \tag{S31}
+   \left({}_a\langle\Psi| \otimes {}_b\langle\Psi^*|\right) \hat U(2\theta,0) \left(|\Psi\rangle_a \otimes |\Psi^*\rangle_b\right)
+           = \bigl|\langle \Psi | \hat U_a(2\theta,0) | \Psi \rangle\bigr|^2 \ge 0. \tag{S16}
    $$
 
-   so no vector can satisfy $P = \Theta P$.
+   Positivity therefore holds for arbitrary orbital number $M$. Taking a single condensate orbital ($M = 1$) collapses the $M$-orbital permanent onto $O(N_\tau N^2)$ vector propagation via condensate closure, while compact multi-condensate superpositions ($M \ll N_b$) remain sign-problem-free. (Similarly, for imaginary-time-reflection-symmetric Hermitian channels where $\hat U(2\theta,0) = \hat L^\dagger \hat L$, the overlap $\|\hat L|\Phi_T\rangle\|^2 \ge 0$ is non-negative for arbitrary multi-orbital trial states.)
 
-2. *Indefinite bosonic permanents:* In Eq. (S30), $\Theta^2 = -I$ supplies the alternating factor $(-1)^k$. For $N_b = 1$, the bosonic permanent evaluates to $|\alpha|^2 - |\beta|^2$, which turns strictly negative whenever cross-orbital propagation satisfies $|\beta| > |\alpha|$, whereas the corresponding $2\times 2$ fermionic Kramers determinant evaluates to $|\alpha|^2 + |\beta|^2 \ge 0$.
+2. *General mode-mixing $\Theta^2 = +I$ propagators:* When cross-partner single-particle terms mix all modes while commuting with $\Theta$ ($\Theta^2 = +I$), $\mathcal{B}$ becomes a general real invertible propagation matrix $\tilde{\mathcal{B}}$ in a $\Theta$-invariant basis ($\Theta |e_\mu\rangle = |e_\mu\rangle$). In fermionic PQMC under $\Theta^2 = -I$, multiplicativity of the determinant permits stacking any number $2M$ of Kramers-paired orbitals while preserving $\det[P^\dagger \mathcal{B} P] \ge 0$. The bosonic permanent is non-multiplicative: occupying two orthogonal $\Theta$-invariant orbitals $u$ and $v$ at even boson numbers, $|\Phi_T\rangle \propto (\hat{\boldsymbol{\psi}}^\dagger u)^2 (\hat{\boldsymbol{\psi}}^\dagger v)^2 |0\rangle$, under a real $\mathrm{SO}(2)$ mode rotation $\tilde{\mathcal{B}} = \frac{1}{\sqrt{2}}\left(\begin{smallmatrix} 1 & 1 \\ -1 & 1 \end{smallmatrix}\right)$ gives
 
-Taken together, these results reveal a sharp structural contrast across quantum statistics and ensembles: fermionic auxiliary-field determinants rely on Kramers degeneracy under $\Theta^2 = -I$ [75, 80, 82], finite-temperature grand-canonical bosonic traces are protected under either $\Theta^2 = \pm I$ whenever trace convergence holds [96], and fixed-number bosonic projector permanents specifically require $\Theta^2 = +I$ so that cross-orbital contractions add constructively.
+   $$
+   \operatorname{per}\begin{pmatrix} \tilde{\mathcal{B}}_{uu} J_2 & \tilde{\mathcal{B}}_{uv} J_2 \\ \tilde{\mathcal{B}}_{vu} J_2 & \tilde{\mathcal{B}}_{vv} J_2 \end{pmatrix}
+           = 4\left(\tilde{\mathcal{B}}_{uu}^2 \tilde{\mathcal{B}}_{vv}^2 + 4\tilde{\mathcal{B}}_{uu}\tilde{\mathcal{B}}_{vv}\tilde{\mathcal{B}}_{uv}\tilde{\mathcal{B}}_{vu} + \tilde{\mathcal{B}}_{uv}^2 \tilde{\mathcal{B}}_{vu}^2\right) = -2 < 0. \tag{S17}
+   $$
+
+   Equation (2) thus defines the maximal universal sign-problem-free trial manifold protected solely by $\Theta^2 = +I$ under general mode-mixing propagators.
+
+Applying Theorem 1 to the two-flavor Bose-Hubbard Hamiltonian of Eq. (4) also delineates its sign-free coupling domain across the $(U_1, U_2)$ plane. For $(U_1 \ge 0, U_2 \le 0)$, flavor-exchange time-reversal symmetry $\Theta = \sigma_x \mathcal{K}$ ($\Theta^2 = +I$) guarantees non-negative weights for all $N_b \ge 1$. In the doubly attractive quadrant $(U_1 \le 0, U_2 \le 0)$, both HS fields in Eqs. (S3) and (S4) become real and preserve $\Theta = \mathcal{K}$ ($\Theta^2 = +I$), yielding non-negative weights $[P^{\mathsf{T}}\mathcal{B}_a P]^{N_a}[P^{\mathsf{T}}\mathcal{B}_b P]^{N_b} \ge 0$ for any real orbital $P$ at even $N_a, N_b$ (where the ground state collapses onto a single site). For $U_2 > 0$ (with either sign of $U_1$), however, no number-conserving $\Theta^2 = +I$ decoupling exists: direct total-density decoupling introduces an imaginary scalar potential $\mathrm{i}\phi_2 I_2$ that breaks all antiunitary symmetries, whereas rewriting $(\hat n_{a,i}+\hat n_{b,i})^2 = \sum_{\alpha=x,y,z}(\hat\psi_i^\dagger \sigma_\alpha \hat\psi_i)^2 - 2(\hat n_{a,i}+\hat n_{b,i})$ requires at least two repulsive imaginary Pauli fields ($\mathrm{i}\phi_x\sigma_x + \mathrm{i}\phi_y\sigma_y$), which commute only with $\Theta = \mathrm{i}\sigma_y\mathcal{K}$ ($\Theta^2 = -I$) because the space of $\Theta$-odd $2\times 2$ Hermitian matrices under any $\Theta^2 = +I$ operator is one-dimensional.
+
+### II.C. Unified comparison of sign-problem-free auxiliary-field quantum Monte Carlo methods
+
+To place fixed-number BPQMC in a broader methodological perspective, it is illuminating to compare all four quadrants of sign-problem-free auxiliary-field quantum Monte Carlo spanned by quantum statistics (fermions versus bosons) and statistical ensemble (finite-temperature grand-canonical trace versus zero-temperature fixed-particle-number projection), as summarized in Table S1.
+
+In fermionic systems, Pauli exclusion restricts mode occupations to $0$ and $1$, shaping both finite-temperature and zero-temperature formulations:
+
+1. *Finite-temperature fermionic AFQMC:* Evaluating the grand-canonical trace $\operatorname{Tr} e^{-\beta(\hat H - \mu\hat N)}$ over all fermionic Fock states yields the determinant $\det[I + \mathcal{B}(\beta,0)]$ (or a Majorana Pfaffian in paired bases), which is finite for all chemical potentials and auxiliary fields and updates at $O(N_\tau N^3)$ sweep cost [68, 69, 71, 72]. Because fermionic determinants and Pfaffians can cross zero as auxiliary fields vary, general Majorana-representation symmetry analysis shows that sign-problem-free weights require at least two pairwise anticommuting Majorana TRSs—selecting the Kramers class $\{-,-\}$ (where $\Theta_1\Theta_2$ generates $\mathrm{U}(1)$ particle-number conservation, reducing to single-TRS $\Theta^2 = -I$ Kramers pairing [75]) and the Majorana class $\{+,-\}$ [78, 80, 82], further enriched by split-orthogonal, Majorana reflection-positivity, contraction-semigroup, and Pfaffian structures [79, 81, 86, 87].
+2. *Zero-temperature fermionic PQMC:* Projecting an $N_f$-fermion Slater determinant $|\Phi_T\rangle = \prod_{m=1}^{N_f}(\hat{\boldsymbol{c}}^\dagger P_m)|0\rangle$ ($P \in \mathbb{C}^{N\times N_f}$) yields the $N_f \times N_f$ overlap determinant $\det[P^\dagger \mathcal{B}(2\theta,0)P]$ (or a Majorana Pfaffian overlap for paired trial states) [72, 78, 98, 99]. Because Pauli exclusion requires $N_f$ orthogonal orbitals, propagation and QR/SVD stabilization scale cubically as $O(N_\tau N N_f^2)$ at finite filling ($N_f \propto N$). Sign-problem-free projection obeys the same Kramers $\{-,-\}$ and Majorana $\{+,-\}$ symmetry classes (plus reflection positivity and split-orthogonal positivity) [75, 78–81]; in the $\mathrm{U}(1)$-conserving Kramers class ($\Theta^2 = -I$), pairing occupied columns as $(P_m, \Theta P_m)$ ensures $\det[P^\dagger \mathcal{B} P] \ge 0$, with antisymmetric exchange canceling $-\beta^*$ to give $|\alpha|^2 + |\beta|^2 \ge 0$ for a single pair.
+
+Together, finite-temperature fermionic AFQMC and zero-temperature fermionic PQMC have served for four decades as flagship unbiased methods across correlated electron physics, resolving pseudogap and strange-metal thermodynamics, Dirac and deconfined quantum critical points, $\mathrm{SU}(2N)$ quantum magnetism, metallic antiferromagnetic and nematic criticality, and unconventional pairing in two dimensions [71–73, 75, 76, 78–80, 82–85].
+
+In bosonic systems, unrestricted mode occupations ($0, 1, 2, \ldots$) alter both the analytic convergence of thermal traces and the algebraic symmetry required for ground-state projection:
+
+1. *Finite-temperature grand-canonical BAFQMC:* Summing unbounded bosonic occupations in $\operatorname{Tr} e^{-\beta(\hat H - \mu\hat N)}$ produces a geometric series per mode and evaluates to the inverse determinant $[\det(I - \mathcal{B}(\beta,0))]^{-1}$ at $O(N_\tau N^3)$ sweep cost, provided every configuration satisfies the spectral trace-convergence condition $\rho(\mathcal{B}) < 1$ (which bounds the chemical potential below the noninteracting band bottom and requires repulsive/bounded channels) [96, 97, 104, 105]. Inside this convergent domain $\det(I - \mathcal{B})$ never vanishes, so *either* antiunitary time-reversal class $\Theta^2 = +I$ or $\Theta^2 = -I$ (as well as bosonic reflection positivity) pairs complex eigenvalues into $|1 - \lambda|^2 > 0$ while keeping real eigenvalues below unity, guaranteeing strictly positive thermal weights even on frustrated lattices [96].
+
+2. *Zero-temperature fixed-number BPQMC (this work):* Projecting directly in a fixed particle-number sector replaces infinite geometric series with finite-degree polynomials of single-particle amplitudes, removing all chemical-potential and trace-convergence bounds across arbitrary boson densities and attractive or repulsive channels. Moreover, because bosons are free of Pauli exclusion, all $N_b$ bosons per flavor can condense into one trial orbital vector, closing algebraically under one-body evolution without orthogonal matrix factorizations or inversions and reducing the sweep cost from $O(N_\tau N^3)$ to $O(N_\tau N^2)$ (with $O(1)$ local updates). At the same time, symmetric bosonic exchange replaces determinants with permanents, reversing the required time-reversal class from $\Theta^2 = -I$ to $\Theta^2 = +I$. Indeed, under $\Theta^2 = -I$, antiunitarity forces $\langle P | \Theta P \rangle = \langle \Theta(\Theta P) | \Theta^2 P \rangle = -\langle P | \Theta P \rangle = 0$ (ruling out $\Theta$-invariant single-orbital condensates) and sets $M_{21} = -\beta^*$ in a paired state, directly contrasting the $N_b = 1$ fermionic determinant and bosonic permanent:
+
+   $$
+   \det\begin{pmatrix} \alpha & \beta \\ -\beta^* & \alpha^* \end{pmatrix} = |\alpha|^2 + |\beta|^2 \ge 0, \qquad
+           \operatorname{per}\begin{pmatrix} \alpha & \beta \\ -\beta^* & \alpha^* \end{pmatrix} = |\alpha|^2 - |\beta|^2. \tag{S18}
+   $$
+
+   Whereas fermionic antisymmetry requires $\Theta^2 = -I$ to cancel $-\beta^*$, bosonic symmetry adds exchange paths directly and therefore requires $\Theta^2 = +I$ ($M_{21} = +\beta^*$) so cross-orbital transitions enter constructively as $|\alpha|^2 + |\beta|^2 \ge 0$ [Eq. (S15)].
+
+> **TABLE.** Unified comparison of the four sign-problem-free auxiliary-field quantum Monte Carlo formulations across quantum statistics and ensembles. For fermions, $\{\pm,\pm\}$ denotes pairwise anticommuting Majorana TRS classes [80, 82], where $\{-,-\}$ reduces to $\Theta^2 = -I$ when $\mathrm{U}(1)$ particle number is conserved [75]; for bosons, $\{+\}$ and $\{-\}$ denote a single TRS with $\Theta^2 = +I$ or $-I$.
+
+Just as pairing finite-temperature AFQMC with zero-temperature PQMC established a comprehensive unbiased computational foundation for strongly correlated fermions, uniting finite-temperature BAFQMC [96] with fixed-number $O(N_\tau N^2)$ BPQMC completes the bosonic half of auxiliary-field quantum Monte Carlo, opening broad access to frustrated Bose-Hubbard phase diagrams, flat-band and spin-orbit-coupled condensates, self-bound quantum droplets, and bosonic quantum phase transitions in two and higher dimensions.
 
 ---
 
-## IV. Exact-Diagonalization Benchmarks and Simulation Observables
+## III. More Details for the Triangular-Lattice Bose-Hubbard Model
 
-To validate our algorithm, we benchmark two-flavor BPQMC against fixed-sector exact diagonalization (ED) implemented via QuSpin [141] on periodic $3\times 3$ triangular and $2\times 2\times 3$ kagome clusters across both $U_1 > 0$ ($U_2 = 0$) and $U_2 < 0$ ($U_1 = 0$) [Fig. S1]. All runs use $t = 1$, Trotter step $\Delta\tau = 0.01$, and uniform trial orbitals $P_i = 1/\sqrt{N}$ ($N_b = 2, 3, 4$). For $U_1 > 0$ ($U_2 = 0$), projection lengths $2\theta = 128$ (triangular) and $2\theta = 256$ (kagome, resolving the small-gap flat-band manifold) eliminate excited-state contamination, while for $U_2 < 0$ ($U_1 = 0$) $2\theta = 128$ achieves full ground-state convergence. Across every particle sector and interaction channel, BPQMC agrees with ED within statistical uncertainties (residual Trotter discretization offsets at $\Delta\tau = 0.01$ are $\sim 10^{-3}$).
+### III.A. Superfluid correlations and thermodynamic-limit stability of the uniform phase
 
-> **FIG. S1. Exact-diagonalization validation of BPQMC.** Open-symbol BPQMC means with standard-error bars match solid-line QuSpin ED curves for per-flavor boson numbers $N_b = 2, 3, 4$ ($t = 1$, $\Delta\tau = 0.01$). (a),(b) Triangular $3\times 3$ cluster at $U_2 = 0$ ($2\theta = 128$): kinetic energy per unit cell $E_{\mathrm{kin}}/L^2$ and superfluid structure factor $S_{\mathrm{SF}}(\boldsymbol{K})$ versus $U_1/t$. (c),(d) Kagome $2\times 2\times 3$ cluster: unit-cell double occupancy $\langle \hat N_{\mathrm{dbl}}\rangle/L^2$ versus $U_1/t$ ($U_2 = 0$, $2\theta = 256$) and $E_{\mathrm{kin}}/L^2$ versus $|U_2|/t$ ($U_1 = 0$, $2\theta = 128$).
-
-Denoting Monte Carlo averages over auxiliary fields by $\overline{\langle \cdots \rangle_\phi}$ and total site density by $\hat n_i = \hat n_{a,i} + \hat n_{b,i}$, the equal-time observables reported in Figs. 1–S3 are defined explicitly as:
+On the triangular lattice with frustrated hopping $t > 0$, the single-particle dispersion $\varepsilon_{\boldsymbol{k}} = t |1 + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_1} + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_2}|^2 - 3t$ places the band maximum $+6t$ at $\boldsymbol{\Gamma}$ and reaches degenerate minima $\varepsilon_{\min} = -3t$ at the Brillouin-zone corners $\pm\boldsymbol{K}$ [Fig. S2(a)]. To probe frustrated condensation and its stability as $L \to \infty$, we measure the single-particle superfluid correlation function, structure factor, and dimensionless correlation-length ratio,
 
 $$
-E_{\mathrm{kin}} = t \sum_{\langle ij \rangle} \overline{\langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.} \rangle_\phi}, \qquad
-    \langle \hat N_{\mathrm{dbl}} \rangle = \sum_{i=1}^{N} \overline{\langle \hat n_{a,i} \hat n_{b,i} \rangle_\phi}, \tag{S32}
+C_{\mathrm{SF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \langle \hat a_i^\dagger \hat a_{i+\boldsymbol{r}} + \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \rangle, \qquad
+    S_{\mathrm{SF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j \rangle, \qquad
+    R_{\mathrm{SF}}(\boldsymbol{K}) = 1 - \frac{S_{\mathrm{SF}}(\boldsymbol{K}+\delta\boldsymbol{k})}{S_{\mathrm{SF}}(\boldsymbol{K})}, \tag{S19}
 $$
 
-$$
-C_{\mathrm{SF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \overline{\langle \hat a_i^\dagger \hat a_{i+\boldsymbol{r}} + \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \rangle_\phi}, \qquad
-    S_{\mathrm{SF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \overline{\langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j \rangle_\phi}, \tag{S33}
-$$
+where $\delta\boldsymbol{k}$ is the minimal reciprocal-lattice step away from $\boldsymbol{K}$. In a long-range-ordered $\pm\boldsymbol{K}$ superfluid, $S_{\mathrm{SF}}(\boldsymbol{K})$ remains finite while $S_{\mathrm{SF}}(\boldsymbol{K}+\delta\boldsymbol{k}) \to 0$, driving $R_{\mathrm{SF}}(\boldsymbol{K}) \to 1$ as system size grows.
+
+As shown in Fig. S2(b),(c), the weak-$U_1$ uniform superfluid condenses sharply at the six first-Brillouin-zone corners $\pm\boldsymbol{K}$, and extrapolating the long-range correlation $C_{\mathrm{SF}}(L/2)/n$ at the maximal torus distance $r = L/2$ against $1/L$ confirms nearly full condensation ($C_{\mathrm{SF}}(L/2)/n \to 0.99$ and $R_{\mathrm{SF}}(\boldsymbol{K}) \to 1$) in the thermodynamic limit. Coherent interference between $\pm\boldsymbol{K}$ condensate amplitudes induces a weak $2\boldsymbol{K} \equiv -\boldsymbol{K}$ density harmonic proportional to the superfluid order, while density-wave and pair correlation ratios decay faster than $R_{\mathrm{SF}}(\boldsymbol{K})$ across the transition, ruling out any intervening supersolid or pair-superfluid phase.
+
+> **FIG. S2. Triangular-lattice frustrated $\pm\boldsymbol{K}$ dispersion and uniform-superfluid stability ($t=1$).** (a) Single-boson dispersion $\varepsilon(\boldsymbol{k})/t$ ($t > 0$) along $\boldsymbol{\Gamma}\to\boldsymbol{M}\to\boldsymbol{K}\to\boldsymbol{\Gamma}$, reaching degenerate global minima $-3t$ at the Brillouin-zone corners $\pm\boldsymbol{K}$ (inset: first-Brillouin-zone contour map). (b) Momentum-space structure factor $S_{\mathrm{SF}}(\boldsymbol{k})$ in the uniform superfluid ($L=36$, $n=1$, $U_1=0.05$), showing six sharp Bragg peaks at $\pm\boldsymbol{K}$. (c) Thermodynamic-limit $1/L$ extrapolation of the long-range superfluid correlation $C_{\mathrm{SF}}(L/2)/n$ at $n=2$ ($L=12$ to $42$), contrasting persistent uniform superfluid order with vanishing global coherence in the superfluid droplet regime.
+
+### III.B. Mechanism of fluctuation-bound compressible superfluid droplets
+
+To characterize self-bound droplets quantitatively, we measure the inverse participation ratio
 
 $$
-C_{\mathrm{PSF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \overline{\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \hat a_{i+\boldsymbol{r}} \rangle_\phi}, \qquad
-    S_{\mathrm{PSF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \overline{\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle_\phi}, \tag{S34}
+\mathrm{IPR} = \frac{1}{N_b^2} \sum_{i=1}^{N} \langle \hat n_{a,i}^2 \rangle, \qquad
+    \xi = \mathrm{IPR}^{-1/2}, \qquad
+    n_{\mathrm{eff}} = \frac{N_{\mathrm{tot}}}{\xi^2}, \tag{S20}
 $$
 
+which directly measures the characteristic linear extent $\xi$ and internal boson density $n_{\mathrm{eff}}$ of a localized state. (At very low boson numbers where the onsite commutator $\sum_i \langle \hat n_{a,i}\rangle/N_b^2 = 1/N_b$ becomes noticeable, subtracting $1/N_b$ isolates the shot-noise-free extent; in dense droplets with $N_{\mathrm{tot}} \ge 10^3$, both definitions agree to better than one percent.) Real-space total-density correlations $\langle \hat n_{\boldsymbol{r}} \hat n_{\boldsymbol{0}}\rangle/n^2$ ($\hat n_i = \hat n_{a,i} + \hat n_{b,i}$) in Fig. S3(a) confirm that mass density and the $120^\circ$ superfluid correlations of Fig. 1(c) co-localize within the same circular self-bound core, while comparing six lattice sizes from $L = 30$ to $60$ in Fig. S3(b) demonstrates that $\xi$ depends only on $N_{\mathrm{tot}}$ and $U_1$, remaining completely insensitive to the surrounding lattice size $L$ whenever $\xi \ll L$.
+
+> **FIG. S3. Self-bound structure, lattice-size independence, and compressibility scaling of triangular superfluid droplets ($t=1$).** (a) Real-space 2D total-density correlation $\langle \hat n_{\boldsymbol{r}} \hat n_{\boldsymbol{0}}\rangle/n^2$ of a self-bound droplet ($L=36$, $n=32$, $U_1=5$), co-localized with the $120^\circ$ superfluid core of Fig. 1(c). (b) Lattice-size independence of the droplet extent $\xi$ versus $N_{\mathrm{tot}}$ across six system sizes from $L=30$ to $60$ at $U_1=10$ ($U_2=0$), tracking the $N_{\mathrm{tot}}^{1/6}$ Bogoliubov power law (dashed line). (c) Strong-coupling data collapse of the rescaled internal density $n_{\mathrm{eff}}(U_1/t)^{-1/3}$ versus $N_{\mathrm{tot}}$ at $L=21$ ($U_1 = 50$ to $100$), confirming compressible $N_{\mathrm{tot}}^{2/3}$ scaling (dashed line).
+
+The physical origin of self-binding and power-law compressibility follows from Bogoliubov fluctuation theory inside a droplet of area $A \sim \xi^2$ and internal density $n_{\mathrm{eff}} \sim N_{\mathrm{tot}}/\xi^2$. Decomposing excitations around the $\boldsymbol{K}$-point condensate into total-density modes and antisymmetric relative-density modes $\hat d_{\boldsymbol{q}} = (\hat a_{\boldsymbol{K}+\boldsymbol{q}} - \hat b_{\boldsymbol{K}+\boldsymbol{q}})/\sqrt{2}$, the repulsive interaction $U_1 \sum_i (\hat n_{a,i} - \hat n_{b,i})^2$ governs the relative channel through
+
 $$
-C_{\mathrm{NN}} = \frac{1}{N_b^2} \sum_{\langle ij \rangle} \overline{\langle \hat n_{a,i} \hat n_{a,j} \rangle_\phi}, \qquad
-    R_{\mathcal{O}}(\boldsymbol{k}) = 1 - \frac{S_{\mathcal{O}}(\boldsymbol{k}+\delta\boldsymbol{k})}{S_{\mathcal{O}}(\boldsymbol{k})}, \tag{S35}
+\hat H_{\mathrm{Bog}} = \sum_{\boldsymbol{q} \neq 0} \left[ \left(\epsilon_{\boldsymbol{q}} + 2U_1 n_{\mathrm{eff}}\right) \hat d_{\boldsymbol{q}}^\dagger \hat d_{\boldsymbol{q}} + U_1 n_{\mathrm{eff}} \left(\hat d_{\boldsymbol{q}}^\dagger \hat d_{-\boldsymbol{q}}^\dagger + \hat d_{\boldsymbol{q}} \hat d_{-\boldsymbol{q}}\right) + U_1 n_{\mathrm{eff}} \right], \tag{S21}
 $$
 
-where $\delta\boldsymbol{k}$ is the minimal reciprocal-lattice step from the ordering wave vector $\boldsymbol{k}$ (with $\boldsymbol{k} = \boldsymbol{K}$ for triangular single-particle SF and $\boldsymbol{k} = \boldsymbol{\Gamma}$ for kagome PSF). Shell-averaged radial profiles $C_{\mathrm{SF}}(r)$ and $C_{\mathrm{PSF}}(r)$ average over all pairs at minimal-image distance $r = \|\boldsymbol{r}\|_2$, and $\mathrm{IPR} = N_b^{-2}\sum_i \overline{\langle \hat n_{a,i}^2 \rangle_\phi}$ defines $\xi = \mathrm{IPR}^{-1/2}$ and $n_{\mathrm{eff}} = N_{\mathrm{tot}}/\xi^2$.
+where $\epsilon_{\boldsymbol{q}} = \varepsilon_{\boldsymbol{K}+\boldsymbol{q}} - \varepsilon_{\boldsymbol{K}} \ge 0$ and the constant term $\sum_{\boldsymbol{q}\neq 0} U_1 n_{\mathrm{eff}} \approx U_1 N_{\mathrm{tot}}$ represents the extensive Poisson fluctuation cost of an uncorrelated condensate. Diagonalizing $\hat H_{\mathrm{Bog}}$ via $\hat d_{\boldsymbol{q}} = u_{\boldsymbol{q}} \hat\gamma_{\boldsymbol{q}} + v_{\boldsymbol{q}} \hat\gamma_{-\boldsymbol{q}}^\dagger$ yields gapped relative-density quasiparticles $\omega_{\boldsymbol{q}} = \sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})}$ and shifts the ground-state energy by $\frac{1}{2}\sum_{\boldsymbol{q}\neq 0}(\omega_{\boldsymbol{q}} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}})$. In the strong-coupling regime $U_1 n_{\mathrm{eff}} \gg t \ge \epsilon_{\boldsymbol{q}}$ (with weak relative-mode depletion $U_1 < t n_{\mathrm{eff}}$), expanding for small $\epsilon_{\boldsymbol{q}}/(U_1 n_{\mathrm{eff}})$ gives
+
+$$
+\frac{1}{2}\left(\omega_{\boldsymbol{q}} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}}\right)
+    = -U_1 n_{\mathrm{eff}} + \sqrt{U_1 n_{\mathrm{eff}} \epsilon_{\boldsymbol{q}}} - \frac{1}{2}\epsilon_{\boldsymbol{q}} + O\!\left(\frac{\epsilon_{\boldsymbol{q}}^{3/2}}{\sqrt{U_1 n_{\mathrm{eff}}}}\right). \tag{S22}
+$$
+
+The leading term $-U_1 n_{\mathrm{eff}}$ cancels the bare Poisson repulsion $U_1 N_{\mathrm{tot}}$ identically, showing how local flavor locking eliminates extensive interaction cost. Summing the subleading zero-point cost $\sqrt{U_1 n_{\mathrm{eff}} \epsilon_{\boldsymbol{q}}}$ over all $A \sim \xi^2$ modes inside the droplet yields a positive fluctuation energy $E_{\mathrm{fluct}}(\xi) \sim \xi^2 \sqrt{t U_1 n_{\mathrm{eff}}} = \xi \sqrt{t U_1 N_{\mathrm{tot}}}$ that decreases as the droplet shrinks. Minimizing the sum of this inward confinement and the outward kinetic bending cost $E_{\mathrm{kin}}(\xi) \sim t N_{\mathrm{tot}}/\xi^2$ yields the universal scaling laws $\xi \sim (t/U_1)^{1/6} N_{\mathrm{tot}}^{1/6}$ and $n_{\mathrm{eff}} \sim (U_1/t)^{1/3} N_{\mathrm{tot}}^{2/3}$ of Eq. (5), confirmed by the collapse in Fig. 1(f) and Fig. S3(c).
+
+### III.C. Finite-size crossover and effect of total-density attraction
+
+Substituting the optimal radius $\xi \sim (t/U_1)^{1/6} N_{\mathrm{tot}}^{1/6}$ back into $E_{\mathrm{kin}} + E_{\mathrm{fluct}}$ shows that a self-bound droplet carries a subextensive excess energy $E_{\mathrm{drop}} \sim (t U_1)^{1/3} N_{\mathrm{tot}}^{2/3}$ above the band bottom $-3t N_{\mathrm{tot}}$, whereas a uniform condensate carries an extensive interaction cost across all $L^2$ sites. At fixed filling $n = N_{\mathrm{tot}}/L^2$, larger systems contain more bosons and therefore favor self-bound droplets at progressively weaker $U_1$, shifting the crossover coupling $U_{1,c}(L)$ systematically downward as $L$ increases from $12$ to $48$ [Fig. 1(e)] (approaching $U_{1,c}(L)/t \sim n^{-1/2} L^{-1}$ in the asymptotic weak-coupling regime $U_1 n \ll t$). Finally, adding total-density attraction $U_2 < 0$ introduces a negative interaction energy $\sim -|U_2| N_{\mathrm{tot}}^2 / \xi^2$ sharing the same $1/\xi^2$ scaling as kinetic pressure; once $|U_2| N_{\mathrm{tot}} \gtrsim t$, attraction overwhelms kinetic pressure and compresses the droplet onto a single lattice site ($\xi \to 1$), as demonstrated in Fig. S4.
+
+> **FIG. S4. Attractive-$U_2$ compression of triangular superfluid droplets ($t=1$).** Droplet extent $\xi$ versus total boson number $N_{\mathrm{tot}}$ on an $L=18$ triangular lattice under weak total-density attraction $U_2 = -10^{-3} U_1$, showing rapid compression onto a single lattice site ($\xi \to 1$, dotted line) once $|U_2| N_{\mathrm{tot}} \gtrsim t$.
 
 ---
 
-## V. Droplet Bogoliubov Theory, Kagome Collapse, and Extended Diagnostics
+## IV. More Details for the Kagome-Lattice Bose-Hubbard Model
 
-### V.A. Bogoliubov derivation of compressible triangular-lattice droplets
+### IV.A. Mechanism and thermodynamic-limit scaling of pair superfluidity
 
-On the triangular lattice with frustrated hopping $t > 0$, the single-particle dispersion $\varepsilon_{\boldsymbol{k}} = t |1 + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_1} + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_2}|^2 - 3t$ attains its degenerate minimum $\varepsilon_{\min} = -3t$ at the zone corners $\pm\boldsymbol{K}$. In the uniform SF phase at weak $U_1$, interference between $\pm\boldsymbol{K}$ condensate amplitudes generates a weak $2\boldsymbol{K} = \boldsymbol{K}'$ density harmonic proportional to the superfluid order, while long projection ($2\theta = 1024$) confirms that no separate supersolid pocket intervenes between the uniform SF and the strong-coupling droplet phase.
-
-Inside a self-bound droplet of linear diameter $\xi$ (area $A \sim \xi^2$) containing $N_{\mathrm{tot}} = 2N_b$ bosons at internal density $n_{\mathrm{eff}} \sim N_{\mathrm{tot}}/\xi^2$, the bosons condense locally around $\boldsymbol{K}$ while strong relative-density repulsion ($U_1 n_{\mathrm{eff}} \gg t$) gaps out relative fluctuations. Writing momentum-space operators relative to $\boldsymbol{K}$ via $\hat a_{\boldsymbol{K}+\boldsymbol{q}}$ and $\hat b_{\boldsymbol{K}+\boldsymbol{q}}$, the symmetric and antisymmetric combinations $\hat s_{\boldsymbol{q}} = (\hat a_{\boldsymbol{K}+\boldsymbol{q}} + \hat b_{\boldsymbol{K}+\boldsymbol{q}})/\sqrt{2}$ and $\hat d_{\boldsymbol{q}} = (\hat a_{\boldsymbol{K}+\boldsymbol{q}} - \hat b_{\boldsymbol{K}+\boldsymbol{q}})/\sqrt{2}$ decouple at quadratic order around equal condensate occupations $n_a = n_b = n_{\mathrm{eff}}/2$. Expanding $U_1 \sum_i (\hat n_{a,i} - \hat n_{b,i})^2$ inside the droplet core to quadratic order in $\hat d_{\boldsymbol{q}}, \hat d_{\boldsymbol{q}}^\dagger$ ($\boldsymbol{q} \neq 0$) gives
+On the kagome lattice with frustrated hopping $t > 0$, the three-sublattice hopping matrix produces two dispersive upper bands above a strictly flat lowest band at $\varepsilon_{\mathrm{flat}} = -2t$ [Fig. S5(a)] [114]. Because single bosons in the flat band have vanishing group velocity and macroscopic degeneracy, single-particle superfluidity is fragile against interactions. Under repulsive $U_1 \sum_i (\hat n_{a,i} - \hat n_{b,i})^2$, onsite flavor-balanced pairs $|1_a 1_b\rangle_i = \hat a_i^\dagger \hat b_i^\dagger |0\rangle$ satisfy $(\hat n_{a,i} - \hat n_{b,i})|1_a 1_b\rangle_i = 0$ and incur zero interaction penalty, whereas hopping one boson alone to a neighbor creates two imbalanced sites at intermediate energy cost $\Delta E = 2U_1$. In second-order perturbation theory on a bond $\langle ij\rangle$, virtual hopping of one flavor followed by its partner generates an effective pair-hopping amplitude
 
 $$
-\hat H_{\mathrm{Bog}} = \sum_{\boldsymbol{q} \neq 0} \left[ \left(\epsilon_{\boldsymbol{q}} + 2U_1 n_{\mathrm{eff}}\right) \hat d_{\boldsymbol{q}}^\dagger \hat d_{\boldsymbol{q}} + U_1 n_{\mathrm{eff}} \left(\hat d_{\boldsymbol{q}}^\dagger \hat d_{-\boldsymbol{q}}^\dagger + \hat d_{\boldsymbol{q}} \hat d_{-\boldsymbol{q}}\right) + U_1 n_{\mathrm{eff}} \right], \tag{S36}
+t_{\mathrm{pair}}^{\mathrm{eff}} = \frac{t^2}{0 - 2U_1} + \frac{t^2}{0 - 2U_1} = -\frac{t^2}{U_1} < 0. \tag{S23}
 $$
 
-where $\epsilon_{\boldsymbol{q}} = \varepsilon_{\boldsymbol{K}+\boldsymbol{q}} - \varepsilon_{\boldsymbol{K}} \ge 0$ and $E_{\mathrm{uncorr}} = \sum_{\boldsymbol{q} \neq 0} U_1 n_{\mathrm{eff}} \approx U_1 N_{\mathrm{tot}}$ is the bare uncorrelated interaction cost. Grouping conjugate momentum pairs $(\boldsymbol{q}, -\boldsymbol{q})$ into $2\times 2$ blocks and applying the bosonic Bogoliubov rotation $\hat d_{\boldsymbol{q}} = u_{\boldsymbol{q}} \hat\gamma_{\boldsymbol{q}} + v_{\boldsymbol{q}} \hat\gamma_{-\boldsymbol{q}}^\dagger$ with $u_{\boldsymbol{q}}^2 - v_{\boldsymbol{q}}^2 = 1$, $u_{\boldsymbol{q}}^2 + v_{\boldsymbol{q}}^2 = (\epsilon_{\boldsymbol{q}} + 2U_1 n_{\mathrm{eff}})/\omega_{\boldsymbol{q}}$, and $2u_{\boldsymbol{q}} v_{\boldsymbol{q}} = -2U_1 n_{\mathrm{eff}}/\omega_{\boldsymbol{q}}$ diagonalizes $\hat H_{\mathrm{Bog}}$ into quasiparticles of dispersion $\omega_{\boldsymbol{q}} = \sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})}$:
+Because this effective hopping amplitude is negative, geometric frustration is lifted for composite $ab$ pairs, inverting the three-band kagome spectrum to open a unique dispersive band minimum at zero center-of-mass momentum $\boldsymbol{\Gamma} = \boldsymbol{0}$ [Fig. S5(b)].
+
+> **FIG. S5. Kagome flat-band frustration and pair-channel frustration lifting along $\boldsymbol{\Gamma}\to\boldsymbol{M}\to\boldsymbol{K}\to\boldsymbol{\Gamma}$.** (a) Kagome three-band single-boson dispersion $\varepsilon_n(\boldsymbol{k})/t$ ($t > 0$), featuring an exact flat lowest band at $\varepsilon_{\mathrm{flat}} = -2t$ across the entire Brillouin zone. (b) Effective composite $ab$-pair dispersion $\varepsilon_{\mathrm{pair}}(\boldsymbol{k})/|t_{\mathrm{pair}}^{\mathrm{eff}}|$ generated by virtual co-hopping $t_{\mathrm{pair}}^{\mathrm{eff}} = -t^2/U_1 < 0$, which inverts the kagome spectrum and opens a unique dispersive minimum at $\boldsymbol{\Gamma} = \boldsymbol{0}$.
+
+To diagnose pair condensation without single-boson condensation, we measure the pair correlation function, pair structure factor, and $\boldsymbol{\Gamma}$-point correlation-length ratio,
 
 $$
-\hat H_{\mathrm{Bog}} = \sum_{\boldsymbol{q} \neq 0} \omega_{\boldsymbol{q}} \hat\gamma_{\boldsymbol{q}}^\dagger \hat\gamma_{\boldsymbol{q}} + E_{\mathrm{uncorr}} + \frac{1}{2}\sum_{\boldsymbol{q} \neq 0} \left(\omega_{\boldsymbol{q}} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}}\right). \tag{S37}
+C_{\mathrm{PSF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \langle \hat a_i^\dagger \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \hat a_{i+\boldsymbol{r}} \rangle, \qquad
+    S_{\mathrm{PSF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle, \qquad
+    R_{\mathrm{PSF}}(\boldsymbol{\Gamma}) = 1 - \frac{S_{\mathrm{PSF}}(\delta\boldsymbol{k})}{S_{\mathrm{PSF}}(\boldsymbol{\Gamma})}. \tag{S24}
 $$
 
-In the strong-coupling droplet regime $U_1 n_{\mathrm{eff}} \gg t \ge \epsilon_{\boldsymbol{q}}$, expanding $\omega_{\boldsymbol{q}}$ for small $\epsilon_{\boldsymbol{q}}/(U_1 n_{\mathrm{eff}})$ gives
+Because $S_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ includes the local $i=j$ contribution, combining $R_{\mathrm{PSF}}(\boldsymbol{\Gamma}) \to 1$ with the long-range real-space pair correlation $C_{\mathrm{PSF}}(L/2)/n^2$ provides a stringent test of macroscopic pair superfluidity. Extrapolating against $1/L$ across system sizes up to $L = 48$ ($6912$ sites) in Fig. S6(a) demonstrates that $C_{\mathrm{PSF}}(L/2)/n^2$ converges to a finite thermodynamic-limit condensate density $\approx 0.28$ with $R_{\mathrm{PSF}}(\boldsymbol{\Gamma}) \to 1$, while single-particle correlation $C_{\mathrm{SF}}(r)/n$ shows only short-range anti-phase correlation ($C_{\mathrm{SF}}(a)/n \approx -0.065$ across opposite vertices of one hexagon from flat-band destructive interference) before vanishing cleanly at $r \ge 2a$ and $r = L/2$ [Fig. 2(d)]. Both at $n = 2$ [Fig. 2(e), where the critical coupling extrapolates to a finite value $U_{1,c} \approx 5\times 10^{-3}$] and at dilute filling $n = 1/18$ [Fig. S6(b)], the pair superfluid phase remains well defined as $L$ increases.
+
+> **FIG. S6. Thermodynamic-limit scaling of kagome pair superfluidity ($t=1$).** (a) Extrapolation against $1/L$ inside the pair superfluid ($U_1=10^{-3}$, $n=20$, $L=12$ to $48$), confirming finite long-range pair order $C_{\mathrm{PSF}}(L/2)/n^2 \to 0.28$ and $R_{\mathrm{PSF}}(\boldsymbol{\Gamma}) \to 1$ alongside vanishing single-particle coherence $C_{\mathrm{SF}}(L/2)/n \to 0$. (b) Finite-size scaling of $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ at dilute filling $n = 1/18$ from $L=12$ to $36$.
+
+From a symmetry perspective, this zero-temperature kagome pair superfluid provides a clean bosonic realization of the order-parameter structure underlying charge-$4e$ superconductivity [118–120, 136–140]. Viewing each flavor boson $\hat a_i, \hat b_i$ as a tightly bound charge-$2e$ Cooper pair in two distinct band, valley, or layer channels, single-boson condensation ($\langle \hat a_i \rangle \neq 0$) corresponds to conventional charge-$2e$ superconductivity, whereas condensation of the inter-flavor composite $\langle \hat a_i \hat b_i \rangle \neq 0$ with $\langle \hat a_i \rangle = \langle \hat b_i \rangle = 0$ breaks $\mathrm{U}(1)_a \times \mathrm{U}(1)_b$ while preserving the local $\mathbb{Z}_2$ gauge-like transformation $(\hat a_i, \hat b_i) \mapsto (-\hat a_i, -\hat b_i)$, yielding half-quantum flux periodicity characteristic of a charge-$4e$ condensate. In electronic pair-density-wave and kagome superconductor platforms such as $\mathrm{CsV_3Sb_5}$ ring devices [118, 119, 137, 139], vestigial charge-$4e$ pairing is commonly sought in intermediate finite-temperature windows where thermal phase fluctuations disorder spatial pair-density modulations before destroying composite quartet coherence. Here, exact ground-state projection demonstrates an intrinsic zero-temperature quantum-interference mechanism: macroscopic degeneracy of the frustrated kagome flat band prevents two-operator single-boson phase locking at $T = 0$, while virtual co-hopping endows four-operator $ab$ pairs with coherent unfrustrated dispersion across thousands of kagome sites.
+
+### IV.B. Flat-band hexagonal collapse and attractive single-site collapse
+
+When $U_1$ increases, the system suppresses bulk relative-density zero-point fluctuations across the lattice by condensing all bosons into a single compact localized eigenstate of the flat band [114, 115]. Around one six-site hexagon ($m = 1, \ldots, 6$), the alternating state $|\psi_{\mathrm{hex}}\rangle = \frac{1}{\sqrt{6}} \sum_{m=1}^{6} (-1)^m |m\rangle$ cancels nearest-neighbor hopping $(+1 - 1)/\sqrt{6} = 0$ onto every exterior triangle [Fig. 2(f)] and satisfies $\hat H_0 |\psi_{\mathrm{hex}}\rangle = -2t |\psi_{\mathrm{hex}}\rangle$. Alongside $\mathrm{IPR} = \sum_{m=1}^6 (1/6)^2 = 1/6$, we measure the normalized nearest-neighbor density correlation
 
 $$
-\frac{1}{2}\left(\sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}}\right)
-    = -U_1 n_{\mathrm{eff}} + \sqrt{U_1 n_{\mathrm{eff}} \epsilon_{\boldsymbol{q}}} - \frac{1}{2}\epsilon_{\boldsymbol{q}} + O\!\left(\frac{\epsilon_{\boldsymbol{q}}^{3/2}}{\sqrt{U_1 n_{\mathrm{eff}}}}\right). \tag{S38}
+C_{\mathrm{NN}} = \frac{1}{N_b^2} \sum_{\langle ij \rangle} \langle \hat n_{a,i} \hat n_{a,j} \rangle, \tag{S25}
 $$
 
-Summing over the $A \sim \xi^2$ modes supported inside the droplet cancels $E_{\mathrm{uncorr}} = U_1 N_{\mathrm{tot}}$ identically and leaves the positive confining zero-point energy
+which likewise takes the exact geometric value $C_{\mathrm{NN}} = 6(1/6)^2 = 1/6$ on a single hexagon, while vanishing ($C_{\mathrm{NN}} \to 0$) if all bosons collapse onto a single site ($\mathrm{IPR} \to 1$). Furthermore, Fourier transforming a six-site hexagon predicts the parameter-free finite-size decay $R_{\mathrm{PSF}}(\boldsymbol{\Gamma}, L) = 2\pi^2/(3L^2) \approx 6.58\,L^{-2}$, matching our QMC data to three significant digits across $L = 6$ to $36$.
+
+Real-space QMC density correlations in Fig. S7(a) directly visualize this six-site localization. Collapse stops rigidly at six sites when $U_2 = 0$ because one hexagon forms the smallest compact eigenstate of the flat band: compressing the bosons further onto a single site raises the kinetic expectation value from $-2t N_{\mathrm{tot}}$ to $0$, creating an extensive kinetic barrier $+2t N_{\mathrm{tot}}$ that overwhelms subextensive fluctuation gains at any macroscopic particle number. As shown in Fig. S7(b), tighter few-site clusters ($C_{\mathrm{NN}} > 1/6$) appear only at very small boson numbers ($N_b \lesssim 40$, disappearing at fixed filling as $L \to \infty$) before locking onto the flat $C_{\mathrm{NN}} = 1/6$ hexagonal plateau across nearly three orders of magnitude in filling.
+
+> **FIG. S7. Real-space structure and six-site plateau of kagome hexagonal collapse ($t=1$).** (a) Real-space 2D density correlation $\langle \hat n_{a,0}\hat n_{a,\boldsymbol{r}}\rangle$ in hexagonal collapse ($L=12$, $n=2$, $U_1=10$), illuminating the compact six-site hexagons sharing $\boldsymbol{r}=0$. (b) Nearest-neighbor correlation $C_{\mathrm{NN}}$ versus filling $n$ at $L=12$ ($U_1=1, 10,$ and $100$), showing small-$N_b$ clustering relaxing onto the flat $C_{\mathrm{NN}} = 1/6$ hexagonal plateau (dashed line) across nearly three orders of magnitude in density.
+
+Finally, turning on total-density attraction $U_2 < 0$ lowers the single-site interaction energy by $-\frac{5}{6}|U_2| N_{\mathrm{tot}}^2$ relative to a six-site hexagon, overcoming the $+2t N_{\mathrm{tot}}$ kinetic barrier once $|U_2| N_{\mathrm{tot}} \gtrsim \frac{12}{5}t$. Attractive $U_2$ thus narrows the pair-superfluid regime [Fig. S8(a)] and drives a sharp transition from hexagonal collapse ($\mathrm{IPR} = C_{\mathrm{NN}} = 1/6$) to single-site collapse ($\mathrm{IPR} \to 1$, $C_{\mathrm{NN}} \to 0$) [Fig. S8(b)].
+
+> **FIG. S8. Transition from kagome hexagonal collapse to single-site collapse under total-density attraction ($t=1$).** (a) Shift of the pair-superfluid boundary $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ at $n=2$ ($L=12$) under attractive $U_2/U_1$. (b) Cut along $U_1 = 0.1$ at $n=2$ ($L=12$) tracking $\mathrm{IPR}$ and $C_{\mathrm{NN}}$ from hexagonal collapse ($1/6$) to single-site collapse ($\mathrm{IPR} \to 1$, $C_{\mathrm{NN}} \to 0$).
+
+---
+
+## V. Representative Frustrated Quantum Models Unlocked by BPQMC
+
+Theorem 1 applies far beyond the onsite two-flavor Bose-Hubbard Hamiltonian of Eq. (4). Before turning to specific open problems, it is instructive to see why fixed-particle-number BPQMC simultaneously breaks through two distinct barriers that block conventional world-line/stochastic-series-expansion (SSE) QMC on one side and finite-temperature grand-canonical BAFQMC on the other:
+
+1. *Overcoming local-loop phase frustration:* World-line and SSE algorithms decompose the partition function into classical space-time trajectories of individual bosons in the local site basis. Whenever a boson traverses a closed lattice loop carrying an odd number of positive hopping bonds ($t > 0$), a synthetic magnetic flux ($e^{\mathrm{i}\theta_{ij}}$), an antiferromagnetic exchange loop ($J_{\mathrm{ex}} > 0$), or a positive four-site ring-exchange amplitude ($J_{\mathrm{ring}} > 0$), individual trajectories pick up negative or complex phase factors and trigger an exponential sign problem. Auxiliary-field QMC integrates out all bosonic trajectories globally at fixed auxiliary field $\phi$, replacing local path weights with a single global overlap protected by antiunitary time-reversal symmetry $\Theta^2 = +I$.
+2. *Overcoming grand-canonical Bose-pole divergences:* Finite-temperature grand-canonical BAFQMC sums over all particle numbers $0, 1, 2, \ldots, \infty$ to obtain the inverse determinant $[\det(I - \mathcal{B}(\beta,0))]^{-1}$, which converges only if every eigenvalue of $\mathcal{B}(\beta,0)$ stays strictly inside the unit circle ($\rho(\mathcal{B}) < 1$) for *every* auxiliary-field configuration $\phi \in (-\infty, +\infty)$ [96]. This bound forces the chemical potential below the noninteracting band bottom ($\mu < \varepsilon_{\min}$, excluding dense zero-temperature phases) and forbids any interaction channel decoupled by an unbounded real auxiliary field, because large field excursions push eigenvalues of $\mathcal{B}$ across unity and hit Bose-pole singularities $\det(I - \mathcal{B}) = 0$. Working directly at fixed particle number $N_{\mathrm{tot}}$ eliminates the infinite occupation sum altogether: configuration weights in BPQMC are finite-degree polynomials $[P^\dagger \mathcal{B}(2\theta,0)P]^{N_b}$ or $\operatorname{per}[P^\dagger \mathcal{B}(2\theta,0)P]$ free of denominator poles, so Gaussian auxiliary-field integrals converge unconditionally at any boson density.
+
+This pole-free convergence gives BPQMC a transparent building-block recipe for sign-problem-free interactions. Let $\Theta$ ($\Theta^2 = +I$) be an antiunitary time-reversal symmetry of the one-body Hamiltonian $\hat H_0$. Any Hermitian one-body operator decomposes into $\Theta$-odd components ($\Theta \hat O_- \Theta^{-1} = -\hat O_-$) and $\Theta$-even components ($\Theta \hat O_+ \Theta^{-1} = +\hat O_+$). Consider any interaction built from repulsive squares of $\Theta$-odd operators and attractive squares of $\Theta$-even operators:
 
 $$
-E_{\mathrm{fluct}}(\xi) \sim \xi^2 \sqrt{t U_1 n_{\mathrm{eff}}} \sim \xi^2 \sqrt{t U_1 \frac{N_{\mathrm{tot}}}{\xi^2}} = \sqrt{t U_1 N_{\mathrm{tot}}}\,\xi. \tag{S39}
+\hat H_{\mathrm{int}} = \sum_{\gamma} \lambda_{-,\gamma} \hat O_{-,\gamma}^2 - \sum_{\eta} \lambda_{+,\eta} \hat O_{+,\eta}^2
+    \qquad (\lambda_{-,\gamma} \ge 0,\; \lambda_{+,\eta} \ge 0). \tag{S26}
 $$
 
-Balancing this linear confinement cost against the kinetic localization energy $E_{\mathrm{kin}}(\xi) \sim t N_{\mathrm{tot}}/\xi^2$ of the condensate envelope, $\frac{\mathrm{d}}{\mathrm{d}\xi}\left( c_2 t N_{\mathrm{tot}}/\xi^2 + c_1 \sqrt{t U_1 N_{\mathrm{tot}}}\,\xi \right) = 0$, produces the compressible power-law scaling of Eq. (5):
+Applying the Gaussian Hubbard-Stratonovich identity decouples the repulsive $\Theta$-odd squares into imaginary slice exponents $\mathrm{i}\sqrt{2\Delta\tau\lambda_{-,\gamma}}\,\phi_{-,\gamma}\hat O_{-,\gamma}$ and the attractive $\Theta$-even squares into real slice exponents $\sqrt{2\Delta\tau\lambda_{+,\eta}}\,\phi_{+,\eta}\hat O_{+,\eta}$, with real Gaussian fields $\phi_{\pm} \in (-\infty, +\infty)$. Because $\Theta$ is antiunitary, it conjugates $\mathrm{i} \mapsto -\mathrm{i}$ while flipping $\hat O_{-,\gamma} \mapsto -\hat O_{-,\gamma}$, so the two minus signs cancel:
 
 $$
-\xi \sim \left(\frac{t}{U_1}\right)^{1/6} N_{\mathrm{tot}}^{1/6}, \qquad
-    \mathrm{IPR} = \xi^{-2} \sim \left(\frac{U_1}{t}\right)^{1/3} N_{\mathrm{tot}}^{-1/3}, \qquad
-    n_{\mathrm{eff}} = \frac{N_{\mathrm{tot}}}{\xi^2} \sim \left(\frac{U_1}{t}\right)^{1/3} N_{\mathrm{tot}}^{2/3}. \tag{S40}
+\Theta \left(\mathrm{i}\phi_{-,\gamma}\hat O_{-,\gamma}\right) \Theta^{-1} = (-\mathrm{i})\phi_{-,\gamma}(-\hat O_{-,\gamma}) = +\mathrm{i}\phi_{-,\gamma}\hat O_{-,\gamma}, \qquad
+    \Theta \left(\phi_{+,\eta}\hat O_{+,\eta}\right) \Theta^{-1} = +\phi_{+,\eta}\hat O_{+,\eta}. \tag{S27}
 $$
 
-> **FIG. S2. Extended triangular-lattice droplet scaling and collapse diagnostics ($t=1$).** (a) Lattice-size independence of the droplet extent $\xi$ versus $N_{\mathrm{tot}}$, comparing $L=30$ (open symbols) with $L=60$ (filled symbols) at $U_1=5, 10$ against the $N_{\mathrm{tot}}^{1/6}$ Bogoliubov slope (dashed line). (b) Rescaled effective internal density $n_{\mathrm{eff}}(U_1/t)^{-1/3}$ versus $N_{\mathrm{tot}}$ across $L \in \{18,\ldots,60\}$ and $U_1 \in \{5,10,50,100\}$, confirming compressible $N_{\mathrm{tot}}^{2/3}$ scaling (dashed line). (c) Finite-size crossover of $R_{\mathrm{SF}}(\boldsymbol{K})$ at $n=2$ ($2\theta=512$, $\Delta\tau=0.05$, $L=12\text{--}48$). (d) Droplet extent $\xi$ versus $N_{\mathrm{tot}}$ at $U_2 = -10^{-3} U_1$ ($L=18$), showing compression into Single-Site Collapse ($\xi \to 1$) above a critical particle number.
+Every slice therefore commutes with $\Theta$ ($\Theta^2 = +I$) and satisfies Theorem 1 at arbitrary particle number.
 
-Figure S2(a) demonstrates that for fixed $N_{\mathrm{tot}}$ and $U_1$ the droplet extent $\xi$ collapses identically between $L=30$ and $L=60$ ($\xi \ll L$), confirming a genuinely self-bound state independent of ambient lattice size, while Fig. S2(b) confirms the $n_{\mathrm{eff}} \propto N_{\mathrm{tot}}^{2/3}$ compressibility across $L \in \{18,\ldots,60\}$ and $U_1 \in \{5,10,50,100\}$. Fitting $\ln\xi = c + \alpha\ln N_{\mathrm{tot}} - \beta\ln U_1$ across converged droplet data ($\xi < 0.45L$, $N_{\mathrm{tot}} \in [10^3, 10^5]$) yields $\alpha = 0.169(2)$ ($\mathrm{IPR} \sim N_{\mathrm{tot}}^{-0.338(5)}$) at $U_1 = 50$ ($\Delta\tau = 0.001$), $\alpha = 0.178(3)$ at $U_1 = 5$, $\alpha = 0.179(4)$ at $U_1 = 10$, $\alpha = 0.181(12)$ at $U_1 = 100$, a joint multi-$U_1$ fit $\alpha = 0.178(4)$ and $\beta = 0.158(4)$, and an $L=21$ ($\Delta\tau = 0.005$, $U_1 \ge 20$) fit $\alpha = 0.169(6)$ and $\beta = 0.196(7)$, all clustering around the analytical $1/6$ scaling exponents.
+An immediately useful identity follows for two-component (or two-layer) bosonic systems where $\Theta = \sigma_x \mathcal{K}$ exchanges sectors $a$ and $b$. Pairing any Hermitian one-body operator $\hat O_a$ on sector $a$ with its time-reversal image $\hat O_b = \Theta \hat O_a \Theta^{-1}$ on sector $b$ forms a $\Theta$-odd difference $\hat O_a - \hat O_b$ and a $\Theta$-even sum $\hat O_a + \hat O_b$. Subtracting the two squares cancels the intra-sector self-squares $\hat O_a^2$ and $\hat O_b^2$ line by line:
 
-This energy balance also clarifies the finite-size crossover between the Uniform SF and Superfluid Droplet regimes. Substituting $\xi \sim (t/U_1)^{1/6} N_{\mathrm{tot}}^{1/6}$ into $E_{\mathrm{kin}} + E_{\mathrm{fluct}}$ gives an excess droplet energy above $-3t N_{\mathrm{tot}}$ scaling as $E_{\mathrm{drop}} \sim (t U_1)^{1/3} N_{\mathrm{tot}}^{2/3}$, whereas a weak-coupling uniform SF ($U_1 n \ll t$) carries bare interaction cost $E_{\mathrm{SF}} \sim U_1 N_{\mathrm{tot}}$ (and in the strong-coupling uniform limit $U_1 n \gg t$, zero-point cost $L^2 \sqrt{t U_1 n} = L \sqrt{t U_1 N_{\mathrm{tot}}} > E_{\mathrm{drop}}$ whenever $\xi < L$). Comparing $E_{\mathrm{drop}}$ with $E_{\mathrm{SF}}$ and enforcing the self-bound condition $\xi \ll L$ shows that droplet formation becomes energetically favorable above $U_1 / t \sim \max(N_{\mathrm{tot}}^{-1/2},\, N_{\mathrm{tot}}/L^6)$ on a finite lattice of linear size $L$. At fixed density $n = N_{\mathrm{tot}}/L^2$, the crossover scale $U_{1,c}(L) \propto L^{-1}$ decreases systematically as system size grows, explaining the downward shift of $R_{\mathrm{SF}}(\boldsymbol{K})$ in Fig. S2(c) ($L = 12\text{--}48$) and leaving open whether a finite critical $U_{1,c} > 0$ survives or vanishes in the asymptotic $L \to \infty$ limit. Adding weak attractive $U_2 = -10^{-3} U_1$ drives droplets into single-site collapse ($\xi \to 1$) once $|U_2|N_{\mathrm{tot}}$ overcomes the kinetic scale [Fig. S2(d)].
+$$
+\frac{g}{4}\left(\hat O_a - \hat O_b\right)^2 - \frac{g}{4}\left(\hat O_a + \hat O_b\right)^2
+    = \frac{g}{4}\left(\hat O_a^2 - 2\hat O_a\hat O_b + \hat O_b^2\right) - \frac{g}{4}\left(\hat O_a^2 + 2\hat O_a\hat O_b + \hat O_b^2\right)
+    = -\,g\,\hat O_a \hat O_b
+    \qquad (g > 0). \tag{S28}
+$$
 
-### V.B. Kagome flat-band collapse and extended finite-size diagnostics
+Below we show how Eqs. (S26) and (S28) open first-principles zero-temperature access to five long-debated classes of frustrated quantum matter.
 
-On the kagome lattice with $t > 0$, diagonalizing the three-sublattice hopping matrix yields two dispersive bands above a strictly dispersionless lowest band at $\varepsilon_{\min} = -2t$ [114]. A normalized compact localized eigenstate (CLS) occupying the six perimeter sites of one hexagon with alternating amplitudes $\psi_m = (-1)^m / \sqrt{6}$ ($m = 1,\ldots,6$) cancels hopping onto every exterior triangle identically, satisfying $\hat H_0 |\psi_{\mathrm{hex}}\rangle = -2t |\psi_{\mathrm{hex}}\rangle$ with $\mathrm{IPR} = 1/6$ and $C_{\mathrm{NN}} = 1/6$. Condensing all $N_{\mathrm{tot}}$ bosons into one six-site CLS minimizes kinetic energy while concentrating density onto six sites to suppress relative-density fluctuations, stabilizing hexagonal collapse above weak-coupling PSF.
+### V.A. Plaquette ring-exchange models and the two-dimensional Bose-metal controversy
 
-> **FIG. S3. Extended kagome-lattice finite-size, finite-$N_b$, and $U_2$ diagnostics ($t=1$).** (a) Dilute filling $n = 1/18$ finite-size crossover of $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ for $L=6\text{--}36$. (b) Nearest-neighbor correlation $C_{\mathrm{NN}}$ versus filling $n$ at $L=12$ for $U_1 \in \{1,10,100,1000\}$, illustrating the small-$N_b$ cluster peak ($C_{\mathrm{NN}} > 1/6$) relaxing onto the $C_{\mathrm{NN}} = 1/6$ hexagonal CLS plateau (dashed line) before entering the high-$n$ sampling-stiffness regime. (c) Downward shift of the PSF boundary $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ at $n=2$ ($L=12$) with increasing attractive $|U_2|/U_1$. (d) Cut along $U_1 = 0.1$ at $n=2$ ($L=12$) tracking $\mathrm{IPR}$ and $C_{\mathrm{NN}}$ from Hexagonal Collapse ($1/6$) to Single-Site Collapse ($\mathrm{IPR} \to 1$, $C_{\mathrm{NN}} \to 0$).
+One of the deepest unsettled questions in quantum many-body physics is whether strongly interacting bosons in two or higher dimensions can evade both Bose-Einstein condensation and crystalline Mott localization down to $T = 0$, forming a compressible, gapless “Bose metal” despite having no Pauli exclusion principle [141, 142]. Inspired by anomalous metallic regimes in thin-film superconductors and frustrated quantum magnets, Paramekanti, Balents, and Fisher [141] and Motrunich and Fisher [142] proposed the two-dimensional exciton Bose liquid (and $d$-wave Bose liquid), in which four-site plaquette ring exchange suppresses single-boson condensation while preserving gapless collective excitations along extended one-dimensional “Bose surfaces” in momentum space [Fig. S9(b)]. For over two decades, whether such a two-dimensional Bose metal truly survives as a stable zero-temperature phase—or inevitably gives way in the thermodynamic limit to subtle valence-bond-solid, pair-superfluid, or phase-separated order—has remained fiercely debated. Settling this controversy requires unbiased simulations on large isotropic $L \times L$ lattices, yet positive-sign plaquette ring exchange ($J_{\mathrm{ring}} > 0$) inflicts a severe sign problem on world-line and SSE QMC, gapless Bose surfaces violate area-law entanglement ($S_{\mathrm{ent}} \propto L\ln L$) and overwhelm two-dimensional tensor networks, and real-field bond decouplings diverge at Bose poles in grand-canonical BAFQMC.
 
-Figure S3 summarizes the extended kagome diagnostics supporting Figs. 2 and 3. Even at dilute filling $n = 1/18$ [Fig. S3(a)], $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ sharpens cleanly with increasing $L = 6\text{--}36$ from PSF to Hexagonal Collapse. Across filling $n$ at $L=12$ [Fig. S3(b)], small particle numbers ($N_b \lesssim 27\text{--}36$) temporarily favor tighter few-site clustering ($C_{\mathrm{NN}} > 1/6$) before locking squarely onto the $C_{\mathrm{NN}} = 1/6$ CLS plateau over nearly three decades in filling. The drop at $n \ge 10^3, U_1 \ge 10$ reflects slow relaxation from the uniform trial state under fixed-step local updates ($\tau_{\mathrm{int}} \sim 10^3\text{--}10^4$), whereas at moderate $U_1 \le 1$ finite-size scans up to $L=48$ confirm genuine high-$n$ PSF [Fig. 2(e) inset]. Turning on attractive $U_2 < 0$ shifts the PSF boundary downward [Fig. S3(c)] and drives Hexagonal Collapse into Single-Site Collapse ($\mathrm{IPR} \to 1$, $C_{\mathrm{NN}} \to 0$) [Fig. S3(d)].
+> **FIG. S9. Plaquette ring exchange and two-dimensional Bose-metal Bose surfaces.** (a) Elementary square plaquette $\square = (1,2,3,4)$, where opposite-flavor bosons on corners $(2,3)$ hop concertedly around the plaquette onto $(1,4)$ with frustrated positive amplitude $+J_{\mathrm{ring}} > 0$, decoupled via partner bond operators on opposite edges $(12)$ and $(34)$ (shaded bars). (b) First Brillouin zone $(k_x a, k_y a)$ showing the gapless $d$-wave Bose-surface lines $k_x = 0$ and $k_y = 0$ (red) of an exciton Bose liquid.
+
+BPQMC resolves this impasse cleanly. Consider the two-flavor square-lattice ring-exchange Hamiltonian [Fig. S9(a)],
+
+$$
+\hat H_{\mathrm{ring}}
+    = t \sum_{\langle ij \rangle} \left(\hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\right)
+    + J_{\mathrm{ring}} \sum_{\square} \left(\hat a_1^\dagger \hat b_4^\dagger \hat a_2 \hat b_3 + \hat a_3^\dagger \hat b_2^\dagger \hat a_4 \hat b_1 + \mathrm{h.c.}\right)
+    - J_{\mathrm{ring}} \sum_{\square} \sum_{e \subset \square} \left(\hat a_{e_1}^\dagger \hat b_{e_1}^\dagger \hat a_{e_2} \hat b_{e_2} + \mathrm{h.c.}\right), \tag{S29}
+$$
+
+supplemented by any onsite density interaction from Eq. (4). On each bond $(ij)$, define the Hermitian bond-hopping and bond-current operators for flavor $\sigma \in \{a,b\}$,
+
+$$
+\hat K_{\sigma,ij} = \hat\psi_{\sigma,i}^\dagger \hat\psi_{\sigma,j} + \hat\psi_{\sigma,j}^\dagger \hat\psi_{\sigma,i}, \qquad
+    \hat J_{\sigma,ij} = \mathrm{i}\left(\hat\psi_{\sigma,i}^\dagger \hat\psi_{\sigma,j} - \hat\psi_{\sigma,j}^\dagger \hat\psi_{\sigma,i}\right), \tag{S30}
+$$
+
+which transform under $\Theta = \sigma_x \mathcal{K}$ as $\Theta \hat K_{a,ij}\Theta^{-1} = +\hat K_{b,ij}$ and $\Theta \hat J_{a,ij}\Theta^{-1} = -\hat J_{b,ij}$. On opposite bonds $(12)$ and $(34)$ of a plaquette, pairing $\hat O_a^{(1)} = \hat J_{a,12} + \hat J_{a,34}$ with $\hat O_b^{(1)} = -\hat J_{b,12} - \hat J_{b,34}$ and $\hat O_a^{(2)} = \hat K_{a,12} - \hat K_{a,34}$ with $\hat O_b^{(2)} = \hat K_{b,12} - \hat K_{b,34}$ in Eq. (S28) ($g = J_{\mathrm{ring}}/2 > 0$) expresses each plaquette term as two $\Theta$-odd repulsive squares minus two $\Theta$-even attractive squares:
+
+$$
+\begin{aligned}
+    \hat H_{\square}^{(12,34)} ={}& \frac{J_{\mathrm{ring}}}{8}\Bigl[\bigl(\hat J_{a,12}+\hat J_{a,34}+\hat J_{b,12}+\hat J_{b,34}\bigr)^2 + \bigl(\hat K_{a,12}-\hat K_{a,34}-\hat K_{b,12}+\hat K_{b,34}\bigr)^2\Bigr] \\
+    &- \frac{J_{\mathrm{ring}}}{8}\Bigl[\bigl(\hat J_{a,12}+\hat J_{a,34}-\hat J_{b,12}-\hat J_{b,34}\bigr)^2 + \bigl(\hat K_{a,12}-\hat K_{a,34}+\hat K_{b,12}-\hat K_{b,34}\bigr)^2\Bigr] \\
+    ={}& J_{\mathrm{ring}}\left(\hat a_1^\dagger \hat b_4^\dagger \hat a_2 \hat b_3 + \hat a_3^\dagger \hat b_2^\dagger \hat a_4 \hat b_1 + \mathrm{h.c.}\right)
+    - J_{\mathrm{ring}} \sum_{e \in \{(12),(34)\}} \left(\hat a_{e_1}^\dagger \hat b_{e_1}^\dagger \hat a_{e_2} \hat b_{e_2} + \mathrm{h.c.}\right).
+\end{aligned} \tag{S31}
+$$
+
+Adding the $90^\circ$-rotated partner $\hat H_{\square}^{(23,41)}$ restores full square-lattice symmetry while keeping every auxiliary-field slice strictly invariant under $\Theta = \sigma_x \mathcal{K}$ ($\Theta^2 = +I$), turning two-dimensional ring-exchange Bose-metal candidates into scalable, sign-problem-free ground-state simulations.
+
+### V.B. Symmetry-protected bosonic integer quantum Hall matter and spin-orbit-coupled topological transitions
+
+In electronic systems, band topology alone suffices to produce integer quantum Hall plateaus; for bosons, where noninteracting particles trivially condense at the bottom of the lowest band, stabilizing a bosonic integer quantum Hall phase—the archetype of an interacting symmetry-protected topological phase with quantized Hall conductance $\sigma_{xy} = 2$ and counter-propagating charged and neutral edge currents without intrinsic fractionalization [143, 144]—requires strong interactions intertwined with magnetic flux [Fig. S10(b)]. Closely related gauge-frustrated regimes are actively explored in optical flux lattices and Raman spin-orbit-coupled Bose gases [22, 23, 25, 146, 152], where the nature of bulk quantum phase transitions between superfluids, stripe supersolids, and topological Hall insulators remains intensely debated. Yet every standard large-scale method faces a severe bottleneck: complex Peierls phases $e^{\pm\mathrm{i}\theta_{ij}}$ assign oscillating Aharonov-Bohm phases to closed world-line loops and break local-basis QMC, narrow DMRG cylinders suffer strong aspect-ratio finite-size bias near two-dimensional bulk plateau transitions, and grand-canonical BAFQMC is confined below the single-particle band bottom ($\mu < \varepsilon_{\min}$), unable to reach the dense integer lattice filling ($\nu = 1$ per component) where incompressible topological plateaus form at $T = 0$.
+
+> **FIG. S10. Time-reversal-symmetric opposite-flux lattices and bosonic integer quantum Hall edge structure.** (a) Two bosonic components experiencing opposite synthetic magnetic fluxes $+\Phi$ and $-\Phi$ ($t_{ij}e^{\pm\mathrm{i}\theta_{ij}}$) coupled by inter-component Raman spin-flip tunneling $w_{ij}$. (b) At dense integer lattice filling ($\nu = 1$ per component), strong interactions stabilize a bosonic integer quantum Hall bulk ($\sigma_{xy}=2$) hosting counter-propagating downstream charged edge modes ($\hat\rho_a + \hat\rho_b$, solid blue) and upstream neutral edge modes ($\hat\rho_a - \hat\rho_b$, dashed red).
+
+In BPQMC, consider two bosonic components subject to opposite synthetic magnetic fluxes together with symmetric Raman spin-flip tunneling [Fig. S10(a)]:
+
+$$
+\hat H_{\mathrm{SOC}}
+    = \sum_{i,j} t_{ij}\left(e^{+\mathrm{i}\theta_{ij}} \hat a_i^\dagger \hat a_j + e^{-\mathrm{i}\theta_{ij}} \hat b_i^\dagger \hat b_j\right)
+    + \sum_{i,j} \left(w_{ij} \hat a_i^\dagger \hat b_j + w_{ij}^* \hat b_i^\dagger \hat a_j\right), \tag{S32}
+$$
+
+with real symmetric hopping $t_{ij} = t_{ji}$, arbitrary lattice gauge phases $\theta_{ij} = -\theta_{ji}$ (such as opposite Hofstadter fluxes or Haldane loop phases), and complex symmetric spin-flip amplitudes $w_{ij} = w_{ji} \in \mathbb{C}$. Under $\Theta = \sigma_x \mathcal{K}$, flavor exchange and complex conjugation swap $e^{+\mathrm{i}\theta_{ij}}\hat a_i^\dagger \hat a_j \leftrightarrow e^{-\mathrm{i}\theta_{ij}}\hat b_i^\dagger \hat b_j$ and map $w_{ij}\hat a_i^\dagger \hat b_j \mapsto w_{ij}^*\hat b_i^\dagger \hat a_j = w_{ji}^*\hat b_i^\dagger \hat a_j$, leaving $\hat H_{\mathrm{SOC}}$ strictly $\Theta$-invariant ($\Theta^2 = +I$). Coupled to any interaction of the form (S26), BPQMC projects directly at exact integer filling $\nu = 1$ per component on large two-dimensional tori at $O(N_\tau N^2)$ sweep cost, opening first-principles access to bulk bosonic quantum Hall transitions, counter-propagating edge correlations, and spin-orbit-coupled supersolid criticality [25, 143, 152].
+
+### V.C. Long-range dipolar atomic bilayers and moir\'e excitonic condensates
+
+Two experimental revolutions—sub-50-nm-separated dysprosium atomic bilayers with anti-aligned magnetic dipoles [26, 32, 153] and semiconductor or transition-metal-dichalcogenide moir\'e bilayers hosting long-lived interlayer excitons [151]—have brought long-range interacting bosonic bilayers to the forefront of quantum simulation and condensed-matter physics. Across both communities, a major open controversy centers on how frustrated triangular, honeycomb, or moir\'e lattice geometry interplays with competing intralayer $1/r^3$ (or $1/r$) repulsion and interlayer attraction at $T = 0$: does interlayer binding melt Wigner or dipolar crystals directly into a pair superfluid, stabilize an exotic paired supersolid combining crystalline modulation with quartet/excitonic coherence, or nucleate self-bound multilayer quantum droplets? Mean-field Gross-Pitaevskii theory misses non-condensed pair order and strong lattice quantum fluctuations, frustrated moir\'e/triangular hopping ($t > 0$ or valley-flux hopping) blocks worm and world-line QMC, and long-range interactions generate dense long-distance entanglement that limits two-dimensional tensor networks.
+
+> **FIG. S11. Long-range dipolar and moir\'e excitonic bilayer geometry.** Two parallel two-dimensional lattice layers separated by sub-50-nm distance $d$ with anti-aligned dipole moments (or opposite layer charges), combining intralayer repulsion $+V_{\mathrm{intra}}(r) > 0$ within each layer with interlayer attraction $-V_{\mathrm{inter}}(r) < 0$ across layers.
+
+Starting directly from the microscopic experimental bilayer Hamiltonian sketched in Fig. S11,
+
+$$
+\hat H_{\mathrm{bilayer}}
+    = t \sum_{\langle ij \rangle} \left(\hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\right)
+    + \frac{1}{2}\sum_{i,j} V_{\mathrm{intra},ij}\left(\hat n_{a,i}\hat n_{a,j} + \hat n_{b,i}\hat n_{b,j}\right)
+    - \sum_{i,j} V_{\mathrm{inter},ij}\,\hat n_{a,i}\hat n_{b,j}, \tag{S33}
+$$
+
+rewriting the layer densities in terms of relative ($\hat n_{a,i} - \hat n_{b,i}$) and total ($\hat n_{a,i} + \hat n_{b,i}$) channels transforms the interaction identically into
+
+$$
+\hat H_{\mathrm{LR}}
+    = \frac{1}{2}\sum_{i,j} V^{(-)}_{ij}\left(\hat n_{a,i} - \hat n_{b,i}\right)\left(\hat n_{a,j} - \hat n_{b,j}\right)
+    - \frac{1}{2}\sum_{i,j} V^{(+)}_{ij}\left(\hat n_{a,i} + \hat n_{b,i}\right)\left(\hat n_{a,j} + \hat n_{b,j}\right), \tag{S34}
+$$
+
+with $V^{(-)}_{ij} = \frac{1}{2}(V_{\mathrm{intra},ij} + V_{\mathrm{inter},ij})$ and $V^{(+)}_{ij} = \frac{1}{2}(V_{\mathrm{inter},ij} - V_{\mathrm{intra},ij})$. Whenever the Fourier components satisfy $V^{(-)}(\boldsymbol{q}) \ge 0$ and $V^{(+)}(\boldsymbol{q}) \ge 0$ across the Brillouin zone—including the opposite-dipole $1/r^3$ and opposite-charge $1/r$ symmetry regime $V_{\mathrm{inter}}(\boldsymbol{q}) \ge V_{\mathrm{intra}}(\boldsymbol{q}) \ge 0$—diagonalizing the interaction kernels in momentum space places Eq. (S34) directly into the sign-problem-free cone (S26) on arbitrary frustrated lattices and at arbitrary layer filling.
+
+### V.D. Correlated pair hopping and frustrated antiferromagnetic pseudospin XY magnets
+
+When two-component bosons populate non-bipartite triangular or kagome lattices, off-diagonal inter-component pseudospin exchange $+J_{\mathrm{ex}}(\hat S_i^+ \hat S_j^- + \hat S_i^- \hat S_j^+)$ ($\hat S_i^+ \equiv \hat a_i^\dagger \hat b_i$, $J_{\mathrm{ex}} > 0$) competes directly with coherent pair co-hopping $-J_{\mathrm{pair}}(\hat a_i^\dagger \hat b_i^\dagger \hat a_j \hat b_j + \mathrm{h.c.})$ [Fig. S12]. Whether geometric frustration in this coupled pseudospin-superfluid arena stabilizes $120^\circ$ chiral pseudospin order, vestigial nematic/chiral states, or unconventional continuous superfluid-to-pair-superfluid transitions is a longstanding theoretical question, yet antiferromagnetic XY exchange $J_{\mathrm{ex}} > 0$ violates the Marshall sign rule around every three-site triangular loop [$(-J_{\mathrm{ex}})^3 < 0$] and causes an immediate sign problem in world-line and SSE QMC.
+
+> **FIG. S12. Correlated off-diagonal bond interactions on non-bipartite triangular plaquettes.** (a) Coherent bond pair co-hopping $-J_{\mathrm{pair}}(\hat a_i^\dagger \hat b_i^\dagger \hat a_j \hat b_j + \mathrm{h.c.})$ moving local $ab$ pairs across bonds. (b) Frustrated antiferromagnetic inter-flavor pseudospin XY exchange $+J_{\mathrm{ex}}(\hat S_i^+ \hat S_j^- + \hat S_i^- \hat S_j^+)$ ($J_{\mathrm{ex}} > 0$), which frustrates closed three-site loops.
+
+Using the bond hopping $\hat K_{\sigma,ij}$ ($\Theta \hat K_{a,ij}\Theta^{-1} = +\hat K_{b,ij}$) and bond current $\hat J_{\sigma,ij}$ ($\Theta \hat J_{a,ij}\Theta^{-1} = -\hat J_{b,ij}$) of Eq. (S30), the partner identity (S28) makes both $+g\,\hat J_{a,ij}\hat J_{b,ij}$ ($g \ge 0$) and $-g'\,\hat K_{a,ij}\hat K_{b,ij}$ ($g' \ge 0$) independently sign-problem-free:
+
+$$
+\begin{aligned}
+    \hat H_{\mathrm{bond},ij}
+    ={}& \frac{g}{4}\Bigl[\bigl(\hat J_{a,ij}+\hat J_{b,ij}\bigr)^2 - \bigl(\hat J_{a,ij}-\hat J_{b,ij}\bigr)^2\Bigr]
+       + \frac{g'}{4}\Bigl[\bigl(\hat K_{a,ij}-\hat K_{b,ij}\bigr)^2 - \bigl(\hat K_{a,ij}+\hat K_{b,ij}\bigr)^2\Bigr] \\
+    ={}& (g - g')\left(\hat S_i^+ \hat S_j^- + \hat S_i^- \hat S_j^+\right)
+       - (g + g')\left(\hat a_i^\dagger \hat b_i^\dagger \hat a_j \hat b_j + \mathrm{h.c.}\right)
+       \qquad (g \ge 0,\; g' \ge 0).
+\end{aligned} \tag{S35}
+$$
+
+Setting $g = g' = J_{\mathrm{pair}}/2 > 0$ yields pure pair co-hopping $-J_{\mathrm{pair}}(\hat a_i^\dagger \hat b_i^\dagger \hat a_j \hat b_j + \mathrm{h.c.})$, whereas choosing $g > g' \ge 0$ (for instance $g = J_{\mathrm{ex}} > 0, g' = 0$) realizes frustrated antiferromagnetic pseudospin XY exchange $+J_{\mathrm{ex}}(\hat S_i^+ \hat S_j^- + \hat S_i^- \hat S_j^+)$ accompanied by unfrustrated pair hopping on arbitrary triangular, kagome, or three-dimensional non-bipartite lattices, combinable with antiferromagnetic Ising relative-density repulsion $+J_z (\hat n_{a,i}-\hat n_{b,i})(\hat n_{a,j}-\hat n_{b,j})$ ($J_z \ge 0$) from Eq. (S34).
+
+### V.E. Three-dimensional frustrated pyrochlore and hyperkagome flat-band matter
+
+Extending geometric flat-band frustration from two dimensions into three spatial dimensions—onto the corner-sharing tetrahedra of the pyrochlore lattice ($N = 4L^3$) and corner-sharing triangles of the hyperkagome lattice ($N = 12L^3$)—exposes one of the starkest computational blind spots in modern many-body physics [114, 150]. Under frustrated hopping $t > 0$, destructive interference across three-dimensional tetrahedral networks flattens the lowest single-boson band across the entire three-dimensional Brillouin zone, supporting six-site compact localized eigenstates around puckered or planar hexagonal loops where outward hopping cancels onto both in-plane vertices and out-of-plane three-dimensional tetrahedral apices [Fig. S13]. Whether quantum fluctuations and virtual pair co-hopping in three dimensions stabilize a three-dimensional flat-band pair superfluid, trigger kinetically arrested six-site tetrahedral-ring collapse, or produce unconventional three-dimensional flat-band quantum criticality remains virtually unexplored by unbiased numerics: area-law entanglement in three dimensions grows as $S_{\mathrm{ent}} \propto L^2$ (forcing tensor-network bond dimensions to scale exponentially as $e^{c L^2}$), exact diagonalization barely reaches a single $2\times 2\times 2$ pyrochlore supercell ($32$ sites), and world-line/SSE QMC fails on every triangular face of every tetrahedron.
+
+> **FIG. S13. Three-dimensional pyrochlore flat-band frustration and compact localized hexagonal ring.** Six alternating upward- and downward-pointing corner-sharing regular tetrahedra of the three-dimensional pyrochlore lattice ($t > 0$) surround an alternating $(+,-,+,-,+,-)$ six-site flat-band state ($\varepsilon_{\mathrm{flat}} = -2t$), whose outward hopping amplitudes cancel $(+1)+(-1)=0$ onto every shared in-plane and out-of-plane tetrahedral vertex (open circles).
+
+Because Theorem 1 holds in any spatial dimension and condensate closure carries zero entanglement-cut bottleneck, BPQMC simulates three-dimensional pyrochlore and hyperkagome lattices on an equal footing with two dimensions: propagating single-particle orbital vectors across $N = 4L^3$ sites with sparse nearest-neighbor hopping requires only $O(N_\tau N)$ operations per sweep. Systems of $L = 10$ to $16$ ($N = 4000$ to $16\,384$ frustrated pyrochlore sites) are therefore directly accessible to sign-problem-free ground-state projection, opening an unexplored three-dimensional frontier of frustrated bosonic matter.

@@ -9,17 +9,19 @@ references, research notes, and self-contained reproduction scripts.
 Every newly opened conversation or agent session should orient itself in 30
 seconds without loading unnecessary context:
 
-1. **Live dashboard first:** Run `python3 scripts/project-status.py` and read
-   [`research/PROJECT_STATE.md`](research/PROJECT_STATE.md) for the current
-   baseline tag, Figure-to-Dataset-to-Claim matrix, active HPC data requests
-   (`REQ-*`), settled vs. open physics questions, and companion solver state.
+1. **Live dashboard & feedback ledger first:** Run `python3 scripts/project-status.py`
+   and read [`research/PROJECT_STATE.md`](research/PROJECT_STATE.md) (plus
+   [`research/FEEDBACK_LEDGER.md`](research/FEEDBACK_LEDGER.md) when editing
+   prose or figures) for the current baseline tag, Figure-to-Dataset-to-Claim
+   matrix, active HPC data requests (`REQ-*`), streaming author feedback
+   principles (`FB-*`), and companion solver state.
 2. **Load only task-relevant skills & guides:**
 
 | Current Task | Load Skill / Document |
 |---|---|
-| Draft, revise, or audit `main.tex`, `SM.tex`, `references.bib`, or `review/*.md` | [`.agents/skills/bpqmc-prl-revision/SKILL.md`](.agents/skills/bpqmc-prl-revision/SKILL.md) + global `physics-prl-writing` |
+| Draft, revise, or audit `main.tex`, `SM.tex`, `references.bib`, or `review/*.md` | [`.agents/skills/bpqmc-prl-revision/SKILL.md`](.agents/skills/bpqmc-prl-revision/SKILL.md) + [`research/FEEDBACK_LEDGER.md`](research/FEEDBACK_LEDGER.md) + global `physics-prl-writing` |
 | Launch/harvest HPC runs, patch `reproducibility/data/`, or update `figures/` | [`.agents/skills/bpqmc-data-figure-loop/SKILL.md`](.agents/skills/bpqmc-data-figure-loop/SKILL.md) + [`reproducibility/README.md`](reproducibility/README.md) |
-| Check derivations, Bogoliubov scaling, or legacy note mappings | [`note/README.md`](note/README.md) + [`docs/notation.md`](docs/notation.md) |
+| Explore all 32 datasets interactively or check derivations & notation | [`note/atlas.html`](note/atlas.html) (`python3 scripts/build-data-atlas.py`) + [`note/README.md`](note/README.md) + [`docs/notation.md`](docs/notation.md) |
 | Connect to remote Slurm cluster or manage `yyk_` jobs *(local only)* | `research/local/hpc-operations.md` *(gitignored)* |
 
 Use PowerShell or WSL for editing and Git; use Linux/WSL for TeX builds, word
@@ -53,6 +55,13 @@ workspace simultaneously. Prevent collisions and context drift by enforcing:
   rerun, add, or drop, log a `REQ-*` row in `research/PROJECT_STATE.md` so any
   HPC/data session can execute and harvest it into `reproducibility/data/`
   with full provenance in `reproducibility/data/manifest.json`.
+- **Streaming author feedback & cold-reader gate:** Whenever the author streams
+  inline or chat comments while work is in progress, immediately log each point
+  in [`research/FEEDBACK_LEDGER.md`](research/FEEDBACK_LEDGER.md), generalize
+  it into a manuscript-wide reader-first principle (avoiding recency-biased
+  point patches), and pass the Two-Pass Completeness + Stranger-Physicist
+  Cold-Reader Gate before delivering (ensuring zero dropped early points and
+  zero prompt-appeasing phrasing in manuscript prose).
 - **Locked sequential TeX builds:** `scripts/build-manuscript.*`,
   `scripts/count-prl-words.*`, and `scripts/build-diffs.*` share `.build/`
   (protected by `.build/.build.lock`); run them sequentially and invoke

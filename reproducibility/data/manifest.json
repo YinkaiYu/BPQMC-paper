@@ -53,6 +53,12 @@
       "patch_file": "provenance_patches/20261225_wave1_kagome.json",
       "summary": "Converged multi-replica warmed local-update reruns resolving isolated single-chain dimer-saddle traps at (|U2|/U1=1.0, U1=0.1, 0.01) in kag_n2_U1_U2_L12 and the shiftLoc=5.0 high-Nb acceptance freeze at (Nbos=2160000, U1=0.5, U2=0) in kag_L12_phase_diagram.",
       "solver_commit": "fa920b1"
+    },
+    {
+      "patch_id": "20261226_wave1_triangular_outliers",
+      "patch_file": "provenance_patches/20261226_wave1_triangular.json",
+      "summary": "Converged 4-replica warmed local-update reruns on L=36 triangular lattice (n=2, 2theta=32, dtau=0.01) resolving the isolated early-timeout 2-site saddle trap at (|U2|/U1=0.5, U1=5.0, RtKSF: 0.2931 -> 0.0335) and refreshing (|U2|/U1=0.001, U1=10.0) in triangular/tri_n2_U1_U2_L36.npz.",
+      "solver_commit": "15648e1"
     }
   ]
 }

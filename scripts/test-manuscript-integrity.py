@@ -26,7 +26,7 @@ AI_STATEMENT_VERBATIM = (
     "The core ideas of this work were conceived by the authors, who used "
     "Anthropic's Claude 4 series (Claude Opus 4.1), OpenAI's GPT-5 through "
     "GPT-6.1 models (including GPT-5-Codex, GPT-5.1-Codex-Max, GPT-5.4, and "
-    "GPT-6.1 Sol), and Google's Gemini Neon model to assist with discussions, "
+    "GPT-6.1 Sol), and Google's Gemini Neon and Gemini Carbon models to assist with discussions, "
     "mathematical derivations, code development, and manuscript preparation. "
     "The authors understand and have independently verified all derivations, "
     "codes, numerical results, and text, and take full responsibility for "
@@ -167,6 +167,41 @@ class ManuscriptIntegrityTests(unittest.TestCase):
             if b"\r" in path.read_bytes()
         ]
         self.assertEqual(crlf_files, [], f"Files with CRLF line endings: {crlf_files}")
+
+    def test_zero_rhetorical_reversals_or_prompt_echoes(self) -> None:
+        """Enforce cold-reader prose free of 'not X, but Y' reversals and prompt-appeasing echoes."""
+        banned_patterns = (
+            r"\b[Rr]ather than treating\b",
+            r"\b[Aa] natural question is whether\b",
+            r"\bnot\s+[^.,;:\n]{1,40},\s+but\b",
+            r"不是[^。；\n]{1,35}而是",
+            r"并非[^。；\n]{1,35}而是",
+            r"无需分作",
+            r"人为限制",
+            r"一个自然而深刻的问题",
+            r"？",
+        )
+        combined = re.compile("|".join(banned_patterns))
+        targets = [
+            ROOT / "main.tex",
+            ROOT / "SM.tex",
+            ROOT / "review" / "main_zh.md",
+            ROOT / "review" / "SM_zh.md",
+        ]
+        hits: list[tuple[str, int, str]] = []
+        for path in targets:
+            text = path.read_text(encoding="utf-8")
+            if path.suffix == ".tex":
+                text = _uncomment_tex(text)
+            for lineno, line in enumerate(text.splitlines(), 1):
+                m = combined.search(line)
+                if m:
+                    hits.append((path.relative_to(ROOT).as_posix(), lineno, m.group(0)))
+        self.assertEqual(
+            hits,
+            [],
+            f"Rhetorical reversals or prompt-appeasing echoes detected in reader-facing text: {hits}",
+        )
 
     def test_skill_mirrors_and_project_state_present(self) -> None:
         state_file = ROOT / "research" / "PROJECT_STATE.md"

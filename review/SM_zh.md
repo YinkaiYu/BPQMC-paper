@@ -10,432 +10,470 @@
 
 ## 审阅目录
 
-- I. Hubbard-Stratonovich 解耦与对称 Trotter 结构
-  - I.A. 对称二阶 Trotter-Suzuki 分解
-  - I.B. 高斯 Hubbard-Stratonovich 恒等式
-- II. 固定粒子数乘积试探态与矢量算法
-  - II.A. 归一化与双态交叠
-  - II.B. 单体高斯演化下的代数封闭性
-  - II.C. 等时格林函数、$n$ 体关联与散粒噪声估计算子
-  - II.D. 快速局域更新与矢量稳定化
-  - II.E. 双味试探态
-- III. 时间反演对称性证明与玻色积和式
-  - III.A. $\Theta^2 = +I$ 下的单轨道试探态
-  - III.B. $\Theta^2 = +I$ 下的双轨道玻色积和式
-  - III.C. $\Theta^2 = -I$ 在玻色投影蒙特卡洛中失效的代数原因
-- IV. 精确对角化基准检验与模拟可观测量
-- V. 液滴 Bogoliubov 理论、笼目坍缩机制与扩展诊断
-  - V.A. 可压缩三角晶格超流液滴的 Bogoliubov 推导
-  - V.B. 笼目平带坍缩与扩展有限尺寸诊断
+- I. 玻色投影量子蒙特卡洛方法细节
+  - I.A. Hubbard-Stratonovich 解耦与对称 Trotter 分解
+  - I.B. 凝聚态试探波函数的闭合性与构型权重
+  - I.C. 等时关联函数与快速矢量更新
+  - I.D. 与精确对角化的基准对比
+- II. 玻色积和式的时间反演判据与多轨道正定结构
+  - II.A. 时间反演配对积和式正性判据
+  - II.B. 多轨道试探态与无符号问题参数域
+  - II.C. 无符号问题辅助场量子蒙特卡洛方法的统一对比
+- III. 三角晶格玻色-哈伯德模型的更多分析
+  - III.A. 超流关联量与均匀超流相的热力学极限稳定性
+  - III.B. 量子涨落束缚的可压缩超流液滴机制
+  - III.C. 有限尺寸渡越行为与总密度吸引相互作用的影响
+- IV. 笼目晶格玻色-哈伯德模型的更多分析
+  - IV.A. 配对超流的形成机制与热力学极限标度
+  - IV.B. 平带六边形坍缩相与吸引单格点坍缩相
+- V. BPQMC 开启的代表性阻挫量子多体模型
+  - V.A. 方格环交换模型与二维玻色金属之争
+  - V.B. 对称性保护玻色整数量子霍尔物态与自旋轨道耦合拓扑相变
+  - V.C. 长程偶极原子双层与莫尔激子凝聚体
+  - V.D. 关联配对跃迁与阻挫反铁磁赝自旋 XY 磁体
+  - V.E. 三维阻挫烧绿石与超笼目平带玻色物态
 
 ---
 
-## I. Hubbard-Stratonovich 解耦与对称 Trotter 结构
+## I. 玻色投影量子蒙特卡洛方法细节
 
-本补充材料以与正文完全一致的记号，给出逐步完整的数学推导、精确对角化基准验证以及扩展有限尺寸诊断。我们首先确立规范双味哈密顿量，验证二阶虚时离散化，并完成将两条相互作用通道解耦为单体算符的高斯 Hubbard-Stratonovich（HS）恒等式。
+### I.A. Hubbard-Stratonovich 解耦与对称 Trotter 分解
 
-考虑定义在 $N$ 格点晶格上的双味玻色子 $\hat a_i$ 与 $\hat b_i$（三角晶格 $N = L^2$，笼目晶格 $N = 3L^2$），局域粒子数算符 $\hat n_{a,i} = \hat a_i^\dagger \hat a_i$ 与 $\hat n_{b,i} = \hat b_i^\dagger \hat b_i$ 满足对易关系 $[\hat a_i, \hat a_j^\dagger] = [\hat b_i, \hat b_j^\dagger] = \delta_{ij}$ 和 $[\hat a_i, \hat b_j^\dagger] = 0$。在每味粒子数相等（$N_a = N_b$，总粒子数 $N_{\mathrm{tot}} = 2N_b$，总填充数 $n = N_{\mathrm{tot}}/N$）的固定粒子数扇区中，正文式 (4) 的哈密顿量分解为二次型跃迁项与格点相互作用项：
+在零温投影量子蒙特卡洛（PQMC）中，相互作用玻色哈密顿量 $\hat H$ 的基态期望值通过将固定粒子数的试探态 $|\Phi_T\rangle$ 沿虚时演化得到：
+
+$$
+\langle \hat O \rangle = \lim_{\theta \to \infty} \frac{\langle \Phi_T | e^{-\theta \hat H} \hat O e^{-\theta \hat H} | \Phi_T \rangle}{\langle \Phi_T | e^{-2\theta \hat H} | \Phi_T \rangle}, \tag{S1}
+$$
+
+只要 $|\Phi_T\rangle$ 与真实基态具有非零交叠即可收敛。对于定义在 $N$ 格点晶格上的双味玻色子 $\hat a_i$ 与 $\hat b_i$（三角晶格 $N = L^2$，笼目晶格 $N = 3L^2$），在两味粒子数平衡（$N_a = N_b$，总粒子数 $N_{\mathrm{tot}} = 2N_b$，填充数 $n = N_{\mathrm{tot}}/N$）条件下，正文式 (4) 的哈密顿量分为跃迁项与格点相互作用项：
 
 $$
 \hat H = \hat H_0 + \hat H_{\mathrm{int}}, \qquad
     \hat H_0 = t \sum_{\langle ij \rangle} \left(\hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\right), \qquad
-    \hat H_{\mathrm{int}} = U_1 \sum_{i=1}^{N} \left(\hat n_{a,i} - \hat n_{b,i}\right)^2 + U_2 \sum_{i=1}^{N} \left(\hat n_{a,i} + \hat n_{b,i}\right)^2, \tag{S1}
+    \hat H_{\mathrm{int}} = U_1 \sum_{i=1}^{N} \left(\hat n_{a,i} - \hat n_{b,i}\right)^2 + U_2 \sum_{i=1}^{N} \left(\hat n_{a,i} + \hat n_{b,i}\right)^2, \tag{S2}
 $$
 
-其中 $t > 0$ 表示阻挫近邻跃迁，$U_1 \ge 0$ 为排斥相对密度耦合，$U_2 \le 0$ 为吸引总密度耦合。
+其中 $t > 0$ 为阻挫近邻跃迁，$U_1 \ge 0$ 为排斥相对密度耦合，$U_2 \le 0$ 为吸引总密度耦合。
 
-### I.A. 对称二阶 Trotter-Suzuki 分解
-
-为将试探态演化总虚时 $2\theta = N_\tau \Delta\tau$，我们将投影区间等分为 $N_\tau$ 个步长为 $\Delta\tau$ 的时间切片。利用 Baker-Campbell-Hausdorff 展开对称乘积 $e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0}$，可直接确认所有 $\Delta\tau^2$ 阶误差项完全抵消：
-
-$$
-\begin{aligned}
-    e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0}
-    &= \left(1 - \frac{\Delta\tau}{2}\hat H_0 + \frac{\Delta\tau^2}{8}\hat H_0^2\right)
-       \left(1 - \Delta\tau \hat H_{\mathrm{int}} + \frac{\Delta\tau^2}{2}\hat H_{\mathrm{int}}^2\right)
-       \left(1 - \frac{\Delta\tau}{2}\hat H_0 + \frac{\Delta\tau^2}{8}\hat H_0^2\right) + O(\Delta\tau^3) \\
-    &= 1 - \Delta\tau(\hat H_0 + \hat H_{\mathrm{int}}) + \frac{\Delta\tau^2}{2}(\hat H_0 + \hat H_{\mathrm{int}})^2 + O(\Delta\tau^3)
-    = e^{-\Delta\tau \hat H} + O(\Delta\tau^3).
-\end{aligned} \tag{S2}
-$$
-
-将 $N_\tau = 2\theta/\Delta\tau$ 个切片相乘，累积的全局离散化误差为 $N_\tau \Delta\tau^3 = O(\Delta\tau^2)$ 阶 [72, 105]：
-
-$$
-e^{-2\theta \hat H}
-    = \prod_{\ell=1}^{N_\tau} \left( e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0} \right) + O(\Delta\tau^2). \tag{S3}
-$$
-
-由于全部格点粒子数算符 $\hat n_{a,i}$ 与 $\hat n_{b,i}$ 在不同格点及两味之间两两对易，相互作用切片精确因子化为局域格点乘积：
-
-$$
-e^{-\Delta\tau \hat H_{\mathrm{int}}}
-    = \prod_{i=1}^{N} e^{-\Delta\tau U_1 (\hat n_{a,i} - \hat n_{b,i})^2} e^{-\Delta\tau U_2 (\hat n_{a,i} + \hat n_{b,i})^2}. \tag{S4}
-$$
-
-### I.B. 高斯 Hubbard-Stratonovich 恒等式
-
-为将每条四次型相互作用通道解耦为单体势，我们引入实高斯辅助场 [66, 67]。固定粒子数投影的一个关键优势在于：任意构型权重均为单粒子矩阵元的有限次多项式，因此无论排斥通道（$U_1 \ge 0$）还是吸引通道（$U_2 \le 0$），在任意辅助场取值下都严格有限，完全不受巨正则求迹收敛边界的限制。由于 $\hat O_\gamma = \hat n_{a,i} \mp \hat n_{b,i}$ 具有整数本征值且与标量对易，对指数配方即可直接计算高斯积分：
-
-$$
-\int_{-\infty}^{\infty} \frac{\mathrm{d}\phi}{\sqrt{2\pi}}\, e^{-\frac{1}{2}\phi^2 + \alpha_\gamma \phi \hat O_\gamma}
-    = e^{\frac{1}{2}\alpha_\gamma^2 \hat O_\gamma^2} \int_{-\infty}^{\infty} \frac{\mathrm{d}\phi}{\sqrt{2\pi}}\, e^{-\frac{1}{2}(\phi - \alpha_\gamma \hat O_\gamma)^2}
-    = e^{\frac{1}{2}\alpha_\gamma^2 \hat O_\gamma^2}, \tag{S5}
-$$
-
-由 $e^{-z^2/2}$ 的全纯解析性可知，围道平移 $\phi \to \phi + \alpha_\gamma \hat O_\gamma$ 对任意复系数 $\alpha_\gamma \in \mathbb{C}$ 严格成立。令 $\frac{1}{2}\alpha_\gamma^2 = -\Delta\tau g_\gamma$ 即得到式 (S1) 两条物理通道对应的实场解耦分支：
+将总投影长度 $2\theta = N_\tau \Delta\tau$ 等分为 $N_\tau$ 个步长为 $\Delta\tau$ 的切片，每个切片按对称方式分解为 $e^{-\frac{1}{2}\Delta\tau \hat H_0} e^{-\Delta\tau \hat H_{\mathrm{int}}} e^{-\frac{1}{2}\Delta\tau \hat H_0} = e^{-\Delta\tau \hat H} + O(\Delta\tau^3)$，从而消去二阶对易子误差，使全局离散化精度达到 $O(\Delta\tau^2)$ [72, 105]。由于局域密度算符 $\hat n_{a,i}$ 与 $\hat n_{b,i}$ 彼此对易，每个相互作用切片可按格点与通道独立分解。利用高斯 Hubbard-Stratonovich（HS）恒等式 $\int \frac{\mathrm{d}\phi}{\sqrt{2\pi}} e^{-\frac{1}{2}\phi^2 + \alpha_\gamma \phi \hat O_\gamma} = e^{\frac{1}{2}\alpha_\gamma^2 \hat O_\gamma^2}$ [66, 67]，可将两项四次相互作用解耦为涨落的单体势：
 
 $$
 e^{-\Delta\tau U_1 (\hat n_{a,i} - \hat n_{b,i})^2}
     = \int \frac{\mathrm{d}\phi_{1,i\ell}}{\sqrt{2\pi}}\,
        e^{-\frac{1}{2}\phi_{1,i\ell}^2 + \mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}(\hat n_{a,i} - \hat n_{b,i})}
-       \qquad (U_1 \ge 0,\; \alpha_1 = \mathrm{i}\sqrt{2\Delta\tau U_1}), \tag{S6}
+       \qquad (U_1 \ge 0), \tag{S3}
 $$
 
 $$
 e^{-\Delta\tau U_2 (\hat n_{a,i} + \hat n_{b,i})^2}
     = \int \frac{\mathrm{d}\phi_{2,i\ell}}{\sqrt{2\pi}}\,
        e^{-\frac{1}{2}\phi_{2,i\ell}^2 + \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}(\hat n_{a,i} + \hat n_{b,i})}
-       \qquad (U_2 \le 0,\; \alpha_2 = \sqrt{-2\Delta\tau U_2}). \tag{S7}
+       \qquad (U_2 \le 0). \tag{S4}
 $$
 
-在式 (S6) 中，排斥相互作用 $U_1 \ge 0$ 在 $a$ 味上产生虚耦合 $+\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}$，在 $b$ 味上产生其严格复共轭 $-\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell}$。在式 (S7) 中，吸引相互作用 $U_2 \le 0$ 在两味上产生共享实耦合 $+\sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}$。
-
-记近邻跃迁矩阵为 $T_{ij} = \Delta\tau t$（$T = T^{\mathsf{T}} \in \mathbb{R}^{N\times N}$），对角辅助场势矩阵 $V(\phi_\ell)$ 的对角元为
+在固定粒子数下，任意构型交叠均为单粒子矩阵元的有限次多项式，因此两类高斯积分在一切辅助场取值下无条件收敛，不受巨正则系综化学势上界的约束。排斥项 $U_1 \ge 0$ 在 $a, b$ 两味上产生符号相反的虚格点势，吸引项 $U_2 \le 0$ 在两味上产生相同的实格点势。记近邻实对称跃迁矩阵为 $T_{ij} = \Delta\tau t$，$a$ 味上的对角势矩阵为 $V_{ii}(\phi_\ell) = -\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell} - \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}$，则两味的单切片演化矩阵构成复共轭对：
 
 $$
-V_{ii}(\phi_\ell) = -\mathrm{i}\sqrt{2\Delta\tau U_1}\,\phi_{1,i\ell} - \sqrt{-2\Delta\tau U_2}\,\phi_{2,i\ell}, \tag{S8}
+\mathcal{B}_{a,\ell}(\phi_\ell) = e^{-\frac{1}{2}T} e^{-V(\phi_\ell)} e^{-\frac{1}{2}T}, \qquad
+    \mathcal{B}_{b,\ell}(\phi_\ell) = e^{-\frac{1}{2}T} e^{-V^*(\phi_\ell)} e^{-\frac{1}{2}T} = \mathcal{B}_{a,\ell}(\phi_\ell)^*, \tag{S5}
 $$
 
-则每个对称切片通过 $e^{-\frac{1}{2}\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} e^{-\hat{\boldsymbol{a}}^\dagger V(\phi_\ell) \hat{\boldsymbol{a}}} e^{-\frac{1}{2}\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}$ 作用在 $a$ 味上，并通过复共轭势 $V^*(\phi_\ell)$ 作用在 $b$ 味上。由此，完整 $N_\tau$ 切片的单粒子演化矩阵严格满足 $\mathcal{B}_b(\tau_2,\tau_1) = \mathcal{B}_a(\tau_2,\tau_1)^*$。
+因此完整单粒子演化矩阵满足 $\mathcal{B}_b(\tau_2,\tau_1) = \mathcal{B}_a(\tau_2,\tau_1)^*$。
 
----
+### I.B. 凝聚态试探波函数的闭合性与构型权重
 
-## II. 固定粒子数乘积试探态与矢量算法
-
-在一般多玻色子体系中，计算任意 Fock 态之间的交叠涉及计算量随粒子数呈指数增长的矩阵积和式 [107]。本节逐步演示乘积试探凝聚态如何彻底消除该瓶颈，将所有构型交叠、等时可观测量与局域 Metropolis 更新全部约化为 $N$ 分量矢量运算。
-
-### II.A. 归一化与双态交叠
-
-设 $P = (P_1, \ldots, P_N)^{\mathsf{T}} \in \mathbb{C}^N$ 为单粒子轨道矢量，定义 $N_b$ 玻色子试探凝聚态
+为看清凝聚态试探波函数为何能免除指数级积和式计算，考虑全部 $N_b$ 个玻色子共同占据单粒子轨道矢量 $P = (P_1, \ldots, P_N)^{\mathsf{T}} \in \mathbb{C}^N$ 的凝聚态：
 
 $$
 |\Phi_T^{(1)}(P)\rangle = \frac{1}{\sqrt{N_b!}} \left(\hat{\boldsymbol{a}}^\dagger P\right)^{N_b} |0\rangle,
-    \qquad \hat{\boldsymbol{a}}^\dagger P \equiv \sum_{i=1}^N \hat a_i^\dagger P_i. \tag{S9}
+    \qquad \hat{\boldsymbol{a}}^\dagger P \equiv \sum_{i=1}^N \hat a_i^\dagger P_i. \tag{S6}
 $$
 
-为求两个未归一化凝聚态 $|\Phi_T^{(1)}(P_L)\rangle$ 与 $|\Phi_T^{(1)}(P_R)\rangle$ 的交叠，将两边的 $N_b$ 重乘积在格点基下展开：
-
-$$
-\langle \Phi_T^{(1)}(P_L) | \Phi_T^{(1)}(P_R) \rangle
-    = \frac{1}{N_b!} \sum_{i_1,\ldots,i_{N_b}=1}^N \sum_{j_1,\ldots,j_{N_b}=1}^N (P_L^*)_{i_1}\cdots (P_L^*)_{i_{N_b}} (P_R)_{j_1}\cdots (P_R)_{j_{N_b}}
-      \langle 0 | \hat a_{i_1}\cdots\hat a_{i_{N_b}} \hat a_{j_1}^\dagger\cdots\hat a_{j_{N_b}}^\dagger |0\rangle. \tag{S10}
-$$
-
-利用对易关系 $[\hat a_i, \hat a_j^\dagger] = \delta_{ij}$ 将全部 $N_b$ 个湮灭算符向右与产生算符缩并，需遍历 $N_b$ 阶对称群 $S_{N_b}$ 的所有 $N_b!$ 个置换，即 $\langle 0 | \hat a_{i_1}\cdots\hat a_{i_{N_b}} \hat a_{j_1}^\dagger\cdots\hat a_{j_{N_b}}^\dagger |0\rangle = \sum_{\pi \in S_{N_b}} \prod_{m=1}^{N_b} \delta_{i_m, j_{\pi(m)}}$。由于每个置换均贡献完全相同的乘积 $\prod_{m=1}^{N_b} \sum_{i=1}^N (P_L^*)_i (P_R)_i = (P_L^\dagger P_R)^{N_b}$，对全部 $N_b!$ 项求和恰好与归一化因子 $1/N_b!$ 抵消：
+由 $[P_L^\dagger \hat{\boldsymbol{a}}, \hat{\boldsymbol{a}}^\dagger P_R] = P_L^\dagger P_R$ 可知，$\langle \Phi_T^{(1)}(P_L) | \Phi_T^{(1)}(P_R) \rangle$ 中的 $N_b$ 个算符缩并共有 $N_b!$ 项完全相同的贡献 $(P_L^\dagger P_R)^{N_b}$，与归一化因子 $1/N_b!$ 恰好相消，给出
 
 $$
 \langle \Phi_T^{(1)}(P_L) | \Phi_T^{(1)}(P_R) \rangle
-    = \left(P_L^\dagger P_R\right)^{N_b}. \tag{S11}
+    = \left(P_L^\dagger P_R\right)^{N_b}. \tag{S7}
 $$
 
-特别地，令 $P_L = P_R = P$ 立即表明：只要 $P^\dagger P = 1$，试探态 $|\Phi_T^{(1)}(P)\rangle$ 即严格归一。
-
-### II.B. 单体高斯演化下的代数封闭性
-
-本投影算法最核心的代数简化在于：任意单体高斯演化都将单轨道凝聚态直接映为另一个单轨道凝聚态，从而将 $N_b$ 粒子 Fock 空间演化替换为 $N$ 维单粒子矢量乘法。为严格证明这一封闭性，对任意 $N\times N$ 复矩阵 $T$ 令 $\hat H_{\mathrm{1b}} = \hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}} = \sum_{jk} \hat a_j^\dagger T_{jk} \hat a_k$，并定义相似变换后的产生算符行矢量 $\hat{\boldsymbol{A}}(\lambda) \equiv e^{-\lambda \hat H_{\mathrm{1b}}} \hat{\boldsymbol{a}}^\dagger e^{\lambda \hat H_{\mathrm{1b}}}$。对参数 $\lambda$ 求导得
+对任意单体算符 $\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}$，对易关系 $[\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}, \hat{\boldsymbol{a}}^\dagger] = \hat{\boldsymbol{a}}^\dagger M$ 给出 $e^{-\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}} \hat{\boldsymbol{a}}^\dagger = \hat{\boldsymbol{a}}^\dagger e^{-M} e^{-\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}}$。将该指数算符依次穿过全部 $N_b$ 个产生算符并作用在真空态 $|0\rangle$ 上，可见单体演化将凝聚态直接映为另一凝聚态：
 
 $$
-\frac{\mathrm{d}}{\mathrm{d}\lambda} \hat A_i(\lambda)
-    = - e^{-\lambda \hat H_{\mathrm{1b}}} [\hat H_{\mathrm{1b}}, \hat a_i^\dagger] e^{\lambda \hat H_{\mathrm{1b}}}. \tag{S12}
+e^{-\hat{\boldsymbol{a}}^\dagger M \hat{\boldsymbol{a}}} |\Phi_T^{(1)}(P)\rangle
+    = |\Phi_T^{(1)}(e^{-M} P)\rangle. \tag{S8}
 $$
 
-代入对易关系 $[\hat a_j^\dagger \hat a_k, \hat a_i^\dagger] = \hat a_j^\dagger \delta_{ki}$ 给出显式对易子
+沿所有切片迭代式 (S8)，即可将虚时 $\tau$ 处的右矢与左矢演化为由单粒子矢量 $P_R(\tau) = \mathcal{B}(\tau,0)P$ 与 $P_L^\dagger(\tau) = P^\dagger \mathcal{B}(2\theta,\tau)$ 定义的凝聚态。代入式 (S7) 便得到正文式 (1)：$\langle \Phi_T^{(1)}(P) | \hat U(2\theta,0) | \Phi_T^{(1)}(P) \rangle = [P_L^\dagger(\tau) P_R(\tau)]^{N_b} = [P^\dagger \mathcal{B}(2\theta,0) P]^{N_b}$。对满足 $\mathcal{B}_b = \mathcal{B}_a^*$ 的味交换配对乘积态 $|\Phi_T(P)\rangle$ [正文式 (2)]，构型交叠因子化为 $|P^\dagger \mathcal{B}_a(2\theta,0)P|^{2N_b} \ge 0$。若哈密顿量包含跨味跃迁，也可在合并的 $2N$ 维单粒子空间中演化总粒子数凝聚态 $|\tilde\Phi_T(P)\rangle = [(2N_b)!]^{-1/2}(\hat{\boldsymbol{a}}^\dagger P + \hat{\boldsymbol{b}}^\dagger P^*)^{2N_b}|0\rangle$。
+
+### I.C. 等时关联函数与快速矢量更新
+
+在固定辅助场构型 $\phi$ 下，用湮灭算符 $\hat a_i$ 作用在 $|\Phi_T^{(1)}(P_R, N_b)\rangle$ 上会提出因子 $\sqrt{N_b}\,[P_R]_i$ 并将玻色子数减一。结合式 (S7) 与左矢 $\langle \Phi_T^{(1)}(P_L, N_b)| \hat a_j^\dagger$ 求内积，单构型正规序等时格林函数 $\overline{G}_{ij}(\tau) \equiv \langle \hat a_j^\dagger \hat a_i \rangle_\phi$ 直接化为两个演化矢量的外积：
 
 $$
-[\hat H_{\mathrm{1b}}, \hat a_i^\dagger]
-    = \sum_{j,k=1}^N T_{jk} \hat a_j^\dagger \delta_{ki}
-    = \sum_{j=1}^N \hat a_j^\dagger T_{ji}
-    = \left(\hat{\boldsymbol{a}}^\dagger T\right)_i. \tag{S13}
-$$
-
-因此 $\hat{\boldsymbol{A}}(\lambda)$ 满足线性微分方程 $\frac{\mathrm{d}}{\mathrm{d}\lambda} \hat{\boldsymbol{A}}(\lambda) = - \hat{\boldsymbol{A}}(\lambda) T$ 与初值 $\hat{\boldsymbol{A}}(0) = \hat{\boldsymbol{a}}^\dagger$。积分至 $\lambda = 1$ 得 $\hat{\boldsymbol{A}}(1) = \hat{\boldsymbol{a}}^\dagger e^{-T}$，移项即得算符穿行恒等式
-
-$$
-e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} \hat{\boldsymbol{a}}^\dagger
-    = \hat{\boldsymbol{a}}^\dagger e^{-T} e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}. \tag{S14}
-$$
-
-将 $e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}$ 依次穿过全部 $N_b$ 个 $(\hat{\boldsymbol{a}}^\dagger P)$ 因子并利用真空不变性 $e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}}|0\rangle = |0\rangle$，即证得代数封闭性：
-
-$$
-e^{-\hat{\boldsymbol{a}}^\dagger T \hat{\boldsymbol{a}}} |\Phi_T^{(1)}(P)\rangle
-    = \frac{1}{\sqrt{N_b!}} \left(\hat{\boldsymbol{a}}^\dagger e^{-T} P\right)^{N_b} |0\rangle
-    = |\Phi_T^{(1)}(e^{-T} P)\rangle. \tag{S15}
-$$
-
-沿虚时演化算符 $\hat U(\tau_2, \tau_1) = \prod_\ell e^{-\hat{\boldsymbol{a}}^\dagger h_\ell(\phi_\ell) \hat{\boldsymbol{a}}}$ 逐切片迭代式 (S15)，可将右矢与左矢分别映为 $|\Phi_T^{(1)}(P_R(\tau))\rangle$ 与 $\langle \Phi_T^{(1)}(P_L(\tau))|$，其中
-
-$$
-P_R(\tau) = \mathcal{B}(\tau,0)P, \qquad
-    P_L^\dagger(\tau) = P^\dagger \mathcal{B}(2\theta,\tau), \qquad
-    \mathcal{B}(\tau_2,\tau_1) = \prod_\ell e^{-h_\ell(\phi_\ell)}. \tag{S16}
-$$
-
-将其代入式 (S11) 立即导出正文式 (1)：
-
-$$
-\langle \Phi_T^{(1)}(P) | \hat U(2\theta,0) | \Phi_T^{(1)}(P) \rangle
-    = \langle \Phi_T^{(1)}(P_L(\tau)) | \Phi_T^{(1)}(P_R(\tau)) \rangle
-    = \left[P_L^\dagger(\tau) P_R(\tau)\right]^{N_b}
-    = \left[P^\dagger \mathcal{B}(2\theta,0) P\right]^{N_b}. \tag{S17}
-$$
-
-### II.C. 等时格林函数、$n$ 体关联与散粒噪声估计算子
-
-在固定辅助场构型 $\phi$ 与虚时 $\tau$ 处，正规序等时格林函数定义为 $\overline{G}_{ij}(\tau) \equiv \langle \hat a_j^\dagger \hat a_i \rangle_\phi = G_{ij}(\tau) - \delta_{ij}$，其中 $G_{ij}(\tau) = \langle \hat a_i \hat a_j^\dagger \rangle_\phi$。引入仅在 $(j,i)$ 元取 $1$ 的 $N\times N$ 源矩阵 $E^{(ji)}$（使得 $\hat{\boldsymbol{a}}^\dagger E^{(ji)} \hat{\boldsymbol{a}} = \hat a_j^\dagger \hat a_i$），对源参数 $\lambda$ 取对数导数即可求得 $\overline{G}_{ij}(\tau)$：
-
-$$
-\begin{aligned}
 \overline{G}_{ij}(\tau)
-    &= \left.\frac{\partial}{\partial \lambda} \ln \langle \Phi_T^{(1)} | \hat U(2\theta,\tau) e^{\lambda \hat a_j^\dagger \hat a_i} \hat U(\tau,0) | \Phi_T^{(1)} \rangle \right|_{\lambda=0} \\
-&= \left.\frac{\partial}{\partial \lambda} \ln \left( \left[ P^\dagger \mathcal{B}(2\theta,\tau) e^{\lambda E^{(ji)}} \mathcal{B}(\tau,0) P \right]^{N_b} \right) \right|_{\lambda=0} \\
-&= N_b \frac{P_L^\dagger(\tau) E^{(ji)} P_R(\tau)}{P_L^\dagger(\tau) P_R(\tau)}
-    = N_b \frac{[P_R(\tau)]_i [P_L^\dagger(\tau)]_j}{P_L^\dagger(\tau) P_R(\tau)},
-\end{aligned} \tag{S18}
+    = N_b \frac{[P_R(\tau)]_i [P_L^\dagger(\tau)]_j}{P_L^\dagger(\tau) P_R(\tau)}. \tag{S9}
 $$
 
-这直接显式证明了等时格林函数坍缩为前向与后向演化单粒子矢量的纯秩一外积。
-
-一般正规序 $n$ 体期望值可直接由升降算符作用在 $|\Phi_T^{(1)}(P, N_b)\rangle$（显式标出粒子数）上得到。由 $[\hat a_j, (\hat{\boldsymbol{a}}^\dagger P)^{N_b}] = N_b P_j (\hat{\boldsymbol{a}}^\dagger P)^{N_b-1}$ 与 $\hat a_j |0\rangle = 0$ 得
+连续执行 $n$ 次相同降阶（$n \le N_b$）即可闭合给出任意正规序 $n$ 体关联：
 
 $$
-\hat a_j |\Phi_T^{(1)}(P, N_b)\rangle = \sqrt{N_b}\, P_j |\Phi_T^{(1)}(P, N_b-1)\rangle,
-    \qquad
-    \langle \Phi_T^{(1)}(P, N_b)| \hat a_i^\dagger = \langle \Phi_T^{(1)}(P, N_b-1)| P_i^* \sqrt{N_b}. \tag{S19}
+\langle \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} \rangle_\phi
+    = \frac{N_b(N_b-1)\cdots(N_b-n+1)}{N_b^n}\, \overline{G}_{j_1 i_1} \cdots \overline{G}_{j_n i_n}, \tag{S10}
 $$
 
-在左右两侧各连续作用 $n$ 次（$n \le N_b$）即得
+因此同味密度关联为 $\langle \hat n_{a,i} \hat n_{a,j} \rangle_\phi = \frac{N_b - 1}{N_b} \overline{G}_{ii} \overline{G}_{jj} + \delta_{ij} \overline{G}_{ii}$，而对共轭双味体系有 $\langle \hat n_{a,i} \hat n_{b,j} \rangle_\phi = \overline{G}_{ii} \overline{G}_{jj}^*$ 以及配对关联 $\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle_\phi = |\overline{G}_{ji}|^2$。
+
+这一矢量结构同时免去了蒙特卡洛更新中的矩阵求逆。改变虚时切片 $\tau$ 上格点 $i$ 处的辅助场会将局域势因子乘上 $1 + \Delta_i$（$\Delta_i = e^{-(h_i'-h_i)} - 1$），仅需 $O(1)$ 标量运算即可求得单粒子交叠比：
+
+$$
+r_b = 1 + \frac{\Delta_i [P_R(\tau)]_i [P_L^\dagger(\tau)]_i}{P_L^\dagger(\tau) P_R(\tau)}
+    = 1 + \frac{\Delta_i}{N_b} \overline{G}_{ii}(\tau), \tag{S11}
+$$
+
+共轭双味体系的多体权重比即为 $|r_b|^{2N_b}$（双格点同步更新同样满足 $r_b^{(ij)} = 1 + (\Delta_i \overline{G}_{ii} + \Delta_j \overline{G}_{jj})/N_b$）。接受更新后只需修改单一分量 $[P_R(\tau)]_i$ 与标量内积 $P_L^\dagger P_R$。沿全部 $N_\tau$ 个切片推进 $P_R$ 与 $P_L^\dagger$ 仅需矩阵-矢量乘法，总扫描复杂度为 $O(N_\tau N^2)$（对稀疏跃迁为 $O(N_\tau N)$）。每隔若干切片将 $P_R(\tau)$ 与 $P_L^\dagger(\tau)$ 归一到单位模长可在完全不影响式 (S9) 和式 (S11) 的前提下防止指数溢出，使大粒子数模拟保持稳定 [154]。
+
+### I.D. 与精确对角化的基准对比
+
+图 S1 展示了周期边界 $3\times 3$ 三角团簇与 $2\times 2\times 3$ 笼目团簇上，BPQMC 在排斥相对密度通道（$U_1 > 0, U_2 = 0$）和吸引总密度通道（$U_2 < 0, U_1 = 0$）中与固定粒子数精确对角化（ED，基于 QuSpin 计算 [154]）的对比。从均匀试探轨道 $P_i = 1/\sqrt{N}$ 出发，我们测量动能 $E_{\mathrm{kin}} = t \sum_{\langle ij\rangle}\langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\rangle$、总双占据数 $\langle \hat N_{\mathrm{dbl}}\rangle = \sum_i \langle \hat n_{a,i}\hat n_{b,i}\rangle$ 以及超流结构因子 $S_{\mathrm{SF}}(\boldsymbol{K})$。在所有测试的粒子数扇区与耦合强度下，BPQMC 结果均在分块统计误差范围内与精确基态吻合。
+
+> **FIG. S1. BPQMC 与精确对角化的基准验证。** 空心符号为带标准误差棒的 BPQMC 结果，实线为每味玻色子数 $N_b = 2, 3, 4$ 下的 QuSpin 精确对角化曲线（$t = 1$）。(a),(b) $U_2 = 0$ 时的 $3\times 3$ 三角团簇：单胞动能 $E_{\mathrm{kin}}/L^2$ 与超流结构因子 $S_{\mathrm{SF}}(\boldsymbol{K})$ 随 $U_1/t$ 的变化。(c),(d) $2\times 2\times 3$ 笼目团簇：单胞双占据数 $\langle \hat N_{\mathrm{dbl}}\rangle/L^2$ 随 $U_1/t$ 的变化（$U_2 = 0$）以及 $E_{\mathrm{kin}}/L^2$ 随 $|U_2|/t$ 的变化（$U_1 = 0$）。
+
+---
+
+## II. 玻色积和式的时间反演判据与多轨道正定结构
+
+### II.A. 时间反演配对积和式正性判据
+
+设 $\Theta = U\mathcal{K}$（$U^\dagger U = I$）为满足 $\langle \Theta\phi | \Theta\psi \rangle = \langle \phi | \psi \rangle^*$ 的反幺正时间反演算符。当每个 HS 解耦切片都与 $\Theta$ 对易时，完整单粒子演化矩阵 $\mathcal{B} \equiv \mathcal{B}(2\theta,0)$ 亦与 $\Theta$ 对易，因而满足
+
+$$
+\langle \Theta\phi | \mathcal{B} | \Theta\psi \rangle = \langle \phi | \mathcal{B} | \psi \rangle^*. \tag{S12}
+$$
+
+考察正文式 (2) 中的时间反演配对试探态 $|\Phi_T(P)\rangle = \mathcal{N}(\hat{\boldsymbol{\psi}}^\dagger P_1)^{N_b}(\hat{\boldsymbol{\psi}}^\dagger P_2)^{N_b}|0\rangle$，其中 $P_1 \equiv P$、$P_2 \equiv \Theta P$，$\mathcal{N} > 0$ 为实归一化常数。在允许混合各模式、与 $\Theta$（$\Theta^2 = \pm I$）对易的一般多模演化算符 $\hat U(2\theta,0)$ 下，将全部 $2N_b$ 个玻色子缩并后，多体交叠直接表为由单粒子跃迁振幅 $M_{\sigma\sigma'} \equiv P_\sigma^\dagger \mathcal{B} P_{\sigma'}$（$\sigma, \sigma' = 1, 2$）构成的 $2N_b \times 2N_b$ 分块矩阵积和式：
+
+$$
+\langle \Phi_T(P) | \hat U(2\theta,0) | \Phi_T(P) \rangle
+    = \mathcal{N}^2 \operatorname{per}\begin{pmatrix} M_{11} J_{N_b} & M_{12} J_{N_b} \\ M_{21} J_{N_b} & M_{22} J_{N_b} \end{pmatrix}, \tag{S13}
+$$
+
+其中 $J_{N_b}$ 为元素全为 $1$ 的 $N_b \times N_b$ 矩阵。将 $\Theta P_1 = P_2$ 与 $\Theta P_2 = \pm P_1$（对应 $\Theta^2 = \pm I$）代入式 (S12) 一步可得
+
+$$
+M_{22} = \langle \Theta P_1 | \mathcal{B} | \Theta P_1 \rangle = M_{11}^*, \qquad
+    M_{12}^* = \langle \Theta P_1 | \mathcal{B} | \Theta P_2 \rangle = \pm \langle P_2 | \mathcal{B} | P_1 \rangle = \pm M_{21}. \tag{S14}
+$$
+
+在式 (S13) 的积和式中，每个置换将上分块的 $k$ 行（$0 \le k \le N_b$）映入右列分块，并同时将下分块的 $k$ 行映入左列分块；跨块行列的选取方式共有 $\binom{N_b}{k}^2$ 种，块内全同元素的排列给出 $(N_b!)^2$。记 $\alpha = M_{11}$、$\beta = M_{12}$，代入式 (S14) 即得
 
 $$
 \begin{aligned}
-\langle \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} \rangle_\phi
-    &= \frac{\langle \Phi_T^{(1)}(P_L, N_b) | \hat a_{i_1}^\dagger \cdots \hat a_{i_n}^\dagger \hat a_{j_n} \cdots \hat a_{j_1} | \Phi_T^{(1)}(P_R, N_b) \rangle}{\langle \Phi_T^{(1)}(P_L, N_b) | \Phi_T^{(1)}(P_R, N_b) \rangle} \\
-&= N_b(N_b-1)\cdots(N_b-n+1)\, (P_L^\dagger)_{i_1}\cdots (P_L^\dagger)_{i_n} (P_R)_{j_n}\cdots (P_R)_{j_1} \frac{(P_L^\dagger P_R)^{N_b - n}}{(P_L^\dagger P_R)^{N_b}} \\
-&= \frac{N_b(N_b-1)\cdots(N_b-n+1)}{N_b^n}\, \overline{G}_{j_1 i_1} \cdots \overline{G}_{j_n i_n}.
-\end{aligned} \tag{S20}
+    \langle \Phi_T(P) | \hat U(2\theta,0) | \Phi_T(P) \rangle
+    &= \mathcal{N}^2 (N_b!)^2 \sum_{k=0}^{N_b} \binom{N_b}{k}^2 (M_{11} M_{22})^{N_b - k} (M_{12} M_{21})^k \\
+    &= \mathcal{N}^2 (N_b!)^2 \sum_{k=0}^{N_b} \binom{N_b}{k}^2 (\pm 1)^k |\alpha|^{2(N_b - k)} |\beta|^{2k}.
+\end{aligned} \tag{S15}
 $$
 
-对 $n = 2$ 同味密度关联，利用正规序重排 $\hat n_{a,i} \hat n_{a,j} = \hat a_i^\dagger \hat a_j^\dagger \hat a_j \hat a_i + \delta_{ij} \hat a_i^\dagger \hat a_i$ 得到
+当 $\Theta^2 = +I$ 时，式 (S15) 中的每一项对任意 $N_b \ge 1$ 均非负，定理 1 得证。特别地，当轨道 $P$ 本身满足 $\Theta$ 不变性（$\Theta P = P$）时，$|\Phi_T(P)\rangle = \mathcal{N}(\hat{\boldsymbol{\psi}}^\dagger P)^{2N_b}|0\rangle$ 自然退化为总玻色子数为偶数 $2N_b$ 的单轨道凝聚态；此时 $\alpha = \beta = P^\dagger \mathcal{B} P \in \mathbb{R}$，且 $\sum_{k=0}^{N_b}\binom{N_b}{k}^2 = \binom{2N_b}{N_b}$，由式 (S15) 直接回到 $[P^\dagger \mathcal{B} P]^{2N_b} \ge 0$。等价地，将任意轨道按 $\Theta$ 实分量分解为 $P = u + \mathrm{i}v$ 与 $\Theta P = u - \mathrm{i}v$（$\Theta u = u, \Theta v = v$），配对产生算符满足 $(\hat{\boldsymbol{\psi}}^\dagger P)(\hat{\boldsymbol{\psi}}^\dagger \Theta P) = (\hat{\boldsymbol{\psi}}^\dagger u)^2 + (\hat{\boldsymbol{\psi}}^\dagger v)^2$，清晰表明双轨道时间反演配对与偶数粒子单轨道凝聚（$v = 0$）具有完全相同的代数根源。
+
+### II.B. 多轨道试探态与无符号问题参数域
+
+下面进一步考察占据 $M$ 条不同单粒子轨道的一般多轨道试探态（如碎裂凝聚态或局域 Mott Fock 态），其权重正性取决于两类对称性结构：
+
+1. *伙伴解耦的时间反演对称体系（$\mathcal{B} = \mathcal{B}_a \oplus \mathcal{B}_a^*$）：* 只要 $\Theta$ 交换两个无单粒子跨区跃迁的玻色扇区［如正文式 (4) 的双味玻色-哈伯德模型及一般的密度耦合双组分体系］，多体演化算符即因子化为 $\hat U(2\theta,0) = \hat U_a(2\theta,0) \otimes \hat U_b(2\theta,0)$（其中 $\hat U_b = \hat\Theta \hat U_a \hat\Theta^{-1}$）。因此，对任意 $N_b$ 玻色子试探波函数 $|\Psi\rangle_a$——涵盖 $M$ 轨道乘积态 $\prod_{m=1}^{M}(\hat{\boldsymbol{a}}^\dagger P_m)^{n_m}|0\rangle$、局域 Mott Fock 态或关联叠加态——将其与时间反演共轭态 $|\Psi^*\rangle_b = \hat\Theta|\Psi\rangle_a$ 配对后，构型交叠恒为非负模平方：
 
 $$
-\langle \hat n_{a,i} \hat n_{a,j} \rangle_\phi
-    = \frac{N_b - 1}{N_b} \overline{G}_{ii} \overline{G}_{jj} + \delta_{ij} \overline{G}_{ii}, \tag{S21}
+\left({}_a\langle\Psi| \otimes {}_b\langle\Psi^*|\right) \hat U(2\theta,0) \left(|\Psi\rangle_a \otimes |\Psi^*\rangle_b\right)
+    = \bigl|\langle \Psi | \hat U_a(2\theta,0) | \Psi \rangle\bigr|^2 \ge 0. \tag{S16}
 $$
 
-而对共轭双味体系，异味密度关联满足 $\langle \hat n_{a,i} \hat n_{b,j} \rangle_\phi = \langle \hat n_{a,i} \rangle_\phi \langle \hat n_{b,j} \rangle_\phi = \overline{G}_{ii} \overline{G}_{jj}^*$，配对超流关联则化为 $\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle_\phi = \overline{G}_{ji} \overline{G}_{ji}^* = |\overline{G}_{ji}|^2$。
+权重非负性因此对任意轨道数 $M$ 均成立。取单轨道凝聚态（$M = 1$）可借助凝聚态闭合性把 $M$ 轨道积和式化为 $O(N_\tau N^2)$ 矢量传播，而紧凑的多凝聚态叠加（$M \ll N_b$）同样保持无符号问题。（类似地，对满足虚时反射对称且切片厄米的通道 $\hat U(2\theta,0) = \hat L^\dagger \hat L$，交叠 $\|\hat L|\Phi_T\rangle\|^2 \ge 0$ 对任意多轨道试探态亦恒非负。）
 
-式 (S21) 同时揭示了正文中两类局域化估计算子的重要差异。对全晶格求和 $\langle \hat n_{a,i}^2 \rangle_\phi$ 定义标准逆参与率 $\mathrm{IPR} \equiv N_b^{-2} \sum_i \overline{\langle \hat n_{a,i}^2 \rangle_\phi}$，其包含线性散粒噪声贡献 $N_b^{-2}\sum_i \overline{\langle \hat n_{a,i} \rangle_\phi} = 1/N_b$。在 $\langle \hat n_{a,i} \rangle \approx N_b/N$ 的均匀超流中，$\mathrm{IPR} \approx 1/N_b + (N_b-1)/(N_b N) \approx 1/N_b + 1/N$，因而在稀薄填充 $n \ll 1$ 时散粒噪声项占主导。扣除格点对易项可分离出构型平均场估计算子
-
-$$
-\overline{\mathrm{IPR}} \equiv \frac{1}{N_b^2} \sum_{i=1}^{N} \operatorname{Re}\overline{\langle \hat n_{a,i} \rangle_\phi^2},
-    \qquad
-    \overline{\xi} = \overline{\mathrm{IPR}}^{-1/2}, \tag{S22}
-$$
-
-它在低至 $n = 1/18$ 的均匀相内依然干净地给出 $\overline{\xi} \approx \sqrt{N} = L$，而在高密度液滴内（$N_b \gg 10^2$）$\mathrm{IPR}$ 与 $\overline{\mathrm{IPR}}$ 吻合至百分之一以内。
-
-### II.D. 快速局域更新与矢量稳定化
-
-由于构型交叠仅依赖于内积 $P_L^\dagger(\tau) P_R(\tau)$，提议单格点辅助场更新完全无需矩阵求逆。当 Metropolis 提议改变格点 $i$ 与切片 $\tau$ 处的局域辅助场时，对角切片指数变为 $e^{-h_i'} = (1 + \Delta_i)e^{-h_i}$，其中 $\Delta_i = e^{-(h_i'-h_i)}-1$。引入 $\Delta = \operatorname{diag}(0,\ldots,\Delta_i,\ldots,0)$，单粒子交叠比直接由式 (S18) 的对角元给出：
+2. *混合各模式的一般 $\Theta^2 = +I$ 演化算符：* 当跨伙伴单粒子项混合所有模式且与 $\Theta$（$\Theta^2 = +I$）对易时，在 $\Theta$ 不变基矢（$\Theta |e_\mu\rangle = |e_\mu\rangle$）下，$\mathcal{B}$ 对应一般的实可逆演化矩阵 $\tilde{\mathcal{B}}$。在 $\Theta^2 = -I$ 的费米 PQMC 中，行列式的乘法性允许同时占据任意 $2M$ 条 Kramers 配对轨道而保持 $\det[P^\dagger \mathcal{B} P] \ge 0$。玻色积和式则不具乘法性：令两条正交的 $\Theta$ 不变实轨道 $u$ 与 $v$ 取偶数占据构成四玻色子态 $|\Phi_T\rangle \propto (\hat{\boldsymbol{\psi}}^\dagger u)^2 (\hat{\boldsymbol{\psi}}^\dagger v)^2 |0\rangle$，在实正交旋转 $\tilde{\mathcal{B}} = \frac{1}{\sqrt{2}}\left(\begin{smallmatrix} 1 & 1 \\ -1 & 1 \end{smallmatrix}\right) \in \mathrm{SO}(2)$ 下有
 
 $$
-r_b \equiv \frac{P_L^\dagger(\tau) (I_N + \Delta) P_R(\tau)}{P_L^\dagger(\tau) P_R(\tau)}
-    = 1 + \frac{\Delta_i [P_R(\tau)]_i [P_L^\dagger(\tau)]_i}{P_L^\dagger(\tau) P_R(\tau)}
-    = 1 + \frac{\Delta_i}{N_b} \overline{G}_{ii}(\tau). \tag{S23}
+\operatorname{per}\begin{pmatrix} \tilde{\mathcal{B}}_{uu} J_2 & \tilde{\mathcal{B}}_{uv} J_2 \\ \tilde{\mathcal{B}}_{vu} J_2 & \tilde{\mathcal{B}}_{vv} J_2 \end{pmatrix}
+    = 4\left(\tilde{\mathcal{B}}_{uu}^2 \tilde{\mathcal{B}}_{vv}^2 + 4\tilde{\mathcal{B}}_{uu}\tilde{\mathcal{B}}_{vv}\tilde{\mathcal{B}}_{uv}\tilde{\mathcal{B}}_{vu} + \tilde{\mathcal{B}}_{uv}^2 \tilde{\mathcal{B}}_{vu}^2\right) = -2 < 0. \tag{S17}
 $$
 
-计算 $r_b$ 仅需 $O(1)$ 标量算术，单味（或共轭双味）构型权重比分别为 $r_b^{N_b}$（或 $|r_b|^{2N_b}$）。接受更新时，只需修改单个分量 $[P_R'(\tau)]_i = (1+\Delta_i)[P_R(\tau)]_i$ 与标量交叠 $(P_L^\dagger P_R)' = P_L^\dagger P_R + \Delta_i [P_R(\tau)]_i [P_L^\dagger(\tau)]_i$。沿每一时间切片推进 $P_R$ 或 $P_L^\dagger$ 一般需要 $O(N^2)$ 运算（近邻稀疏跃迁时为 $O(N)$），从而在不做任何矩阵求逆的情况下实现 $O(N_\tau N^2)$ 整扫复杂度。
+因此在仅由 $\Theta^2 = +I$ 保护的一般跨模混合演化下，正文式 (2) 给出了保证构型权重非负的极大普适试探流形。
 
-在虚时演化过程中，矢量模长 $\|P_R(\tau)\|_2$ 与 $\|P_L^\dagger(\tau)\|_2$ 会随 $\tau$ 指数增长或衰减。每隔 $N_{\mathrm{wrap}}$ 个切片（$N_{\mathrm{wrap}} = 5$–$10$）将 $P_R(\tau)$ 和 $P_L^\dagger(\tau)$ 替换为单位矢量 $\tilde P_R(\tau) = P_R(\tau)/\|P_R(\tau)\|_2$ 与 $\tilde P_L^\dagger(\tau) = P_L^\dagger(\tau)/\|P_L^\dagger(\tau)\|_2$，可使全部数值保持有界且不改变式 (S18) 与式 (S23)，因为模长因子在分子与分母之间严格相消。此外，通过 $|r_b|^{2N_b} = \exp[2N_b \operatorname{Re}\ln(1 + \Delta_i \overline{G}_{ii}/N_b)]$ 并在 $|z| < 10^{-6}$ 时对 $\ln(1+z)$ 采用泰勒展开，即使在 $N_b > 10^6$ 时也能彻底避免浮点溢出与有效数字相消。
+将定理 1 应用于正文式 (4) 的双味玻色-哈伯德哈密顿量，亦可确定其在 $(U_1, U_2)$ 平面上的无符号问题耦合域。在 $(U_1 \ge 0, U_2 \le 0)$ 象限内，味交换时间反演 $\Theta = \sigma_x \mathcal{K}$（$\Theta^2 = +I$）保证对一切 $N_b \ge 1$ 权重非负。在双吸引象限 $(U_1 \le 0, U_2 \le 0)$ 内，式 (S3) 与式 (S4) 的两个 HS 辅助场均为实势场并保持普通复共轭 $\Theta = \mathcal{K}$（$\Theta^2 = +I$），对任意实轨道 $P$ 与偶数粒子数 $N_a, N_b$ 同样给出非负权重 $[P^{\mathsf{T}}\mathcal{B}_a P]^{N_a}[P^{\mathsf{T}}\mathcal{B}_b P]^{N_b} \ge 0$（其基态坍缩至单个格点）。而在 $U_2 > 0$ 半平面（无论 $U_1$ 正负），不存在粒子数守恒的 $\Theta^2 = +I$ 无符号解耦：直接解耦总密度会引入破坏一切反幺正对称性的虚标量势 $\mathrm{i}\phi_2 I_2$；利用玻色自旋恒等式 $(\hat n_{a,i}+\hat n_{b,i})^2 = \sum_{\alpha=x,y,z}(\hat\psi_i^\dagger \sigma_\alpha \hat\psi_i)^2 - 2(\hat n_{a,i}+\hat n_{b,i})$ 改写则至少需要两个排斥虚泡利场（$\mathrm{i}\phi_x\sigma_x + \mathrm{i}\phi_y\sigma_y$），而任意 $\Theta^2 = +I$ 算符下 $\Theta$-奇的 $2\times 2$ 厄米矩阵空间仅为一维，这类多分量虚泡利场仅能与 $\Theta = \mathrm{i}\sigma_y\mathcal{K}$（$\Theta^2 = -I$）对易。
 
-### II.E. 双味试探态
+### II.C. 无符号问题辅助场量子蒙特卡洛方法的统一对比
 
-对于满足 $N_a = N_b$ 且 $\mathcal{B}_b = \mathcal{B}_a^*$ 的双味玻色体系 $\hat{\boldsymbol{a}}$ 与 $\hat{\boldsymbol{b}}$，正文式 (2) 的共轭乘积态
+为将固定粒子数 BPQMC 置于更宏大的方法学图景中审视，将量子统计（费米子与玻色子）和统计系综（有限温巨正则求迹与零温固定粒子数投影）张成的无符号问题辅助场量子蒙特卡洛四个象限作统一对比极具启发性，核心结构汇总于表 S1。
+
+在费米体系中，泡利不相容原理将单模占据数限制在 $0$ 与 $1$，由此决定了有限温与零温两种框架的数学结构：
+
+1. *有限温费米 AFQMC：* 对全部费米 Fock 态求巨正则热力学迹 $\operatorname{Tr} e^{-\beta(\hat H - \mu\hat N)}$ 给出行列式权重 $\det[I + \mathcal{B}(\beta,0)]$（或在配对 Majorana 表象下给出 Pfaffian）；该迹在任意化学势与辅助场构型下均严格收敛，单次扫描更新复杂度为 $O(N_\tau N^3)$ [68, 69, 71, 72]。由于费米行列式或 Pfaffian 可随辅助场连续穿越零点而变号，一般 Majorana 表象下的对称性分类证明，保证权重恒非负需要至少两个彼此反对易的 Majorana 时间反演对称性，即 Kramers 类 $\{-,-\}$（其中 $\Theta_1\Theta_2$ 生成 $\mathrm{U}(1)$ 粒子数守恒，在粒子数守恒复费米子表象下退化为单一 $\Theta^2 = -I$ Kramers 配对判据 [75]）与 Majorana 类 $\{+,-\}$ [78, 80, 82]，并进一步拓展至分裂正交群、Majorana 反射正定性、半群收缩与 Pfaffian 正定结构 [79, 81, 86, 87]。
+2. *零温费米 PQMC：* 对 $N_f$ 费米子 Slater 行列式试探态 $|\Phi_T\rangle = \prod_{m=1}^{N_f}(\hat{\boldsymbol{c}}^\dagger P_m)|0\rangle$（$P \in \mathbb{C}^{N\times N_f}$）作基态投影，构型交叠归结为 $N_f \times N_f$ 行列式 $\det[P^\dagger \mathcal{B}(2\theta,0)P]$（对配对试探态则为 Majorana Pfaffian 交叠）[72, 78, 98, 99]。由于泡利不相容原理要求 $N_f$ 条正交单粒子轨道，虚时传播与 QR/SVD 正交稳定化在有限填充（$N_f \propto N$）下呈三次方标度 $O(N_\tau N N_f^2)$。其无符号问题对称性同样由 Kramers 类 $\{-,-\}$ 与 Majorana 类 $\{+,-\}$（以及反射正定性与分裂正交群结构）统摄 [75, 78–81]；在粒子数守恒的 Kramers 类（$\Theta^2 = -I$）中，将占据列配为 $(P_m, \Theta P_m)$ 可保证 $\det[P^\dagger \mathcal{B} P] \ge 0$，对单对轨道而言费米反对称交换恰抵消 $-\beta^*$ 而给出 $|\alpha|^2 + |\beta|^2 \ge 0$。
+
+过去四十年来，有限温费米 AFQMC 与零温费米 PQMC 共同构成了强关联电子物理的旗舰级无偏数值基石，在赝能隙与奇异金属热力学、Dirac 与解禁闭量子临界点、$\mathrm{SU}(2N)$ 量子磁性、巡游反铁磁与向列量子临界性以及二维非常规超导配对等重大前沿问题上持续取得决定性突破 [71, 72, 73, 75, 76, 78–85]。
+
+在玻色体系中，无上限的单模占据数（$0, 1, 2, \ldots$）从根本上改变了热力学求迹的收敛性质与零温基态投影所需的对称性类别：
+
+3. *有限温巨正则玻色 BAFQMC：* 在 $\operatorname{Tr} e^{-\beta(\hat H - \mu\hat N)}$ 中对无上限玻色占据数求和使每个单模贡献无穷几何级数，给出逆行列式权重 $[\det(I - \mathcal{B}(\beta,0))]^{-1}$，扫描复杂度为 $O(N_\tau N^3)$，且要求所有辅助场构型满足谱半径求迹收敛条件 $\rho(\mathcal{B}) < 1$（由此限定化学势低于无相互作用能带底并要求热稳定排斥通道）[96, 97, 104, 105]。在这一收敛域内 $\det(I - \mathcal{B})$ 永不为零，因此无论 $\Theta^2 = +I$ 还是 $\Theta^2 = -I$ 的反幺正时间反演对称性（以及玻色反射正定性）均可将非实本征值配对为 $|1 - \lambda|^2 > 0$ 并把实本征值约束在 $1$ 以下，在几何阻挫晶格上严格保证热力学权重恒正 [96]。
+4. *零温固定粒子数玻色 BPQMC（本工作）：* 直接在固定粒子数扇区作基态投影，用单粒子振幅的有限次多项式取代无穷几何级数，从而彻底解除化学势上界与求迹收敛限制，在任意玻色子密度及吸引或排斥相互作用通道中均无条件良定义。更重要的是，由于玻色子不受泡利不相容原理束缚，每味全部 $N_b$ 个玻色子均可凝聚于同一试探轨道矢量之中，在单体虚时演化下保持单矢量闭合而无需正交矩阵分解或矩阵求逆，将扫描计算复杂度从三次方 $O(N_\tau N^3)$ 降至平方量级 $O(N_\tau N^2)$（局域更新仅需 $O(1)$）。与此同时，玻色对称交换以积和式取代行列式，将无符号问题所需的时间反演类由 $\Theta^2 = -I$ 反转为 $\Theta^2 = +I$。事实上，在 $\Theta^2 = -I$ 下，反幺正性迫使 $\langle P | \Theta P \rangle = \langle \Theta(\Theta P) | \Theta^2 P \rangle = -\langle P | \Theta P \rangle = 0$（排除 $\Theta$ 不变单轨道凝聚态），并在配对态中令 $M_{21} = -\beta^*$，使 $N_b = 1$ 的费米行列式与玻色积和式呈现鲜明对比：
 
 $$
-|\Phi_T^{(2)}(P)\rangle = \frac{1}{N_b!} \left(\hat{\boldsymbol{a}}^\dagger P\right)^{N_b} \left(\hat{\boldsymbol{b}}^\dagger P^*\right)^{N_b} |0\rangle, \tag{S24}
+\det\begin{pmatrix} \alpha & \beta \\ -\beta^* & \alpha^* \end{pmatrix} = |\alpha|^2 + |\beta|^2 \ge 0, \qquad
+    \operatorname{per}\begin{pmatrix} \alpha & \beta \\ -\beta^* & \alpha^* \end{pmatrix} = |\alpha|^2 - |\beta|^2. \tag{S18}
 $$
 
-具有非负交叠 $|P^\dagger \mathcal{B}_a(2\theta,0) P|^{2N_b} \ge 0$，在每个构型下严格满足 $\langle \hat a_i^\dagger \hat b_j \rangle_\phi = 0$ 与 $\langle \hat b_i^\dagger \hat b_j \rangle_\phi = \overline{G}_{ji}^*$。当哈密顿量存在跨味跃迁时，对称化总粒子数凝聚态 $|\tilde\Phi_T(P)\rangle = [(2N_b)!]^{-1/2} (\hat{\boldsymbol{a}}^\dagger P + \hat{\boldsymbol{b}}^\dagger P^*)^{2N_b} |0\rangle$ 同样在单体演化下保持封闭，允许非零单构型跨味格林函数，且在跨味项为零时退化为 $[2\operatorname{Re}(P^\dagger \mathcal{B}_a P)]^{2N_b} \ge 0$。
+费米反对称性依赖 $\Theta^2 = -I$ 来抵消 $-\beta^*$，而玻色对称性将各交换路径同号相加，因而需要 $\Theta^2 = +I$（$M_{21} = +\beta^*$）以使跨轨道跃迁以 $|\alpha|^2 + |\beta|^2 \ge 0$ 相长叠加 [式 (S15)]。
+
+**表 S1.** 跨越量子统计与统计系综的四类无符号问题辅助场量子蒙特卡洛方法统一对比。费米体系中的 $\{\pm,\pm\}$ 表示彼此反对易的 Majorana 时间反演对称类 [80, 82]，其中 Kramers 类 $\{-,-\}$ 在 $\mathrm{U}(1)$ 粒子数守恒时约化为单一 $\Theta^2 = -I$ [75]；玻色体系中的 $\{+\}$ 与 $\{-\}$ 表示满足 $\Theta^2 = +I$ 或 $-I$ 的单一时间反演对称性。
+
+| 方法框架 | 统计系综 | 构型权重 | 扫描代价 | 无符号问题对称类 |
+| :--- | :--- | :--- | :--- | :--- |
+| 费米 AFQMC [68, 75, 80, 82] | 巨正则系综（$T > 0$） | $\det[I + \mathcal{B}]$ 或 $\operatorname{Pf}$ | $O(N_\tau N^3)$ | Kramers 类 $\{-,-\}$，Majorana 类 $\{+,-\}$ |
+| 费米 PQMC [78, 80, 98] | 基态投影（$T = 0$） | $\det[P^\dagger \mathcal{B} P]$ 或 $\operatorname{Pf}$ | $O(N_\tau N N_f^2)$ | Kramers 类 $\{-,-\}$，Majorana 类 $\{+,-\}$ |
+| 玻色 BAFQMC [96, 97] | 巨正则系综（$T > 0$，$\rho(\mathcal{B})<1$） | $[\det(I - \mathcal{B})]^{-1}$ | $O(N_\tau N^3)$ | $\{+\}$ 或 $\{-\}$（$\Theta^2 = \pm I$） |
+| 玻色 BPQMC（本工作） | 固定 $N_{\mathrm{tot}}$（$T = 0$，任意填充 $n$） | $[P^\dagger \mathcal{B} P]^{N_b}$ 或 $\operatorname{per}[P^\dagger \mathcal{B} P]$ | $O(N_\tau N^2)$ | $\Theta^2 = +I$（粒子数守恒） |
+
+正如有限温 AFQMC 与零温 PQMC 的结合奠定了强关联费米多体系统无偏数值计算的完整版图，有限温 BAFQMC [96] 与固定粒子数 $O(N_\tau N^2)$ BPQMC 的结合补齐了辅助场量子蒙特卡洛的玻色半壁江山，为大规模研究二维及更高维阻挫玻色-哈伯德相图、平带与自旋轨道耦合凝聚物态、自束缚量子液滴以及玻色量子相变开辟了广阔前景。
 
 ---
 
-## III. 时间反演对称性证明与玻色积和式
+## III. 三角晶格玻色-哈伯德模型的更多分析
 
-本节给出反幺正时间反演算符 $\Theta = U \mathcal{K}$（$U^\dagger U = I$，$\mathcal{K}$ 为复共轭）下定理 1 对单轨道凝聚态与一般双轨道玻色积和式的完整证明，并证明为何满足 $\Theta^2 = -I$ 的反幺正对称性无法保护玻色投影蒙特卡洛的权重正性。由 $\Theta^2 = U U^* = \pm I$ 及 $U^\dagger = U^{-1}$，两边乘以 $U^{\mathsf{T}}$ 立得：当 $\Theta^2 = +I$ 时 $U^{\mathsf{T}} = U$，当 $\Theta^2 = -I$ 时 $U^{\mathsf{T}} = -U$。
+### III.A. 超流关联量与均匀超流相的热力学极限稳定性
 
-### III.A. $\Theta^2 = +I$ 下的单轨道试探态
-
-设每个 HS 解耦后的切片矩阵 $h_\ell(\phi_\ell)$ 均与 $\Theta = U\mathcal{K}$ 对易，即 $U h_\ell(\phi_\ell)^* U^\dagger = h_\ell(\phi_\ell)$，从而 $U \mathcal{B}(2\theta,0)^* U^\dagger = \mathcal{B}(2\theta,0)$。对于 $\Theta^2 = +I$（$U^{\mathsf{T}} = U$）下满足 $P = \Theta P = U P^*$ 的单轨道试探态 $|\Phi_T^{(1)}(P)\rangle$，有 $P^* = U^\dagger P$ 与 $P^{\mathsf{T}} = (U P^*)^{\mathsf{T}} = P^\dagger U^{\mathsf{T}} = P^\dagger U$。对单粒子交叠取复共轭得
+在阻挫跃迁 $t > 0$ 的三角晶格上，单粒子色散 $\varepsilon_{\boldsymbol{k}} = t |1 + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_1} + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_2}|^2 - 3t$ 将能带极大值 $+6t$ 置于 $\boldsymbol{\Gamma}$ 点，并在布里渊区角点 $\pm\boldsymbol{K}$ 处取简并极小值 $\varepsilon_{\min} = -3t$ [图 S2(a)]。为探测阻挫凝聚及其在 $L \to \infty$ 极限下的稳定性，我们测量单粒子超流关联函数、结构因子以及无量纲关联长度比：
 
 $$
-\left(P^\dagger \mathcal{B} P\right)^*
-    = P^{\mathsf{T}} \mathcal{B}^* P^*
-    = \left(P^\dagger U\right) \left(U^\dagger \mathcal{B} U\right) \left(U^\dagger P\right)
-    = P^\dagger \mathcal{B} P \in \mathbb{R}. \tag{S25}
+C_{\mathrm{SF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \langle \hat a_i^\dagger \hat a_{i+\boldsymbol{r}} + \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \rangle, \qquad
+    S_{\mathrm{SF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j \rangle, \qquad
+    R_{\mathrm{SF}}(\boldsymbol{K}) = 1 - \frac{S_{\mathrm{SF}}(\boldsymbol{K}+\delta\boldsymbol{k})}{S_{\mathrm{SF}}(\boldsymbol{K})}, \tag{S19}
 $$
 
-将该严格实数标量取任意偶数次幂 $N_b = 2m$（$m \in \mathbb{Z}_{\ge 1}$）即确保 $[P^\dagger \mathcal{B}(2\theta,0) P]^{2m} \ge 0$，证毕定理 1 的单轨道部分。物理上，这直接适用于偶数粒子数下的单味吸引玻色-哈伯德模型（$U_1 = 0$，$U_2 \le 0$）。
+其中 $\delta\boldsymbol{k}$ 为偏离 $\boldsymbol{K}$ 点的最小倒格矢步长。在具有长程序的 $\pm\boldsymbol{K}$ 超流相中，随体系尺寸增大，$S_{\mathrm{SF}}(\boldsymbol{K})$ 保持有限值而 $S_{\mathrm{SF}}(\boldsymbol{K}+\delta\boldsymbol{k}) \to 0$，从而驱动 $R_{\mathrm{SF}}(\boldsymbol{K}) \to 1$。
 
-### III.B. $\Theta^2 = +I$ 下的双轨道玻色积和式
+如图 S2(b),(c) 所示，弱 $U_1$ 均匀超流相在第一布里渊区六个角点 $\pm\boldsymbol{K}$ 处形成尖锐 Bragg 凝聚峰；将环面最大距离 $r = L/2$ 处的长程超流关联 $C_{\mathrm{SF}}(L/2)/n$ 对 $1/L$ 作热力学极限外推，证实体系在 $L \to \infty$ 时保持近乎完全的宏观凝聚（$C_{\mathrm{SF}}(L/2)/n \to 0.99$ 且 $R_{\mathrm{SF}}(\boldsymbol{K}) \to 1$）。$\pm\boldsymbol{K}$ 两支凝聚振幅的相干叠加会诱导出正比于超流序的微弱 $2\boldsymbol{K} \equiv -\boldsymbol{K}$ 密度谐波，而密度波与配对关联长度比在渡越区均比 $R_{\mathrm{SF}}(\boldsymbol{K})$ 更快衰减，排除了其间存在独立超固相或配对超流相的可能。
 
-现考虑产生算符为 $\hat{\boldsymbol{\psi}}^\dagger$ 的一般 $N_{\mathrm{m}}$ 模式玻色体系，其单体演化算符 $\hat U(2\theta,0)$ 的 $N_{\mathrm{m}} \times N_{\mathrm{m}}$ 矩阵 $\mathcal{B} \equiv \mathcal{B}(2\theta,0)$ 与 $\Theta = U\mathcal{K}$ 对易（$U \mathcal{B}^* U^\dagger = \mathcal{B}$），允许任意保持 $\Theta$ 不变的跨味或自旋轨道耦合。取任意归一化单粒子矢量 $P_1 \equiv P$（$P_1^\dagger P_1 = 1$）及其时间反演伙伴 $P_2 \equiv \Theta P = U P_1^*$ 构造双轨道试探态
+> **FIG. S2. 三角晶格阻挫 $\pm\boldsymbol{K}$ 色散与均匀超流稳定性（$t=1$）。** (a) 沿 $\boldsymbol{\Gamma}\to\boldsymbol{M}\to\boldsymbol{K}\to\boldsymbol{\Gamma}$ 的单玻色子色散 $\varepsilon(\boldsymbol{k})/t$（$t > 0$），在布里渊区角点 $\pm\boldsymbol{K}$ 处达到简并全局极小值 $-3t$（插图为第一布里渊区等高线图）。(b) 均匀超流相（$L=36$，$n=1$，$U_1=0.05$）的动量空间结构因子 $S_{\mathrm{SF}}(\boldsymbol{k})$，在 $\pm\boldsymbol{K}$ 处呈现六个尖锐 Bragg 峰。(c) $n=2$ 时长程超流关联 $C_{\mathrm{SF}}(L/2)/n$ 对 $1/L$ 的热力学极限外推（$L=12$ 至 $42$），对比均匀超流序的持续存在与超流液滴区全局相干的消失。
 
-$$
-|\Phi_T^{(2)}(P_1, P_2)\rangle = \mathcal{N} \left(\hat{\boldsymbol{\psi}}^\dagger P_1\right)^{N_b} \left(\hat{\boldsymbol{\psi}}^\dagger P_2\right)^{N_b} |0\rangle, \tag{S26}
-$$
+### III.B. 量子涨落束缚的可压缩超流液滴机制
 
-其中 $\mathcal{N} > 0$ 为实归一化常数（当 $P_1^\dagger P_2 = 0$ 时化为 $\mathcal{N} = 1/N_b!$）。定义四个单粒子交叠标量
+为定量刻画自束缚液滴的空间结构，我们测量逆参与率
 
 $$
-\alpha \equiv P_1^\dagger \mathcal{B} P_1, \qquad
-    \tilde\alpha \equiv P_2^\dagger \mathcal{B} P_2, \qquad
-    \beta \equiv P_1^\dagger \mathcal{B} P_2, \qquad
-    \tilde\beta \equiv P_2^\dagger \mathcal{B} P_1. \tag{S27}
+\mathrm{IPR} = \frac{1}{N_b^2} \sum_{i=1}^{N} \langle \hat n_{a,i}^2 \rangle, \qquad
+    \xi = \mathrm{IPR}^{-1/2}, \qquad
+    n_{\mathrm{eff}} = \frac{N_{\mathrm{tot}}}{\xi^2}, \tag{S20}
 $$
 
-代入 $P_2 = U P_1^*$ 与 $\mathcal{B}^* = U^\dagger \mathcal{B} U$ 直接求得 $\tilde\alpha$：
+它直接给出局域态的特征线性尺度 $\xi$ 与内部玻色子密度 $n_{\mathrm{eff}}$。（在极小粒子数下，扣除格点对易子贡献 $\sum_i \langle \hat n_{a,i}\rangle/N_b^2 = 1/N_b$ 可消去散粒噪声底；而在 $N_{\mathrm{tot}} \ge 10^3$ 的稠密液滴中，两种定义差异小于百分之一。）图 S3(a) 的实空间总密度关联 $\langle \hat n_{\boldsymbol{r}} \hat n_{\boldsymbol{0}}\rangle/n^2$（$\hat n_i = \hat n_{a,i} + \hat n_{b,i}$）证实质量密度与正文图 1(c) 中的 $120^\circ$ 超流相位关联共局域在同一个圆形自束缚核心内；图 S3(b) 对比 $L = 30$ 至 $60$ 六种晶格尺寸进一步表明，只要 $\xi \ll L$，$\xi$ 仅取决于 $N_{\mathrm{tot}}$ 与 $U_1$，对外部晶格尺寸完全不敏感。
+
+> **FIG. S3. 三角晶格超流液滴的自束缚结构、晶格尺寸独立性与可压缩标度（$t=1$）。** (a) 自束缚液滴的实空间二维总密度关联 $\langle \hat n_{\boldsymbol{r}} \hat n_{\boldsymbol{0}}\rangle/n^2$（$L=36$，$n=32$，$U_1=5$），与正文图 1(c) 的 $120^\circ$ 超流核心完全共局域。(b) 固定 $U_1=10$（$U_2=0$）下，跨越 $L=30$ 至 $60$ 六种晶格尺寸的液滴尺度 $\xi$ 随 $N_{\mathrm{tot}}$ 的变化，吻合 $N_{\mathrm{tot}}^{1/6}$ Bogoliubov 幂律（虚线）。(c) 强耦合区（$L=21$，$U_1 = 50$ 至 $100$）重标度内部密度 $n_{\mathrm{eff}}(U_1/t)^{-1/3}$ 随 $N_{\mathrm{tot}}$ 的数据坍缩，证实可压缩 $N_{\mathrm{tot}}^{2/3}$ 标度（虚线）。
+
+自束缚现象与幂律可压缩性的物理机制可由面积 $A \sim \xi^2$、内部密度 $n_{\mathrm{eff}} \sim N_{\mathrm{tot}}/\xi^2$ 液滴核心内的 Bogoliubov 涨落理论清晰阐明。将围绕 $\boldsymbol{K}$ 点凝聚态的激发分解为总密度模式与反对称相对密度模式 $\hat d_{\boldsymbol{q}} = (\hat a_{\boldsymbol{K}+\boldsymbol{q}} - \hat b_{\boldsymbol{K}+\boldsymbol{q}})/\sqrt{2}$，排斥相互作用 $U_1 \sum_i (\hat n_{a,i} - \hat n_{b,i})^2$ 在相对通道中给出二次型哈密顿量
 
 $$
-\tilde\alpha = (P_1^{\mathsf{T}} U^\dagger) \mathcal{B} (U P_1^*) = P_1^{\mathsf{T}} \mathcal{B}^* P_1^* = \left(P_1^\dagger \mathcal{B} P_1\right)^* = \alpha^*. \tag{S28}
+\hat H_{\mathrm{Bog}} = \sum_{\boldsymbol{q} \neq 0} \left[ \left(\epsilon_{\boldsymbol{q}} + 2U_1 n_{\mathrm{eff}}\right) \hat d_{\boldsymbol{q}}^\dagger \hat d_{\boldsymbol{q}} + U_1 n_{\mathrm{eff}} \left(\hat d_{\boldsymbol{q}}^\dagger \hat d_{-\boldsymbol{q}}^\dagger + \hat d_{\boldsymbol{q}} \hat d_{-\boldsymbol{q}}\right) + U_1 n_{\mathrm{eff}} \right], \tag{S21}
 $$
 
-同理，对 $\beta$ 取复共轭并代入 $\Theta^2 = \pm I$ 对应的 $U U^* = \pm I$，即得 $\tilde\beta$ 与 $\beta^*$ 的关系：
+其中 $\epsilon_{\boldsymbol{q}} = \varepsilon_{\boldsymbol{K}+\boldsymbol{q}} - \varepsilon_{\boldsymbol{K}} \ge 0$，常数项 $\sum_{\boldsymbol{q}\neq 0} U_1 n_{\mathrm{eff}} \approx U_1 N_{\mathrm{tot}}$ 代表无关联凝聚态中泊松粒子数涨落带来的广延排斥代价。通过变换 $\hat d_{\boldsymbol{q}} = u_{\boldsymbol{q}} \hat\gamma_{\boldsymbol{q}} + v_{\boldsymbol{q}} \hat\gamma_{-\boldsymbol{q}}^\dagger$ 对角化 $\hat H_{\mathrm{Bog}}$，可得有能隙相对密度准粒子色散 $\omega_{\boldsymbol{q}} = \sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})}$ 及基态零点能修正 $\frac{1}{2}\sum_{\boldsymbol{q}\neq 0}(\omega_{\boldsymbol{q}} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}})$。在强耦合区 $U_1 n_{\mathrm{eff}} \gg t \ge \epsilon_{\boldsymbol{q}}$（且相对模式耗散微弱 $U_1 < t n_{\mathrm{eff}}$）下，按小量 $\epsilon_{\boldsymbol{q}}/(U_1 n_{\mathrm{eff}})$ 展开得到
 
 $$
-\beta^* = \left(P_1^\dagger \mathcal{B} U P_1^*\right)^*
-    = P_1^{\mathsf{T}} \mathcal{B}^* U^* P_1
-    = P_1^{\mathsf{T}} \left(U^\dagger \mathcal{B} U\right) U^* P_1
-    = \pm P_1^{\mathsf{T}} U^\dagger \mathcal{B} P_1
-    = \pm P_2^\dagger \mathcal{B} P_1
-    = \pm \tilde\beta \qquad (\Theta^2 = \pm I). \tag{S29}
+\frac{1}{2}\left(\omega_{\boldsymbol{q}} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}}\right)
+    = -U_1 n_{\mathrm{eff}} + \sqrt{U_1 n_{\mathrm{eff}} \epsilon_{\boldsymbol{q}}} - \frac{1}{2}\epsilon_{\boldsymbol{q}} + O\!\left(\frac{\epsilon_{\boldsymbol{q}}^{3/2}}{\sqrt{U_1 n_{\mathrm{eff}}}}\right). \tag{S22}
 $$
 
-为计算 $2N_b$ 玻色子交叠 $\langle \Phi_T^{(2)}(P_1, P_2) | \hat U(2\theta,0) | \Phi_T^{(2)}(P_1, P_2) \rangle$，引入演化后的产生算符 $\hat c_1^\dagger = \hat{\boldsymbol{\psi}}^\dagger (\mathcal{B} P_1)$、$\hat c_2^\dagger = \hat{\boldsymbol{\psi}}^\dagger (\mathcal{B} P_2)$ 以及湮灭算符 $\hat d_1 = P_1^\dagger \hat{\boldsymbol{\psi}}$、$\hat d_2 = P_2^\dagger \hat{\boldsymbol{\psi}}$。其正则对易子为 $[\hat d_1, \hat c_1^\dagger] = \alpha$、$[\hat d_1, \hat c_2^\dagger] = \beta$、$[\hat d_2, \hat c_1^\dagger] = \tilde\beta$ 与 $[\hat d_2, \hat c_2^\dagger] = \alpha^*$。将 $\langle 0 | \hat d_1^{N_b} \hat d_2^{N_b} (\hat c_1^\dagger)^{N_b} (\hat c_2^\dagger)^{N_b} | 0 \rangle$ 按全部 $(2N_b)!$ 个 Wick 缩并展开，即得 $2N_b \times 2N_b$ 分块矩阵 $\left(\begin{smallmatrix} \alpha J & \beta J \\ \tilde\beta J & \alpha^* J \end{smallmatrix}\right)$ 的积和式（其中 $J$ 为 $N_b \times N_b$ 全 $1$ 矩阵）。按与 $\hat c_2^\dagger$ 配对的 $\hat d_1$ 算符个数 $k \in \{0, 1, \ldots, N_b\}$ 分类计数分为精确三步：
+首项 $-U_1 n_{\mathrm{eff}}$ 逐模抵消了无关联泊松排斥能 $U_1 N_{\mathrm{tot}}$，直观展示了局域两味锁定如何消除广延相互作用代价。对液滴内部支撑的全部 $A \sim \xi^2$ 个空间模式求次领头正零点能 $\sqrt{U_1 n_{\mathrm{eff}} \epsilon_{\boldsymbol{q}}}$ 之和，则给出随液滴收缩而减小的总涨落能 $E_{\mathrm{fluct}}(\xi) \sim \xi^2 \sqrt{t U_1 n_{\mathrm{eff}}} = \xi \sqrt{t U_1 N_{\mathrm{tot}}}$。将这一向内束缚能与向外动能弯曲代价 $E_{\mathrm{kin}}(\xi) \sim t N_{\mathrm{tot}}/\xi^2$ 之和对 $\xi$ 极小化，即得正文式 (5) 的普适标度律 $\xi \sim (t/U_1)^{1/6} N_{\mathrm{tot}}^{1/6}$ 与 $n_{\mathrm{eff}} \sim (U_1/t)^{1/3} N_{\mathrm{tot}}^{2/3}$，与正文图 1(f) 及图 S3(c) 的数据坍缩完全一致。
 
-1. 从 $N_b$ 个 $\hat d_1$ 与 $N_b$ 个 $\hat c_2^\dagger$ 中各选出 $k$ 个进行配对（共 $\binom{N_b}{k}^2$ 种选法），并对这 $k$ 对作全排列（$k!$ 种方式），贡献因子 $\binom{N_b}{k}^2 k! \beta^k$。
-2. 将剩余的 $N_b - k$ 个 $\hat d_1$ 与 $N_b$ 个 $\hat c_1^\dagger$ 中任选的 $N_b - k$ 个配对（目标选法 $\binom{N_b}{N_b-k} = \binom{N_b}{k}$ 种，排列方式 $(N_b-k)!$ 种），贡献因子 $\binom{N_b}{k} (N_b - k)! \alpha^{N_b - k}$。
-3. 将 $N_b$ 个 $\hat d_2$ 划分为 $k$ 个与剩余 $k$ 个 $\hat c_1^\dagger$ 配对，以及 $N_b - k$ 个与剩余 $N_b - k$ 个 $\hat c_2^\dagger$ 配对，贡献因子 $\binom{N_b}{k} k! (N_b - k)! \tilde\beta^k (\alpha^*)^{N_b - k}$。
+### III.C. 有限尺寸渡越行为与总密度吸引相互作用的影响
 
-三步组合因子相乘得 $\binom{N_b}{k}^4 [k!(N_b-k)!]^2 = (N_b!)^2 \binom{N_b}{k}^2$。代入式 (S29)（$\Theta^2 = \pm I$ 对应 $\tilde\beta = \pm \beta^*$）即得精确积和式恒等式：
+将最优半径 $\xi \sim (t/U_1)^{1/6} N_{\mathrm{tot}}^{1/6}$ 代回 $E_{\mathrm{kin}} + E_{\mathrm{fluct}}$ 可见，自束缚液滴高于能带底 $-3t N_{\mathrm{tot}}$ 的额外能量为次广延的 $E_{\mathrm{drop}} \sim (t U_1)^{1/3} N_{\mathrm{tot}}^{2/3}$，而遍布全晶格 $L^2$ 个格点的均匀凝聚态则携带广延的相互作用能。因此，在固定填充 $n = N_{\mathrm{tot}}/L^2$ 下，更大尺寸的体系包含更多玻色子，在更弱的耦合 $U_1$ 下便倾向于形成自束缚液滴，使渡越耦合 $U_{1,c}(L)$ 随 $L$ 从 $12$ 增至 $48$ 系统地向小 $U_1$ 方向移动 [正文图 1(e)]（在渐近弱耦合分支 $U_1 n \ll t$ 中满足 $U_{1,c}(L)/t \sim n^{-1/2} L^{-1}$）。最后，加入总密度吸引 $U_2 < 0$ 会引入与动能压强同具 $1/\xi^2$ 标度的吸引能 $\sim -|U_2| N_{\mathrm{tot}}^2 / \xi^2$；一旦 $|U_2| N_{\mathrm{tot}} \gtrsim t$，吸引作用即压倒动能压强并将液滴压缩至单个格点（$\xi \to 1$），如图 S4 所示。
 
-$$
-\langle \Phi_T^{(2)}(P_1, P_2) | \hat U(2\theta,0) | \Phi_T^{(2)}(P_1, P_2) \rangle
-    = \mathcal{N}^2 (N_b!)^2 \sum_{k=0}^{N_b} \binom{N_b}{k}^2 \left(\pm 1\right)^k |\alpha|^{2(N_b - k)} |\beta|^{2k}. \tag{S30}
-$$
-
-当 $\Theta^2 = +I$ 时，式 (S30) 中每一项对所有 $N_b \ge 1$ 均严格非负，定理 1 证毕。
-
-### III.C. $\Theta^2 = -I$ 在玻色投影蒙特卡洛中失效的代数原因
-
-与巨正则玻色求迹 [96] 及费米 Kramers 行列式 [75, 80] 不同，满足 $\Theta^2 = -I$（$U^{\mathsf{T}} = -U$）的反幺正对称性因两条代数原因无法保证 BPQMC 的权重正性：
-
-1. *单轨道正交性：* 对任意矢量 $P \in \mathbb{C}^{N_{\mathrm{m}}}$ 与反对称矩阵 $U$（$U^{\mathsf{T}} = -U$），对标量 $P^\dagger (\Theta P)$ 取转置得
-
-   $$
-   P^\dagger (\Theta P) = \sum_{ij} P_i^* U_{ij} P_j^* = -\sum_{ij} P_j^* U_{ji} P_i^* = -P^\dagger (\Theta P) = 0, \tag{S31}
-   $$
-
-   因而不存在任何非零矢量满足 $P = \Theta P$。
-
-2. *玻色积和式不定号：* 在式 (S30) 中，$\Theta^2 = -I$ 引入交替符号因子 $(-1)^k$。当 $N_b = 1$ 时，玻色积和式化为 $|\alpha|^2 - |\beta|^2$，只要跨轨道演化满足 $|\beta| > |\alpha|$ 便严格为负；与之对照，对应的 $2\times 2$ 费米 Kramers 行列式为 $|\alpha|^2 + |\beta|^2 \ge 0$。
-
-综合上述结果，不同量子统计与系综之间呈现出鲜明的结构分野：费米辅助场行列式依赖 $\Theta^2 = -I$ 的 Kramers 简并 [75, 80, 82]，有限温巨正则玻色求迹在求迹收敛条件下对 $\Theta^2 = \pm I$ 均受保护 [96]，而固定粒子数玻色投影积和式则专需 $\Theta^2 = +I$ 以确保跨轨道缩并相长叠加。
+> **FIG. S4. 吸引相互作用 $U_2$ 下三角晶格超流液滴的压缩坍缩（$t=1$）。** $L=18$ 三角晶格在弱总密度吸引 $U_2 = -10^{-3} U_1$ 下液滴尺度 $\xi$ 随总玻色子数 $N_{\mathrm{tot}}$ 的变化，展示当 $|U_2| N_{\mathrm{tot}} \gtrsim t$ 时液滴迅速压缩至单个晶格格点（$\xi \to 1$，点线）。
 
 ---
 
-## IV. 精确对角化基准检验与模拟可观测量
+## IV. 笼目晶格玻色-哈伯德模型的更多分析
 
-为验证算法精度，我们在周期边界条件的 $3\times 3$ 三角晶格与 $2\times 2\times 3$ 笼目晶格团簇上，跨 $U_1 > 0$（$U_2 = 0$）与 $U_2 < 0$（$U_1 = 0$）两条通道将双味 BPQMC 与基于 QuSpin [141] 实现的固定粒子数精确对角化（ED）逐点比对 [图 S1]。所有模拟均取 $t = 1$、Trotter 步长 $\Delta\tau = 0.01$ 及均匀试探轨道 $P_i = 1/\sqrt{N}$（$N_b = 2, 3, 4$）。在 $U_1 > 0$（$U_2 = 0$）时，投影长度取 $2\theta = 128$（三角晶格）与 $2\theta = 256$（笼目晶格，用以分辨小能隙平带流形）以消除激发态混入；在 $U_2 < 0$（$U_1 = 0$）时，$2\theta = 128$ 即可实现充分基态收敛。在所有粒子数扇区与相互作用通道下，BPQMC 结果均与 ED 在统计误差内精确吻合（$\Delta\tau = 0.01$ 处的残余 Trotter 离散化偏差约为 $10^{-3}$）。
+### IV.A. 配对超流的形成机制与热力学极限标度
 
-> **FIG. S1. BPQMC 的精确对角化验证。** 空心符号的 BPQMC 均值及标准误差棒与实线所示的 QuSpin ED 曲线在每味粒子数 $N_b = 2, 3, 4$（$t = 1$，$\Delta\tau = 0.01$）下精确重合。(a),(b) $U_2 = 0$ 时 $3\times 3$ 三角晶格团簇（$2\theta = 128$）：单胞动能 $E_{\mathrm{kin}}/L^2$ 与超流结构因子 $S_{\mathrm{SF}}(\boldsymbol{K})$ 随 $U_1/t$ 的变化。(c),(d) $2\times 2\times 3$ 笼目团簇：$U_2 = 0$（$2\theta = 256$）时的单胞双占据数 $\langle \hat N_{\mathrm{dbl}}\rangle/L^2$ 随 $U_1/t$ 的变化，以及 $U_1 = 0$（$2\theta = 128$）时 $E_{\mathrm{kin}}/L^2$ 随 $|U_2|/t$ 的变化。
-
-记辅助场蒙特卡洛平均为 $\overline{\langle \cdots \rangle_\phi}$，格点总粒子数算符为 $\hat n_i = \hat n_{a,i} + \hat n_{b,i}$，则正文图 1 至补充材料图 S3 所报告的等时可观测量显式定义为：
+在阻挫跃迁 $t > 0$ 的笼目晶格上，三子格跃迁矩阵给出两条色散上能带以及严格位于 $\varepsilon_{\mathrm{flat}} = -2t$ 的平直最低能带 [图 S5(a)] [114]。平带中单个玻色子群速度为零且具有宏观简并，单粒子超流极易被相互作用摧毁。在排斥相互作用 $U_1 \sum_i (\hat n_{a,i} - \hat n_{b,i})^2$ 下，同格点异味配对态 $|1_a 1_b\rangle_i = \hat a_i^\dagger \hat b_i^\dagger |0\rangle$ 满足 $(\hat n_{a,i} - \hat n_{b,i})|1_a 1_b\rangle_i = 0$，处于零相互作用能子空间；相反，单个玻色子独自跃迁至近邻格点会在两个格点上产生味失衡，付出中间态激发能 $\Delta E = 2U_1$。由键 $\langle ij\rangle$ 上的二阶微扰论可知，一味玻色子虚跃迁后另一味紧随其后的协同过程产生如下有效配对跃迁振幅：
 
 $$
-E_{\mathrm{kin}} = t \sum_{\langle ij \rangle} \overline{\langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.} \rangle_\phi}, \qquad
-    \langle \hat N_{\mathrm{dbl}} \rangle = \sum_{i=1}^{N} \overline{\langle \hat n_{a,i} \hat n_{b,i} \rangle_\phi}, \tag{S32}
+t_{\mathrm{pair}}^{\mathrm{eff}} = \frac{t^2}{0 - 2U_1} + \frac{t^2}{0 - 2U_1} = -\frac{t^2}{U_1} < 0. \tag{S23}
 $$
 
-$$
-C_{\mathrm{SF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \overline{\langle \hat a_i^\dagger \hat a_{i+\boldsymbol{r}} + \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \rangle_\phi}, \qquad
-    S_{\mathrm{SF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \overline{\langle \hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j \rangle_\phi}, \tag{S33}
-$$
+由于该有效配对跃迁振幅为负号，几何阻挫在双玻色子配对通道中被彻底解除，笼目三能带谱整体上下翻转，从而为复合 $ab$ 玻色子对在零质心动量 $\boldsymbol{\Gamma} = \boldsymbol{0}$ 处打开唯一的色散能带极小点 [图 S5(b)]。
+
+> **FIG. S5. 沿 $\boldsymbol{\Gamma}\to\boldsymbol{M}\to\boldsymbol{K}\to\boldsymbol{\Gamma}$ 路径的笼目平带阻挫与配对通道阻挫解除。** (a) 笼目晶格三能带单玻色子色散 $\varepsilon_n(\boldsymbol{k})/t$（$t > 0$），在整个布里渊区内具有严格位于 $\varepsilon_{\mathrm{flat}} = -2t$ 的平直最低能带。(b) 二阶虚协同跃迁 $t_{\mathrm{pair}}^{\mathrm{eff}} = -t^2/U_1 < 0$ 产生的复合 $ab$ 对有效色散 $\varepsilon_{\mathrm{pair}}(\boldsymbol{k})/|t_{\mathrm{pair}}^{\mathrm{eff}}|$，能谱上下翻转并在 $\boldsymbol{\Gamma} = \boldsymbol{0}$ 处打开唯一的色散极小点。
+
+为表征缺乏单玻色子凝聚的配对超流序，我们测量配对关联函数、配对结构因子及 $\boldsymbol{\Gamma}$ 点关联长度比：
 
 $$
-C_{\mathrm{PSF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \overline{\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \hat a_{i+\boldsymbol{r}} \rangle_\phi}, \qquad
-    S_{\mathrm{PSF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \overline{\langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle_\phi}, \tag{S34}
+C_{\mathrm{PSF}}(\boldsymbol{r}) = \frac{1}{N} \sum_{i=1}^{N} \langle \hat a_i^\dagger \hat b_i^\dagger \hat b_{i+\boldsymbol{r}} \hat a_{i+\boldsymbol{r}} \rangle, \qquad
+    S_{\mathrm{PSF}}(\boldsymbol{k}) = \frac{1}{N^2} \sum_{i,j=1}^{N} e^{\mathrm{i}\boldsymbol{k}\cdot(\boldsymbol{r}_i-\boldsymbol{r}_j)} \langle \hat a_i^\dagger \hat b_i^\dagger \hat b_j \hat a_j \rangle, \qquad
+    R_{\mathrm{PSF}}(\boldsymbol{\Gamma}) = 1 - \frac{S_{\mathrm{PSF}}(\delta\boldsymbol{k})}{S_{\mathrm{PSF}}(\boldsymbol{\Gamma})}. \tag{S24}
 $$
 
+由于 $S_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ 包含 $i=j$ 的局域项，将 $R_{\mathrm{PSF}}(\boldsymbol{\Gamma}) \to 1$ 与长程实空间配对关联 $C_{\mathrm{PSF}}(L/2)/n^2$ 结合可严格检验宏观配对超流性。图 S6(a) 在最高达 $L = 48$（$6912$ 个格点）的体系尺寸上对 $1/L$ 作外推，证实 $C_{\mathrm{PSF}}(L/2)/n^2$ 在热力学极限下收敛至有限配对凝聚密度 $\approx 0.28$ 且 $R_{\mathrm{PSF}}(\boldsymbol{\Gamma}) \to 1$，而单粒子关联 $C_{\mathrm{SF}}(r)/n$ 仅在单六边形跨径 $r = a$ 处因平带相消干涉呈现短程反相负关联（$C_{\mathrm{SF}}(a)/n \approx -0.065$），在 $r \ge 2a$ 及 $r = L/2$ 处干净地衰减为零 [正文图 2(d)]。无论在填充 $n = 2$ [正文图 2(e)，临界耦合外推至有限值 $U_{1,c} \approx 5\times 10^{-3}$] 还是在稀疏填充 $n = 1/18$ [图 S6(b)] 下，配对超流相随尺寸增大均愈发清晰锐利。
+
+> **FIG. S6. 笼目晶格配对超流的热力学极限标度（$t=1$）。** (a) 配对超流相内（$U_1=10^{-3}$，$n=20$，$L=12$ 至 $48$）对 $1/L$ 的热力学极限外推，证实有限长程配对序 $C_{\mathrm{PSF}}(L/2)/n^2 \to 0.28$ 与 $R_{\mathrm{PSF}}(\boldsymbol{\Gamma}) \to 1$，同时单粒子相干 $C_{\mathrm{SF}}(L/2)/n \to 0$。(b) 稀疏填充 $n = 1/18$ 下 $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ 在 $L=12$ 至 $36$ 上的有限尺寸标度。
+
+从对称性视角看，这一零温笼目配对超流精确实现了电荷-$4e$超导背后的序参量结构 [118–120, 136–140]。若将两味玻色子 $\hat a_i, \hat b_i$ 视为占据不同能带、谷或层通道的紧束缚电荷-$2e$ Cooper 对，单玻色子凝聚（$\langle \hat a_i \rangle \neq 0$）对应常规电荷-$2e$超导；而异味复合算符凝聚 $\langle \hat a_i \hat b_i \rangle \neq 0$ 且单粒子序 $\langle \hat a_i \rangle = \langle \hat b_i \rangle = 0$ 则在破缺 $\mathrm{U}(1)_a \times \mathrm{U}(1)_b$ 的同时保留局域 $\mathbb{Z}_2$ 变换 $(\hat a_i, \hat b_i) \mapsto (-\hat a_i, -\hat b_i)$，由此给出标志电荷-$4e$凝聚体的半磁通量子周期性。在电子配对密度波与 $\mathrm{CsV_3Sb_5}$ 环器件等笼目超导平台中 [118, 119, 137, 139]，残余电荷-$4e$配对通常在中间有限温度窗口内寻找，依赖热相位涨落先融化空间配对密度调制而保留四聚体相干。本文的精确基态投影则展示了一种内禀的零温量子干涉机制：阻挫笼目平带的宏观简并在 $T = 0$ 直接阻止了二算符单玻色子的相位锁定，而虚协同跃迁赋予四算符 $ab$ 复合对横跨数千笼目格点的无阻挫相干色散。
+
+### IV.B. 平带六边形坍缩相与吸引单格点坍缩相
+
+当 $U_1$ 增大时，体系通过把所有玻色子凝聚到平带的单个紧致局域本征态上来抑制遍布全晶格的相对密度零点涨落 [114, 115]。绕单个六边形的六个格点（$m = 1, \ldots, 6$），交替振幅态 $|\psi_{\mathrm{hex}}\rangle = \frac{1}{\sqrt{6}} \sum_{m=1}^{6} (-1)^m |m\rangle$ 在每个外部三角形顶点上的近邻跃迁 $(+1 - 1)/\sqrt{6} = 0$ 严格相消 [正文图 2(f)]，并满足 $\hat H_0 |\psi_{\mathrm{hex}}\rangle = -2t |\psi_{\mathrm{hex}}\rangle$。除 $\mathrm{IPR} = \sum_{m=1}^6 (1/6)^2 = 1/6$ 外，我们同时测量归一化近邻密度关联
+
 $$
-C_{\mathrm{NN}} = \frac{1}{N_b^2} \sum_{\langle ij \rangle} \overline{\langle \hat n_{a,i} \hat n_{a,j} \rangle_\phi}, \qquad
-    R_{\mathcal{O}}(\boldsymbol{k}) = 1 - \frac{S_{\mathcal{O}}(\boldsymbol{k}+\delta\boldsymbol{k})}{S_{\mathcal{O}}(\boldsymbol{k})}, \tag{S35}
+C_{\mathrm{NN}} = \frac{1}{N_b^2} \sum_{\langle ij \rangle} \langle \hat n_{a,i} \hat n_{a,j} \rangle, \tag{S25}
 $$
 
-其中 $\delta\boldsymbol{k}$ 是距有序波矢 $\boldsymbol{k}$ 的最小倒格矢步长（三角晶格单体超流取 $\boldsymbol{k} = \boldsymbol{K}$，笼目配对超流取 $\boldsymbol{k} = \boldsymbol{\Gamma}$）。壳层平均径向剖面 $C_{\mathrm{SF}}(r)$ 与 $C_{\mathrm{PSF}}(r)$ 对所有最小像距离为 $r = \|\boldsymbol{r}\|_2$ 的格点对取平均，$\mathrm{IPR} = N_b^{-2}\sum_i \overline{\langle \hat n_{a,i}^2 \rangle_\phi}$ 由此定义 $\xi = \mathrm{IPR}^{-1/2}$ 与 $n_{\mathrm{eff}} = N_{\mathrm{tot}}/\xi^2$。
+它在单个六边形上同样取精确几何值 $C_{\mathrm{NN}} = 6(1/6)^2 = 1/6$，而在所有玻色子坍缩至单一格点（$\mathrm{IPR} \to 1$）时趋于零（$C_{\mathrm{NN}} \to 0$）。此外，对六格点六边形作傅里叶变换可给出无自由参数的有限尺寸标度律 $R_{\mathrm{PSF}}(\boldsymbol{\Gamma}, L) = 2\pi^2/(3L^2) \approx 6.58\,L^{-2}$，在 $L = 6$ 至 $36$ 上与 QMC 数据保持三位有效数字的一致。
+
+图 S7(a) 的实空间 QMC 密度关联直观呈现了这一六格点局域结构。在 $U_2 = 0$ 时坍缩之所以严格停留在六个格点，是因为单个六边形构成了平带最小的紧致本征态：若继续压缩到单个格点，动能期望值将从 $-2t N_{\mathrm{tot}}$ 抬升至 $0$，产生高达 $+2t N_{\mathrm{tot}}$ 的广延动能势垒，在任何宏观粒子数下均远超次广延的涨落收益。如图 S7(b) 所示，更紧致的少格点团簇（$C_{\mathrm{NN}} > 1/6$）仅在粒子数极小（$N_b \lesssim 40$，固定填充下随 $L \to \infty$ 消失）时出现，随后在跨越近三个数量级的填充区间内严格锁定在 $C_{\mathrm{NN}} = 1/6$ 六边形平台上。
+
+> **FIG. S7. 笼目晶格六边形坍缩相的实空间结构与六格点平台（$t=1$）。** (a) 六边形坍缩相内（$L=12$，$n=2$，$U_1=10$）的实空间二维密度关联 $\langle \hat n_{a,0}\hat n_{a,\boldsymbol{r}}\rangle$，清晰点亮共享原点 $\boldsymbol{r}=0$ 的紧致六边形。(b) $L=12$ 时近邻关联 $C_{\mathrm{NN}}$ 在 $U_1=1, 10, 100$ 下随填充数 $n$ 的变化，展示小粒子数团簇向跨越近三个密度量级的平坦 $C_{\mathrm{NN}} = 1/6$ 六边形平台（虚线）的收敛。
+
+最后，开启总密度吸引 $U_2 < 0$ 使单格点态相比六格点六边形额外降低 $-\frac{5}{6}|U_2| N_{\mathrm{tot}}^2$ 的相互作用能，一旦 $|U_2| N_{\mathrm{tot}} \gtrsim \frac{12}{5}t$ 即压倒 $+2t N_{\mathrm{tot}}$ 的动能势垒，从而压缩配对超流相区 [图 S8(a)] 并驱动从六边形坍缩（$\mathrm{IPR} = C_{\mathrm{NN}} = 1/6$）到单格点坍缩（$\mathrm{IPR} \to 1, C_{\mathrm{NN}} \to 0$）的急剧相变 [图 S8(b)]。
+
+> **FIG. S8. 总密度吸引作用下从笼目六边形坍缩向单格点坍缩的相变（$t=1$）。** (a) 吸引 $U_2/U_1$ 下 $n=2$（$L=12$）处配对超流相边界 $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ 的移动。(b) $n=2$（$L=12$）处沿 $U_1 = 0.1$ 的截面，追踪 $\mathrm{IPR}$ 与 $C_{\mathrm{NN}}$ 从六边形坍缩（$1/6$）到单格点坍缩（$\mathrm{IPR} \to 1, C_{\mathrm{NN}} \to 0$）的转变。
 
 ---
 
-## V. 液滴 Bogoliubov 理论、笼目坍缩机制与扩展诊断
+## V. BPQMC 开启的代表性阻挫量子多体模型
 
-### V.A. 可压缩三角晶格超流液滴的 Bogoliubov 推导
+定理 1 的适用范围远超正文式 (4) 的格点双味玻色-哈伯德哈密顿量。在具体展开代表性前沿难题之前，有必要从物理图像上看清固定粒子数 BPQMC 为何能同时突破两道截然不同的高墙——它们此前分别封锁了常规世界线/随机级数展开（SSE）量子蒙特卡洛与有限温巨正则 BAFQMC：
 
-在阻挫跃迁 $t > 0$ 的三角晶格上，单粒子色散 $\varepsilon_{\boldsymbol{k}} = t |1 + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_1} + e^{\mathrm{i}\boldsymbol{k}\cdot\boldsymbol{a}_2}|^2 - 3t$ 在布里渊区角点 $\pm\boldsymbol{K}$ 处取得简并极小值 $\varepsilon_{\min} = -3t$。在弱 $U_1$ 的均匀超流相中，$\pm\boldsymbol{K}$ 凝聚振幅之间的干涉会产生与超流序成正比的微弱 $2\boldsymbol{K} = \boldsymbol{K}'$ 密度谐波，而长虚时投影（$2\theta = 1024$）证实均匀超流与强耦合液滴相之间并不存在独立的超固相区。
+1. *突破局域闭合回路的相位阻挫：* 世界线与 SSE 算法在局域格点基矢下把配分函数拆解为单个玻色子的经典时空轨迹。只要玻色子沿包含奇数条正跃迁键（$t > 0$）、人工磁通（$e^{\mathrm{i}\theta_{ij}}$）、反铁磁交换回路（$J_{\mathrm{ex}} > 0$）或正号四格点环交换（$J_{\mathrm{ring}} > 0$）的闭合回路演化一周，单条轨迹就会携带负号或复相位并引发指数级符号问题。辅助场量子蒙特卡洛则在给定辅助场 $\phi$ 下对所有玻色子轨迹作全局求和，将局域路径权重替换为受反幺正时间反演对称性 $\Theta^2 = +I$ 保护的全局态交叠。
+2. *突破巨正则系综的玻色极点发散：* 有限温巨正则 BAFQMC 对所有粒子数 $0, 1, 2, \ldots, \infty$ 求和以得到逆行列式 $[\det(I - \mathcal{B}(\beta,0))]^{-1}$，该几何级数仅在*每一个*辅助场构型 $\phi \in (-\infty, +\infty)$ 下 $\mathcal{B}(\beta,0)$ 的所有本征值均严格位于单位圆内（$\rho(\mathcal{B}) < 1$）时才收敛 [96]。这一约束既把化学势限制在无相互作用能带底之下（$\mu < \varepsilon_{\min}$，无法触及高密度零温物态），又禁止了任何需由无界实辅助场解耦的相互作用通道——因为大场涨落会将 $\mathcal{B}$ 的本征值推过 $1$ 并撞上玻色极点奇点 $\det(I - \mathcal{B}) = 0$。直接在固定粒子数 $N_{\mathrm{tot}}$ 下投影则彻底消除了无穷占据数级数：BPQMC 的构型权重是不含分母极点的有限次多项式 $[P^\dagger \mathcal{B}(2\theta,0)P]^{N_b}$ 或 $\operatorname{per}[P^\dagger \mathcal{B}(2\theta,0)P]$，因此高斯辅助场积分在任意玻色子密度下无条件收敛。
 
-在线性直径为 $\xi$（面积 $A \sim \xi^2$）、容纳 $N_{\mathrm{tot}} = 2N_b$ 个玻色子且内部密度为 $n_{\mathrm{eff}} \sim N_{\mathrm{tot}}/\xi^2$ 的自束缚液滴内部，玻色子在 $\boldsymbol{K}$ 点附近局域凝聚，强相对密度排斥（$U_1 n_{\mathrm{eff}} \gg t$）为相对涨落打开能隙。以 $\boldsymbol{K}$ 为原点引入动量算符 $\hat a_{\boldsymbol{K}+\boldsymbol{q}}$ 与 $\hat b_{\boldsymbol{K}+\boldsymbol{q}}$，对称组合 $\hat s_{\boldsymbol{q}} = (\hat a_{\boldsymbol{K}+\boldsymbol{q}} + \hat b_{\boldsymbol{K}+\boldsymbol{q}})/\sqrt{2}$ 与反对称组合 $\hat d_{\boldsymbol{q}} = (\hat a_{\boldsymbol{K}+\boldsymbol{q}} - \hat b_{\boldsymbol{K}+\boldsymbol{q}})/\sqrt{2}$ 在等凝聚占据 $n_a = n_b = n_{\mathrm{eff}}/2$ 附近于二次型阶退耦。将液滴核心内的 $U_1 \sum_i (\hat n_{a,i} - \hat n_{b,i})^2$ 展开至 $\hat d_{\boldsymbol{q}}, \hat d_{\boldsymbol{q}}^\dagger$（$\boldsymbol{q} \neq 0$）的二次项得
-
-$$
-\hat H_{\mathrm{Bog}} = \sum_{\boldsymbol{q} \neq 0} \left[ \left(\epsilon_{\boldsymbol{q}} + 2U_1 n_{\mathrm{eff}}\right) \hat d_{\boldsymbol{q}}^\dagger \hat d_{\boldsymbol{q}} + U_1 n_{\mathrm{eff}} \left(\hat d_{\boldsymbol{q}}^\dagger \hat d_{-\boldsymbol{q}}^\dagger + \hat d_{\boldsymbol{q}} \hat d_{-\boldsymbol{q}}\right) + U_1 n_{\mathrm{eff}} \right], \tag{S36}
-$$
-
-其中 $\epsilon_{\boldsymbol{q}} = \varepsilon_{\boldsymbol{K}+\boldsymbol{q}} - \varepsilon_{\boldsymbol{K}} \ge 0$，$E_{\mathrm{uncorr}} = \sum_{\boldsymbol{q} \neq 0} U_1 n_{\mathrm{eff}} \approx U_1 N_{\mathrm{tot}}$ 为无关联裸相互作用能。将共轭动量对 $(\boldsymbol{q}, -\boldsymbol{q})$ 组成 $2\times 2$ 分块并作玻色 Bogoliubov 旋转 $\hat d_{\boldsymbol{q}} = u_{\boldsymbol{q}} \hat\gamma_{\boldsymbol{q}} + v_{\boldsymbol{q}} \hat\gamma_{-\boldsymbol{q}}^\dagger$（满足 $u_{\boldsymbol{q}}^2 - v_{\boldsymbol{q}}^2 = 1$、$u_{\boldsymbol{q}}^2 + v_{\boldsymbol{q}}^2 = (\epsilon_{\boldsymbol{q}} + 2U_1 n_{\mathrm{eff}})/\omega_{\boldsymbol{q}}$ 以及 $2u_{\boldsymbol{q}} v_{\boldsymbol{q}} = -2U_1 n_{\mathrm{eff}}/\omega_{\boldsymbol{q}}$），即可将 $\hat H_{\mathrm{Bog}}$ 对角化为色散为 $\omega_{\boldsymbol{q}} = \sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})}$ 的准粒子：
+这种无极点收敛性赋予 BPQMC 一套极为简明的无符号相互作用构造法则。设 $\Theta$（$\Theta^2 = +I$）为单体哈密顿量 $\hat H_0$ 的反幺正时间反演对称性。任意厄米单体算符均可按时间反演奇偶分解为 $\Theta$ 奇分量（$\Theta \hat O_- \Theta^{-1} = -\hat O_-$）与 $\Theta$ 偶分量（$\Theta \hat O_+ \Theta^{-1} = +\hat O_+$）。考察由 $\Theta$ 奇算符排斥平方项与 $\Theta$ 偶算符吸引平方项构成的相互作用：
 
 $$
-\hat H_{\mathrm{Bog}} = \sum_{\boldsymbol{q} \neq 0} \omega_{\boldsymbol{q}} \hat\gamma_{\boldsymbol{q}}^\dagger \hat\gamma_{\boldsymbol{q}} + E_{\mathrm{uncorr}} + \frac{1}{2}\sum_{\boldsymbol{q} \neq 0} \left(\omega_{\boldsymbol{q}} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}}\right). \tag{S37}
+\hat H_{\mathrm{int}} = \sum_{\gamma} \lambda_{-,\gamma} \hat O_{-,\gamma}^2 - \sum_{\eta} \lambda_{+,\eta} \hat O_{+,\eta}^2
+    \qquad (\lambda_{-,\gamma} \ge 0,\; \lambda_{+,\eta} \ge 0). \tag{S26}
 $$
 
-在强耦合液滴区 $U_1 n_{\mathrm{eff}} \gg t \ge \epsilon_{\boldsymbol{q}}$ 内，对小参数 $\epsilon_{\boldsymbol{q}}/(U_1 n_{\mathrm{eff}})$ 展开 $\omega_{\boldsymbol{q}}$ 得
+施行高斯 Hubbard-Stratonovich 变换后，排斥 $\Theta$ 奇平方项解耦为虚切片指数 $\mathrm{i}\sqrt{2\Delta\tau\lambda_{-,\gamma}}\,\phi_{-,\gamma}\hat O_{-,\gamma}$，吸引 $\Theta$ 偶平方项解耦为实切片指数 $\sqrt{2\Delta\tau\lambda_{+,\eta}}\,\phi_{+,\eta}\hat O_{+,\eta}$，其中 $\phi_{\pm} \in (-\infty, +\infty)$ 为实高斯场。由于 $\Theta$ 的反幺正性同时将 $\mathrm{i} \mapsto -\mathrm{i}$ 复共轭并将 $\hat O_{-,\gamma} \mapsto -\hat O_{-,\gamma}$ 翻号，两个负号精确抵消：
 
 $$
-\frac{1}{2}\left(\sqrt{\epsilon_{\boldsymbol{q}}(\epsilon_{\boldsymbol{q}} + 4U_1 n_{\mathrm{eff}})} - \epsilon_{\boldsymbol{q}} - 2U_1 n_{\mathrm{eff}}\right)
-    = -U_1 n_{\mathrm{eff}} + \sqrt{U_1 n_{\mathrm{eff}} \epsilon_{\boldsymbol{q}}} - \frac{1}{2}\epsilon_{\boldsymbol{q}} + O\!\left(\frac{\epsilon_{\boldsymbol{q}}^{3/2}}{\sqrt{U_1 n_{\mathrm{eff}}}}\right). \tag{S38}
+\Theta \left(\mathrm{i}\phi_{-,\gamma}\hat O_{-,\gamma}\right) \Theta^{-1} = (-\mathrm{i})\phi_{-,\gamma}(-\hat O_{-,\gamma}) = +\mathrm{i}\phi_{-,\gamma}\hat O_{-,\gamma}, \qquad
+    \Theta \left(\phi_{+,\eta}\hat O_{+,\eta}\right) \Theta^{-1} = +\phi_{+,\eta}\hat O_{+,\eta}. \tag{S27}
 $$
 
-对液滴所支撑的 $A \sim \xi^2$ 个模式求和恰好完全抵消裸能量 $E_{\mathrm{uncorr}} = U_1 N_{\mathrm{tot}}$，仅留正的束缚零点涨落能
+因此每个虚时切片均与 $\Theta$（$\Theta^2 = +I$）严格对易，在任意粒子数下满足定理 1。
+
+对由 $\Theta = \sigma_x \mathcal{K}$ 交换 $a, b$ 两扇区的双组分（或双层）玻色体系，立刻可得一条极为实用的伙伴双线性恒等式。将 $a$ 扇区上的任意厄米单体算符 $\hat O_a$ 与其在 $b$ 扇区上的时间反演像 $\hat O_b = \Theta \hat O_a \Theta^{-1}$ 配对，其差 $\hat O_a - \hat O_b$ 为 $\Theta$ 奇算符，其和 $\hat O_a + \hat O_b$ 为 $\Theta$ 偶算符。将两项平方相减即可逐项消去同扇区自平方项 $\hat O_a^2$ 与 $\hat O_b^2$：
 
 $$
-E_{\mathrm{fluct}}(\xi) \sim \xi^2 \sqrt{t U_1 n_{\mathrm{eff}}} \sim \xi^2 \sqrt{t U_1 \frac{N_{\mathrm{tot}}}{\xi^2}} = \sqrt{t U_1 N_{\mathrm{tot}}}\,\xi. \tag{S39}
+\frac{g}{4}\left(\hat O_a - \hat O_b\right)^2 - \frac{g}{4}\left(\hat O_a + \hat O_b\right)^2
+    = \frac{g}{4}\left(\hat O_a^2 - 2\hat O_a\hat O_b + \hat O_b^2\right) - \frac{g}{4}\left(\hat O_a^2 + 2\hat O_a\hat O_b + \hat O_b^2\right)
+    = -\,g\,\hat O_a \hat O_b
+    \qquad (g > 0). \tag{S28}
 $$
 
-将该线性束缚代价与凝聚包络的动能局域化能 $E_{\mathrm{kin}}(\xi) \sim t N_{\mathrm{tot}}/\xi^2$ 相平衡，即令 $\frac{\mathrm{d}}{\mathrm{d}\xi}\left( c_2 t N_{\mathrm{tot}}/\xi^2 + c_1 \sqrt{t U_1 N_{\mathrm{tot}}}\,\xi \right) = 0$，立得正文式 (5) 的可压缩幂律标度：
+下面展示式 (S26) 与式 (S28) 如何为五类长期备受争议的阻挫量子物态打开第一性原理零温求解大门。
+
+### V.A. 方格环交换模型与二维玻色金属之争
+
+强相互作用玻色子在二维或更高维空间中能否直达绝对零度（$T = 0$）而既不发生玻色-爱因斯坦凝聚、也不冻结为晶态 Mott 绝缘体，转而在缺乏泡利不相容原理的情况下形成可压缩的无能隙“玻色金属”，是凝聚态物理中最深刻、最具争议的未解难题之一 [141, 142]。受超导薄膜反常金属态与阻挫磁体启发，Paramekanti、Balents 与 Fisher [141] 以及 Motrunich 与 Fisher [142] 提出了二维激子玻色液体（与 $d$ 波玻色液体）理论：四格点方格（plaquette）环交换相互作用在压制单玻色子凝聚的同时，保留了沿动量空间一维延展轮廓（“玻色面”）分布的无能隙集体激发 [图 S9(b)]。二十余年来，这类二维玻色金属在真正的热力学极限下究竟能够作为稳定的零温量子相存在，还是终将坍缩为微弱的价键固体、配对超流或相分离态，学界始终争论不休。要终结这一争议，必须在各向同性的大尺寸二维 $L \times L$ 晶格上开展无偏基态计算；然而正号方格环交换（$J_{\mathrm{ring}} > 0$）在世界线与 SSE QMC 中带来灾难性的符号问题，无能隙玻色面违背面积律纠缠（$S_{\mathrm{ent}} \propto L\ln L$）令二维张量网络难以企及，而实辅助场键解耦在巨正则 BAFQMC 中又会撞上玻色极点而发散。
+
+> **FIG. S9. 方格环交换过程与二维玻色金属动量空间玻色面。** (a) 基本正方晶格方格 $\square = (1,2,3,4)$，位于角点 $(2,3)$ 的异味玻色子以阻挫正振幅 $+J_{\mathrm{ring}} > 0$ 沿方格协同跃迁至角点 $(1,4)$，通过对边 $(12)$ 与 $(34)$（阴影粗边）上的伙伴键算符解耦。(b) 第一布里渊区 $(k_x a, k_y a)$ 中激子玻色液体的无能隙 $d$ 波玻色面直线 $k_x = 0$ 与 $k_y = 0$（红线）。
+
+BPQMC 一举打破了这一僵局。考察图 S9(a) 所示的双味正方晶格环交换哈密顿量：
 
 $$
-\xi \sim \left(\frac{t}{U_1}\right)^{1/6} N_{\mathrm{tot}}^{1/6}, \qquad
-    \mathrm{IPR} = \xi^{-2} \sim \left(\frac{U_1}{t}\right)^{1/3} N_{\mathrm{tot}}^{-1/3}, \qquad
-    n_{\mathrm{eff}} = \frac{N_{\mathrm{tot}}}{\xi^2} \sim \left(\frac{U_1}{t}\right)^{1/3} N_{\mathrm{tot}}^{2/3}. \tag{S40}
+\hat H_{\mathrm{ring}}
+    = t \sum_{\langle ij \rangle} \left(\hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\right)
+    + J_{\mathrm{ring}} \sum_{\square} \left(\hat a_1^\dagger \hat b_4^\dagger \hat a_2 \hat b_3 + \hat a_3^\dagger \hat b_2^\dagger \hat a_4 \hat b_1 + \mathrm{h.c.}\right)
+    - J_{\mathrm{ring}} \sum_{\square} \sum_{e \subset \square} \left(\hat a_{e_1}^\dagger \hat b_{e_1}^\dagger \hat a_{e_2} \hat b_{e_2} + \mathrm{h.c.}\right), \tag{S29}
 $$
 
-> **FIG. S2. 三角晶格扩展液滴标度与坍缩诊断（$t=1$）。** (a) 液滴尺度 $\xi$ 随 $N_{\mathrm{tot}}$ 变化的晶格尺寸无关性，对比 $L=30$（空心符号）与 $L=60$（实心符号）在 $U_1=5, 10$ 处的数据与 $N_{\mathrm{tot}}^{1/6}$ Bogoliubov 斜率（虚线）。(b) 跨 $L \in \{18,\ldots,60\}$ 与 $U_1 \in \{5,10,50,100\}$ 的重标度内部有效密度 $n_{\mathrm{eff}}(U_1/t)^{-1/3}$ 随 $N_{\mathrm{tot}}$ 的变化，证实可压缩 $N_{\mathrm{tot}}^{2/3}$ 标度（虚线）。(c) $n=2$（$2\theta=512$，$\Delta\tau=0.05$，$L=12\text{--}48$）时 $R_{\mathrm{SF}}(\boldsymbol{K})$ 的有限尺寸过渡。(d) $U_2 = -10^{-3} U_1$（$L=18$）下液滴尺度 $\xi$ 随 $N_{\mathrm{tot}}$ 的变化，显示超过临界粒子数后被压缩为单格点坍缩（$\xi \to 1$）。
+并可任意叠加正文式 (4) 的格点密度相互作用。在每条键 $(ij)$ 上定义两味（$\sigma \in \{a,b\}$）的厄米键跃迁算符与键流算符：
 
-图 S2(a) 表明，在固定 $N_{\mathrm{tot}}$ 与 $U_1$ 下，$L=30$ 与 $L=60$（$\xi \ll L$）测得的液滴尺度 $\xi$ 完美重合，确证了独立于环境晶格尺寸的真自束缚态；图 S2(b) 则在 $L \in \{18,\ldots,60\}$ 与 $U_1 \in \{5,10,50,100\}$ 范围内证实了 $n_{\mathrm{eff}} \propto N_{\mathrm{tot}}^{2/3}$ 的可压缩行为。在收敛液滴数据（$\xi < 0.45L$，$N_{\mathrm{tot}} \in [10^3, 10^5]$）上拟合 $\ln\xi = c + \alpha\ln N_{\mathrm{tot}} - \beta\ln U_1$，在 $U_1 = 50$（$\Delta\tau = 0.001$）处得 $\alpha = 0.169(2)$（对应 $\mathrm{IPR} \sim N_{\mathrm{tot}}^{-0.338(5)}$），在 $U_1 = 5, 10, 100$ 处分别得 $\alpha = 0.178(3)$、$0.179(4)$、$0.181(12)$，多 $U_1$ 联合拟合得 $\alpha = 0.178(4)$ 与 $\beta = 0.158(4)$，$L=21$（$\Delta\tau = 0.005$，$U_1 \ge 20$）处拟合得 $\alpha = 0.169(6)$ 与 $\beta = 0.196(7)$，均紧密聚集于解析指数 $1/6$ 附近。
+$$
+\hat K_{\sigma,ij} = \hat\psi_{\sigma,i}^\dagger \hat\psi_{\sigma,j} + \hat\psi_{\sigma,j}^\dagger \hat\psi_{\sigma,i}, \qquad
+    \hat J_{\sigma,ij} = \mathrm{i}\left(\hat\psi_{\sigma,i}^\dagger \hat\psi_{\sigma,j} - \hat\psi_{\sigma,j}^\dagger \hat\psi_{\sigma,i}\right), \tag{S30}
+$$
 
-上述能量平衡亦阐明了均匀超流与超流液滴之间的有限尺寸过渡。将 $\xi \sim (t/U_1)^{1/6} N_{\mathrm{tot}}^{1/6}$ 代入 $E_{\mathrm{kin}} + E_{\mathrm{fluct}}$，得到液滴相对 $-3t N_{\mathrm{tot}}$ 的额外能量标度为 $E_{\mathrm{drop}} \sim (t U_1)^{1/3} N_{\mathrm{tot}}^{2/3}$，而弱耦合均匀超流（$U_1 n \ll t$）的裸相互作用代价为 $E_{\mathrm{SF}} \sim U_1 N_{\mathrm{tot}}$（在强耦合均匀极限 $U_1 n \gg t$ 下，零点涨落能 $L^2 \sqrt{t U_1 n} = L \sqrt{t U_1 N_{\mathrm{tot}}}$ 只要满足 $\xi < L$ 便始终高于 $E_{\mathrm{drop}}$）。比较 $E_{\mathrm{drop}}$ 与 $E_{\mathrm{SF}}$ 并施加自束缚条件 $\xi \ll L$ 表明，在尺寸为 $L$ 的有限晶格上，当 $U_1 / t \sim \max(N_{\mathrm{tot}}^{-1/2},\, N_{\mathrm{tot}}/L^6)$ 以上时形成液滴在能量上更有利。固定密度 $n = N_{\mathrm{tot}}/L^2$ 时，该过渡尺度 $U_{1,c}(L) \propto L^{-1}$ 随系统尺寸增大系统下移，这正好解释了图 S2(c)（$L = 12\text{--}48$）中 $R_{\mathrm{SF}}(\boldsymbol{K})$ 曲线向左下移的趋势，并留下热力学极限 $L \to \infty$ 下是否存在有限临界值 $U_{1,c} > 0$ 的开放问题。加入弱吸引 $U_2 = -10^{-3} U_1$ 后，一旦 $|U_2|N_{\mathrm{tot}}$ 超过动能尺度，液滴即被压缩为单格点坍缩（$\xi \to 1$）[图 S2(d)]。
+它们在 $\Theta = \sigma_x \mathcal{K}$ 下满足 $\Theta \hat K_{a,ij}\Theta^{-1} = +\hat K_{b,ij}$ 与 $\Theta \hat J_{a,ij}\Theta^{-1} = -\hat J_{b,ij}$。在方格对边 $(12)$ 与 $(34)$ 上，将 $\hat O_a^{(1)} = \hat J_{a,12} + \hat J_{a,34}$ 与 $\hat O_b^{(1)} = -\hat J_{b,12} - \hat J_{b,34}$ 配对，并将 $\hat O_a^{(2)} = \hat K_{a,12} - \hat K_{a,34}$ 与 $\hat O_b^{(2)} = \hat K_{b,12} - \hat K_{b,34}$ 配对，代入式 (S28)（取 $g = J_{\mathrm{ring}}/2 > 0$）即可将每个方格项精确表为两项 $\Theta$ 奇排斥平方减去两项 $\Theta$ 偶吸引平方：
 
-### V.B. 笼目平带坍缩与扩展有限尺寸诊断
+$$
+\begin{aligned}
+    \hat H_{\square}^{(12,34)} ={}& \frac{J_{\mathrm{ring}}}{8}\Bigl[\bigl(\hat J_{a,12}+\hat J_{a,34}+\hat J_{b,12}+\hat J_{b,34}\bigr)^2 + \bigl(\hat K_{a,12}-\hat K_{a,34}-\hat K_{b,12}+\hat K_{b,34}\bigr)^2\Bigr] \\
+    &- \frac{J_{\mathrm{ring}}}{8}\Bigl[\bigl(\hat J_{a,12}+\hat J_{a,34}-\hat J_{b,12}-\hat J_{b,34}\bigr)^2 + \bigl(\hat K_{a,12}-\hat K_{a,34}+\hat K_{b,12}-\hat K_{b,34}\bigr)^2\Bigr] \\
+    ={}& J_{\mathrm{ring}}\left(\hat a_1^\dagger \hat b_4^\dagger \hat a_2 \hat b_3 + \hat a_3^\dagger \hat b_2^\dagger \hat a_4 \hat b_1 + \mathrm{h.c.}\right)
+    - J_{\mathrm{ring}} \sum_{e \in \{(12),(34)\}} \left(\hat a_{e_1}^\dagger \hat b_{e_1}^\dagger \hat a_{e_2} \hat b_{e_2} + \mathrm{h.c.}\right).
+\end{aligned} \tag{S31}
+$$
 
-在 $t > 0$ 的笼目晶格上，对角化三子格跃迁矩阵给出两条色散能带以及位于 $\varepsilon_{\min} = -2t$ 处严格无色散的最低平带 [114]。占据单个六边形六个顶点、振幅交替取 $\psi_m = (-1)^m / \sqrt{6}$（$m = 1,\ldots,6$）的归一化紧致局域本征态（CLS）使向外所有三角形顶点的跃迁振幅完全抵消，严格满足 $\hat H_0 |\psi_{\mathrm{hex}}\rangle = -2t |\psi_{\mathrm{hex}}\rangle$ 且 $\mathrm{IPR} = 1/6$、$C_{\mathrm{NN}} = 1/6$。将全部 $N_{\mathrm{tot}}$ 个玻色子凝聚进单一六格点 CLS，既使动能达到严格极小，又通过局域于六格点大幅抑制相对密度涨落，从而在弱耦合 PSF 之上稳定出六边形坍缩相。
+加上旋转 $90^\circ$ 的对边项 $\hat H_{\square}^{(23,41)}$ 即恢复完整的正方晶格四重对称性，同时保持每个辅助场切片在 $\Theta = \sigma_x \mathcal{K}$（$\Theta^2 = +I$）下严格不变，使二维环交换玻色金属候选体系化为可扩展的无符号基态模拟。
 
-> **FIG. S3. 笼目晶格扩展有限尺寸、有限 $N_b$ 与 $U_2$ 诊断（$t=1$）。** (a) 稀薄填充 $n = 1/18$ 下 $L=6\text{--}36$ 的 $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ 有限尺寸过渡。(b) $L=12$ 上 $U_1 \in \{1,10,100,1000\}$ 时近邻关联 $C_{\mathrm{NN}}$ 随填充数 $n$ 的变化，展示小 $N_b$ 团簇峰（$C_{\mathrm{NN}} > 1/6$）弛豫至 $C_{\mathrm{NN}} = 1/6$ 六边形 CLS 平台（虚线），随后进入高 $n$ 采样刚性区。(c) $n=2$（$L=12$）时增大吸引 $|U_2|/U_1$ 引起的 PSF 边界 $R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ 下移。(d) $n=2$（$L=12$）沿 $U_1 = 0.1$ 截面追踪 $\mathrm{IPR}$ 与 $C_{\mathrm{NN}}$ 从六边形坍缩（$1/6$）向单格点坍缩（$\mathrm{IPR} \to 1$，$C_{\mathrm{NN}} \to 0$）的演化。
+### V.B. 对称性保护玻色整数量子霍尔物态与自旋轨道耦合拓扑相变
 
-图 S3 汇总了支撑正文图 2 与图 3 的笼目晶格扩展诊断。即便在 $n = 1/18$ 的极稀薄填充下 [图 S3(a)]，$R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$ 也随 $L = 6\text{--}36$ 增大在 PSF 与六边形坍缩之间干净锐化。在 $L=12$ 上跨填充数扫描时 [图 S3(b)]，极小粒子数（$N_b \lesssim 27\text{--}36$）短暂倾向于更紧致的少格点团簇（$C_{\mathrm{NN}} > 1/6$），随后在近三个数量级的填充范围内严格锁定于 $C_{\mathrm{NN}} = 1/6$ 的 CLS 平台。在 $n \ge 10^3, U_1 \ge 10$ 处的跌落反映固定步长局域更新从均匀试探态弛豫较慢（$\tau_{\mathrm{int}} \sim 10^3\text{--}10^4$），而在中等相互作用 $U_1 \le 1$ 下算至 $L=48$ 的有限尺寸扫描证实了真实的高 $n$ 配对超流 [图 2(e) 插图]。引入吸引相互作用 $U_2 < 0$ 会将 PSF 边界向下推移 [图 S3(c)]，并驱动六边形坍缩转变为单格点坍缩（$\mathrm{IPR} \to 1$，$C_{\mathrm{NN}} \to 0$）[图 S3(d)]。
+在电子体系中，单粒子能带拓扑即可直接给出整数量子霍尔平台；而无相互作用玻色子只会平凡地凝聚到最低单粒子态，若要稳定玻色整数量子霍尔物态——即无需内禀分数化准粒子即可呈现量子化霍尔电导 $\sigma_{xy} = 2$ 及反向传播电荷与中性边缘流的标志性相互作用对称性保护拓扑态 [143, 144]——则必须依靠强相互作用与磁通的协同作用 [图 S10(b)]。在光学磁通晶格与拉曼自旋轨道耦合玻色气体实验中 [22, 23, 25, 146, 152]，超流、条纹超固相与拓扑霍尔绝缘体之间的体态量子相变究竟属于超越 Landau 范式的连续临界点还是一级相变同样备受关注。然而现有大规模数值方法在此均受掣肘：复 Peierls 相位 $e^{\pm\mathrm{i}\theta_{ij}}$ 为闭合世界线回路赋予振荡的 Aharonov-Bohm 相位并摧毁局域基矢 QMC；窄柱面 DMRG 在二维体态霍尔平台相变附近受限于强烈的长宽比效应；巨正则 BAFQMC 则被锁在单粒子能带底之下（$\mu < \varepsilon_{\min}$），无法进入零温不可压缩拓扑平台所需的整数高密度填充（每组分 $\nu = 1$）。
+
+> **FIG. S10. 时间反演对称反通量晶格与玻色整数量子霍尔边缘结构。** (a) 感受相反人工磁通 $+\Phi$ 与 $-\Phi$（$t_{ij}e^{\pm\mathrm{i}\theta_{ij}}$）并由跨组分拉曼自旋翻转隧穿 $w_{ij}$ 耦合的双组分玻色晶格。(b) 在整数晶格填充（每组分 $\nu = 1$）下，强相互作用稳定出量子化霍尔电导 $\sigma_{xy}=2$ 的拓扑体态，承载反向传播的下游电荷边缘模（$\hat\rho_a + \hat\rho_b$，蓝色实线）与上游中性边缘模（$\hat\rho_a - \hat\rho_b$，红色虚线）。
+
+在 BPQMC 中，考察同时包含相反人工磁通与对称拉曼自旋翻转隧穿的双组分玻色体系 [图 S10(a)]：
+
+$$
+\hat H_{\mathrm{SOC}}
+    = \sum_{i,j} t_{ij}\left(e^{+\mathrm{i}\theta_{ij}} \hat a_i^\dagger \hat a_j + e^{-\mathrm{i}\theta_{ij}} \hat b_i^\dagger \hat b_j\right)
+    + \sum_{i,j} \left(w_{ij} \hat a_i^\dagger \hat b_j + w_{ij}^* \hat b_i^\dagger \hat a_j\right), \tag{S32}
+$$
+
+其中 $t_{ij} = t_{ji}$ 为实对称跃迁，$\theta_{ij} = -\theta_{ji}$ 为任意晶格规范相位（如反通量 Hofstadter 磁通或 Haldane 环路相位），$w_{ij} = w_{ji} \in \mathbb{C}$ 为复对称自旋翻转隧穿振幅。在 $\Theta = \sigma_x \mathcal{K}$ 作用下，两味交换与复共轭将 $e^{+\mathrm{i}\theta_{ij}}\hat a_i^\dagger \hat a_j \leftrightarrow e^{-\mathrm{i}\theta_{ij}}\hat b_i^\dagger \hat b_j$ 互换，并将 $w_{ij}\hat a_i^\dagger \hat b_j \mapsto w_{ij}^*\hat b_i^\dagger \hat a_j = w_{ji}^*\hat b_i^\dagger \hat a_j$ 映回自身，使 $\hat H_{\mathrm{SOC}}$ 严格保持 $\Theta$ 不变（$\Theta^2 = +I$）。与任意形如式 (S26) 的相互作用耦合后，BPQMC 可在大尺寸二维环面上直接锁定每组分 $\nu = 1$ 的精确整数填充并以 $O(N_\tau N^2)$ 复杂度投影至基态，为玻色量子霍尔体相变、反向传播边缘关联及自旋轨道耦合超固相临界性提供第一性原理工具 [25, 143, 152]。
+
+### V.C. 长程偶极原子双层与莫尔激子凝聚体
+
+两项重大实验进展——间距低于 50 纳米且磁偶极矩反平行排列的镝原子光学超晶格双层 [26, 32, 153]，以及承载长寿命层间激子的半导体与过渡金属硫族化合物莫尔双层 [151]——将长程相互作用玻色双层推上了量子模拟与凝聚态物理的前沿。两大领域共同面临一个核心争议：在零温下，阻挫三角、蜂窝或莫尔超晶格几何如何与层内 $1/r^3$（或 $1/r$）长程排斥及层间吸引相互竞争，层间束缚究竟会将偶极或 Wigner 晶体直接融化为配对超流，还是稳定出兼具晶格密度调制与四聚体/激子相干的新奇配对超固相，抑或成核出多层自束缚量子液滴。平均场 Gross-Pitaevskii 方程无法捕捉无单粒子凝聚的配对序与强晶格量子涨落，阻挫莫尔/三角跃迁（$t > 0$ 或谷磁通跃迁）阻断了蠕虫与世界线 QMC，而长程相互作用诱发的稠密长程纠缠亦严重限制了二维张量网络。
+
+> **FIG. S11. 长程偶极与莫尔激子双层几何示意。** 间距为亚 50 纳米尺度 $d$、偶极矩反平行排列（或带相反电荷）的两层平行二维晶格，兼具层内长程排斥 $+V_{\mathrm{intra}}(r) > 0$ 与跨层吸引 $-V_{\mathrm{inter}}(r) < 0$。
+
+直接从图 S11 所示的实验微观双层哈密顿量出发，
+
+$$
+\hat H_{\mathrm{bilayer}}
+    = t \sum_{\langle ij \rangle} \left(\hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\right)
+    + \frac{1}{2}\sum_{i,j} V_{\mathrm{intra},ij}\left(\hat n_{a,i}\hat n_{a,j} + \hat n_{b,i}\hat n_{b,j}\right)
+    - \sum_{i,j} V_{\mathrm{inter},ij}\,\hat n_{a,i}\hat n_{b,j}, \tag{S33}
+$$
+
+将两层密度改写为相对密度（$\hat n_{a,i} - \hat n_{b,i}$）与总密度（$\hat n_{a,i} + \hat n_{b,i}$）通道，即可把相互作用恒等变换为
+
+$$
+\hat H_{\mathrm{LR}}
+    = \frac{1}{2}\sum_{i,j} V^{(-)}_{ij}\left(\hat n_{a,i} - \hat n_{b,i}\right)\left(\hat n_{a,j} - \hat n_{b,j}\right)
+    - \frac{1}{2}\sum_{i,j} V^{(+)}_{ij}\left(\hat n_{a,i} + \hat n_{b,i}\right)\left(\hat n_{a,j} + \hat n_{b,j}\right), \tag{S34}
+$$
+
+其中 $V^{(-)}_{ij} = \frac{1}{2}(V_{\mathrm{intra},ij} + V_{\mathrm{inter},ij})$，$V^{(+)}_{ij} = \frac{1}{2}(V_{\mathrm{inter},ij} - V_{\mathrm{intra},ij})$。只要布里渊区内傅里叶分量满足 $V^{(-)}(\boldsymbol{q}) \ge 0$ 与 $V^{(+)}(\boldsymbol{q}) \ge 0$——包括反平行偶极 $1/r^3$ 与异号电荷 $1/r$ 体系满足的对称区间 $V_{\mathrm{inter}}(\boldsymbol{q}) \ge V_{\mathrm{intra}}(\boldsymbol{q}) \ge 0$——在动量空间对角化相互作用核即可将式 (S34) 直接归入无符号锥式 (S26)，适用于任意阻挫晶格与任意层填充密度。
+
+### V.D. 关联配对跃迁与阻挫反铁磁赝自旋 XY 磁体
+
+当双组分玻色子占据非二分的三角或笼目晶格时，非对角跨组分赝自旋交换 $+J_{\mathrm{ex}}(\hat S_i^+ \hat S_j^- + \hat S_i^- \hat S_j^+)$（$\hat S_i^+ \equiv \hat a_i^\dagger \hat b_i$，$J_{\mathrm{ex}} > 0$）与相干键配对协同跃迁 $-J_{\mathrm{pair}}(\hat a_i^\dagger \hat b_i^\dagger \hat a_j \hat b_j + \mathrm{h.c.})$ 展开直接竞争 [图 S12]。在这一赝自旋与超流耦合的阻挫舞台上，几何阻挫究竟能否稳定出 $120^\circ$ 手性赝自旋序、残余向列/手性态或非常规连续超流-配对超流量子相变，一直是重要的理论课题；然而反铁磁 XY 交换 $J_{\mathrm{ex}} > 0$ 在每个三格点三角回路上都违背 Marshall 符号法则［$(-J_{\mathrm{ex}})^3 < 0$］，在世界线与 SSE QMC 中立即引发符号问题。
+
+> **FIG. S12. 非二分三角晶格上的关联非对角键相互作用。** (a) 驱动局域 $ab$ 对整体跨键移动的相干键配对协同跃迁 $-J_{\mathrm{pair}}(\hat a_i^\dagger \hat b_i^\dagger \hat a_j \hat b_j + \mathrm{h.c.})$。(b) 使三格点闭合回路受挫的反铁磁跨味赝自旋 XY 交换 $+J_{\mathrm{ex}}(\hat S_i^+ \hat S_j^- + \hat S_i^- \hat S_j^+)$（$J_{\mathrm{ex}} > 0$）。
+
+利用式 (S30) 的键跃迁算符 $\hat K_{\sigma,ij}$（$\Theta \hat K_{a,ij}\Theta^{-1} = +\hat K_{b,ij}$）与键流算符 $\hat J_{\sigma,ij}$（$\Theta \hat J_{a,ij}\Theta^{-1} = -\hat J_{b,ij}$），伙伴恒等式 (S28) 保证 $+g\,\hat J_{a,ij}\hat J_{b,ij}$（$g \ge 0$）与 $-g'\,\hat K_{a,ij}\hat K_{b,ij}$（$g' \ge 0$）各自独立无符号问题：
+
+$$
+\begin{aligned}
+    \hat H_{\mathrm{bond},ij}
+    ={}& \frac{g}{4}\Bigl[\bigl(\hat J_{a,ij}+\hat J_{b,ij}\bigr)^2 - \bigl(\hat J_{a,ij}-\hat J_{b,ij}\bigr)^2\Bigr]
+       + \frac{g'}{4}\Bigl[\bigl(\hat K_{a,ij}-\hat K_{b,ij}\bigr)^2 - \bigl(\hat K_{a,ij}+\hat K_{b,ij}\bigr)^2\Bigr] \\
+    ={}& (g - g')\left(\hat S_i^+ \hat S_j^- + \hat S_i^- \hat S_j^+\right)
+       - (g + g')\left(\hat a_i^\dagger \hat b_i^\dagger \hat a_j \hat b_j + \mathrm{h.c.}\right)
+       \qquad (g \ge 0,\; g' \ge 0).
+\end{aligned} \tag{S35}
+$$
+
+取 $g = g' = J_{\mathrm{pair}}/2 > 0$ 给出纯键配对协同跃迁 $-J_{\mathrm{pair}}(\hat a_i^\dagger \hat b_i^\dagger \hat a_j \hat b_j + \mathrm{h.c.})$；取 $g > g' \ge 0$（例如 $g = J_{\mathrm{ex}} > 0, g' = 0$）则在任意三角、笼目或三维非二分晶格上实现伴随无阻挫配对跃迁的阻挫反铁磁赝自旋 XY 交换 $+J_{\mathrm{ex}}(\hat S_i^+ \hat S_j^- + \hat S_i^- \hat S_j^+)$，还可与式 (S34) 中的反铁磁 Ising 相对密度排斥 $+J_z (\hat n_{a,i}-\hat n_{b,i})(\hat n_{a,j}-\hat n_{b,j})$（$J_z \ge 0$）自由组合。
+
+### V.E. 三维阻挫烧绿石与超笼目平带玻色物态
+
+将几何平带阻挫从二维拓展至三维空间——进入共顶点四面体构成的烧绿石（pyrochlore）晶格（$N = 4L^3$）与共顶点三角形构成的超笼目（hyperkagome）晶格（$N = 12L^3$）——直指现代多体计算物理最突出的盲区之一 [114, 150]。在阻挫跃迁 $t > 0$ 下，三维四面体网络上的相消干涉将最低单玻色子能带在整个三维布里渊区内压平，支撑起围绕六格点环路的紧致局域本征态，其向外跃迁在平面内顶点与平面外三维四面体顶角上同时精确相消 [图 S13]。在三维空间中，量子涨落与虚配对协同跃迁究竟能否稳定出三维平带配对超流、触发受动能阻挫锁定的六格点四面体环坍缩，抑或孕育非常规的三维平带量子临界现象，迄今几乎是一片无偏数值空白：三维面积律纠缠按 $S_{\mathrm{ent}} \propto L^2$ 增长（迫使张量网络键维数按 $e^{c L^2}$ 指数发散），精确对角化仅能触及单个 $2\times 2\times 2$ 烧绿石超胞（$32$ 个格点），而世界线与 SSE QMC 在每个四面体的每个三角形面上都会遭遇符号问题。
+
+> **FIG. S13. 三维烧绿石晶格平带阻挫与紧致局域六边形环。** 三维烧绿石晶格（$t > 0$）中六个上下交替排布的共顶点正四面体围绕一个振幅按 $(+,-,+,-,+,-)$ 交替的六格点平带本征态（$\varepsilon_{\mathrm{flat}} = -2t$），其向外跃迁振幅在所有共享的平面内顶点与三维平面外四面体顶角（空心圆）上均严格相消 $(+1)+(-1)=0$。
+
+由于定理 1 在任意空间维度下成立，且凝聚态闭合性完全不受纠缠截面限制，BPQMC 能够以与二维同等简洁的方式模拟三维烧绿石与超笼目晶格：在稀疏近邻跃迁下沿 $N = 4L^3$ 个格点推进单粒子轨道矢量，每次扫描仅需 $O(N_\tau N)$ 次运算。线性尺寸 $L = 10$ 至 $16$（$N = 4000$ 至 $16\,384$ 个三维阻挫烧绿石格点）的体系由此直接纳入无符号基态投影的射程，开启了三维阻挫玻色物质的全新探索疆域。
