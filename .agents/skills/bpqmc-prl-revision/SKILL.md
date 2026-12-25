@@ -30,30 +30,39 @@ skill and repository `AGENTS.md` when drafting, auditing, or revising `main.tex`
    Before drafting or expanding citations, drop preconceived templates and
    close-read both prior papers and landmark *Science* / *Nature* / *PRL* /
    *PRX* classics sentence by sentence. Never assume readers know an
-   unpublished sibling paper, never put narrow internal complexity comparisons,
-   self-coined method jargon, small-system ED benchmarks, or raw lattice sizes
-   in the Abstract, and never write prose to appease prompt checklists.
-   Whenever user feedback flags a flaw in one spot, sweep and fix the entire
-   defect class across `main.tex`, `SM.tex`, and captions.
-2. **PRL billboard equation discipline & welcoming headings:**
+   unpublished sibling paper, and never disparage or undercut our unpublished
+   `BAFQMC` manuscript (frame finite-$T$ BAFQMC and zero-$T$ BPQMC as
+   complementary pillars). Keep the Abstract strictly formula-free and the
+   Introduction virtually formula-free; never put narrow internal complexity
+   comparisons, self-coined method jargon, small-system ED benchmarks, or raw
+   lattice sizes in the Abstract, and never write prose to appease prompt
+   checklists. Whenever user feedback flags a flaw in one spot, sweep and fix
+   the entire defect class across `main.tex`, `SM.tex`, and captions.
+2. **PRL billboard equation discipline, inline-math restraint, & welcoming headings:**
    Craft a bold, concise, caveat-free title. Keep `\runinsection{...}` headings
-   welcoming and free of unintroduced jargon. Treat displayed equations in
-   `main.tex` as visual billboards (~2–4 landmark equations per core method
-   section), moving routine ratios, intermediate algebra, and negative or
-   non-working detours out of `main.tex` into `SM.tex`.
+   welcoming, free of unintroduced jargon, and short enough to avoid column
+   overflow. Treat displayed equations in `main.tex` as visual billboards
+   (~2–4 landmark equations per core method section; 5 iconic equations across
+   the Letter) **without flattening removed equations into dense inline-math
+   walls**—describe HS decoupling, fast updates, Bogoliubov balance, and
+   observable definitions concisely in prose and point to `SM.tex` for full
+   algebra. Move negative or non-working detours out of `main.tex` into
+   `SM.tex`.
 3. **Computational-physics curation, lecture-note SM & outlier hygiene:**
    Distill clear physical insight from raw QMC outputs: keep messy
    exploratory checks and heterogeneous regression fits strictly inside
    `note/` and `research/local/`, audit grids for isolated unconverged
-   single-pixel MC glitch artifacts (rerunning cleanly on HPC or
-   omitting/masking isolated glitches), and never present plots whose small
-   $L$, parameter mismatch, or `abs(...)` log-scale noise floor visually
-   contradicts the text's claim. Write `SM.tex` with generous explanatory
-   prose connecting every derivation step in exact `main.tex` notation (never
-   a cramped equation wall), equip `SM.tex` with rich supporting data figures
-   (`Fig. S1` = `benchmark.pdf`, `Fig. S2`, ...) for ED benchmarks and scaling
-   checks, delete pointless tables that echo equations or dump raw regression
-   logs, and use compact APS parenthetical uncertainties (`0.169(2)`).
+   single-pixel MC glitch artifacts (never narrating them as physical signals,
+   never punching glaring pure-white masked holes or drawing target reticles
+   on dark heatmaps; keep honest raw heatmaps or schedule clean HPC reruns),
+   and never present plots whose small $L$, parameter mismatch, or `abs(...)`
+   log-scale noise floor visually contradicts the text's claim. Write `SM.tex`
+   with generous explanatory prose connecting every derivation step in exact
+   `main.tex` notation (never a cramped equation wall), equip `SM.tex` with
+   rich supporting data figures (`Fig. S1` = `benchmark.pdf`, `Fig. S2`, ...)
+   for ED benchmarks and scaling checks, delete pointless tables that echo
+   equations or dump raw regression logs, and use compact APS parenthetical
+   uncertainties (`0.169(2)`).
 4. **PRL figure-slot discipline, phase-diagram unification & visual iron laws:**
    Never force a formula-crammed cartoon algorithm schematic as Fig. 1 when
    clean prose plus billboard equations are clearer; prefer authentic QMC data
@@ -80,10 +89,12 @@ skill and repository `AGENTS.md` when drafting, auditing, or revising `main.tex`
    `\trans`, `\Tr`, `\diag`, `\avg`, `\Eq`, `\Fig`).
 6. **Clean-baseline, `review-r*`, & 1-to-1 bilingual review loop:**
    Run LaTeX builds (`build-manuscript`, `count-prl-words`, `build-diffs`)
-   sequentially. Generate clean-baseline mirrors (`sync-review.py --clean`,
+   sequentially and visually inspect compiled `pdf/main.pdf` pages alongside
+   figure PNGs. Generate clean-baseline mirrors (`sync-review.py --clean`,
    or automatic when `--base none` / no prior baseline exists), tag settled
    rounds on `main` (`review-r1`, `review-r2`, ...; sorted numerically
    descending by `default_base_ref()`), and keep 1-to-1 Chinese mirrors
-   (`review/main_zh.md`, `review/SM_zh.md`) verified via
+   (`review/main_zh.md`, `review/SM_zh.md`) with exact author names
+   (`余荫铠`, `魏忠超`, `李自翔`), verified via
    `python scripts/sync-review.py --check-zh` with KaTeX validation and LF
    line endings.

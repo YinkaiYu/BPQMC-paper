@@ -5,20 +5,21 @@
 [BPQMC software](https://github.com/YinkaiYu/BPQMC) ·
 [Related BAFQMC preprint](https://arxiv.org/abs/2610.31541)
 
-Unbiased zero-temperature simulations of frustrated interacting bosons face an
-exponential sign problem in world-line representations and steep algorithmic
-scaling in auxiliary-field methods. This work formulates sign-problem-free
-bosonic projector quantum Monte Carlo (BPQMC) at fixed particle number using
-rank-1 and rank-2 product trial wave functions, reducing per-sweep matrix
-operations to $O(N_{\tau} N^{2})$ vector propagation and proving that
-time-reversal symmetry with $\Theta^{2} = +I$ guarantees strictly non-negative
-configuration weights, including general cross-flavor couplings governed by
-bosonic permanents. Applying BPQMC to two-flavor frustrated Bose-Hubbard
-models on the triangular lattice (up to $60 \times 60$ sites) and the kagome
-lattice (up to $36 \times 36 \times 3$ sites) uncovers compressible self-bound
-superfluid droplets with universal power-law scaling on the triangular lattice
-and a transition from charge-$4e$-like pair superfluidity to flat-band
-hexagonal and single-site collapse on the kagome lattice.
+Unbiased zero-temperature simulation of strongly interacting frustrated bosons
+stands as a fundamental challenge in quantum many-body physics. This work
+establishes a sign-problem-free bosonic projector quantum Monte Carlo (BPQMC)
+framework at fixed particle number using product trial condensates that remain
+closed under one-body imaginary-time evolution, reducing many-boson overlaps,
+equal-time observables, and local updates to single-particle vector operations
+at $O(N_{\tau} N^{2})$ sweep cost. We prove that time-reversal symmetry with
+$\Theta^{2} = +I$ guarantees strictly non-negative configuration weights,
+including general cross-flavor couplings governed by bosonic permanents.
+Applying BPQMC to frustrated two-flavor Bose-Hubbard models on triangular
+lattices (up to $60 \times 60$ sites) and kagome lattices (up to
+$48 \times 48 \times 3$ sites) reveals compressible self-bound superfluid
+droplets obeying universal $N_{\mathrm{tot}}^{1/6}$ size scaling on the
+triangular lattice alongside flat-band hexagonal collapse competing with
+charge-$4e$-like pair superfluidity on the kagome lattice.
 
 This repository contains the PRL manuscript and Supplemental Material,
 publication figures, research notes and data inventories, and self-contained

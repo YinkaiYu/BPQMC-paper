@@ -172,25 +172,19 @@ def draw_triangular(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     ax_a.text(1.4, 24.0, "Superfluid Droplet", color="white", fontsize=7.1, fontweight="bold", ha="center", va="center")
     ax_a.text(2.4, 0.040, "Uniform SF", color="white", fontsize=7.2, fontweight="bold", ha="center", va="center")
 
-    # (b) L=36 n=2 U1-|U2|/U1 (mask isolated unconverged pixel (0.5, 5.0); no dashed contour)
+    # (b) L=36 n=2 U1-|U2|/U1 (honest raw heatmap; no contour lines or artificial holes)
     u1_b = t_n2["U1_list"]
     r_all = t_n2["abs_U2_over_U1_list"]
     mask_pos = r_all > 0
     r_pos = r_all[mask_pos]
     rsf_b = np.clip(t_n2["RtKSF_data"][mask_pos, :].T, 0.0, 1.0)
-    i_u_tri = int(np.argmin(np.abs(u1_b - 5.0)))
-    i_r_tri = int(np.argmin(np.abs(r_pos - 0.5)))
-    rsf_b_masked = np.ma.array(rsf_b, mask=np.zeros_like(rsf_b, dtype=bool))
-    rsf_b_masked.mask[i_u_tri, i_r_tri] = True
-    cmap_tri = plt.get_cmap("RdYlBu").copy()
-    cmap_tri.set_bad(color="#F8FAFC")
-    im_pd = ax_b.pcolormesh(_cell_edges(r_pos), _cell_edges(u1_b), rsf_b_masked,
-                            cmap=cmap_tri, vmin=0.0, vmax=1.0, shading="flat")
+    im_pd = ax_b.pcolormesh(_cell_edges(r_pos), _cell_edges(u1_b), rsf_b,
+                            cmap="RdYlBu", vmin=0.0, vmax=1.0, shading="flat")
     _clean_log_axes(ax_b, xlog=True, ylog=True)
     ax_b.set_xlabel(r"$|U_2| / U_1$")
     ax_b.set_ylabel(r"$U_1 / t$")
     _panel_tag(ax_b, "(b)", x=-0.19, y=1.0)
-    ax_b.text(0.055, 2.2, "Superfluid\nDroplet", color="white", fontsize=7.1, fontweight="bold", ha="center", va="center")
+    ax_b.text(0.048, 2.1, "Superfluid\nDroplet", color="white", fontsize=7.1, fontweight="bold", ha="center", va="center")
     ax_b.text(0.0052, 0.020, "Uniform SF", color="white", fontsize=7.2, fontweight="bold", ha="center", va="center")
 
     cb_top = fig.colorbar(im_pd, cax=cax_top)
@@ -200,10 +194,10 @@ def draw_triangular(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
 
     # Bottom row: (c) 2D QMC Droplet density correlation <n_r n_0>/n^2, (d) radial C_SF(r), (e) scaling
     y_bot, h_bot = 0.11, 0.345
-    ax_c = fig.add_axes([0.095, y_bot, 0.185, h_bot])
-    cax_c = fig.add_axes([0.288, y_bot, 0.011, h_bot])
-    ax_d = fig.add_axes([0.415, y_bot, 0.225, h_bot])
-    ax_e = fig.add_axes([0.740, y_bot, 0.235, h_bot])
+    ax_c = fig.add_axes([0.090, y_bot, 0.182, h_bot])
+    cax_c = fig.add_axes([0.280, y_bot, 0.011, h_bot])
+    ax_d = fig.add_axes([0.440, y_bot, 0.212, h_bot])
+    ax_e = fig.add_axes([0.748, y_bot, 0.230, h_bot])
 
     a1 = np.array([2.0, 0.0])
     a2 = np.array([1.0, np.sqrt(3.0)])
@@ -228,7 +222,7 @@ def draw_triangular(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     ax_c.set_yticks([-12, 0, 12])
     ax_c.set_xlabel(r"$r_x / a$")
     ax_c.set_ylabel(r"$r_y / a$")
-    _panel_tag(ax_c, "(c)", x=-0.34, y=1.0)
+    _panel_tag(ax_c, "(c)", x=-0.35, y=1.0)
 
     cb_c = fig.colorbar(sc_dr, cax=cax_c)
     cb_c.set_label(r"$\langle \hat n_{\boldsymbol{r}} \hat n_{\boldsymbol{0}}\rangle/n^2$", fontsize=6.6, labelpad=1.5)
@@ -259,8 +253,8 @@ def draw_triangular(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     ax_d.set_ylim(2e-5, 2.5)
     ax_d.set_xlabel(r"Distance $r / a$")
     ax_d.set_ylabel(r"$C_{\mathrm{SF}}(r) / C_{\mathrm{SF}}(0)$")
-    _panel_tag(ax_d, "(d)", x=-0.30, y=1.0)
-    ax_d.legend(frameon=False, loc="lower left", fontsize=5.4, handlelength=1.1, labelspacing=0.16)
+    _panel_tag(ax_d, "(d)", x=-0.31, y=1.0)
+    ax_d.legend(frameon=False, loc="lower left", fontsize=5.6, handlelength=1.1, labelspacing=0.18)
     ax_d.grid(alpha=0.2, ls=":")
 
     # (e) Droplet scaling xi * U1^(1/6) vs N_tot
@@ -284,7 +278,7 @@ def draw_triangular(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
         ye_arr = np.array([p[2] * (u1_val ** (1.0 / 6.0)) for p in pts])
         if abs(u1_val - 50.0) < 1e-9:
             u50_ratios = list(y_arr / (N_arr ** (1.0 / 6.0)))
-        ax_e.errorbar(N_arr, y_arr, yerr=ye_arr, fmt=mk_map[u1_val], ms=2.2, mfc="white",
+        ax_e.errorbar(N_arr, y_arr, yerr=ye_arr, fmt=mk_map[u1_val], ms=2.3, mfc="white",
                       mew=0.65, color=palette[u1_val], lw=0.0, alpha=0.88,
                       label=f"$U_1={int(u1_val)}$")
 
@@ -297,11 +291,8 @@ def draw_triangular(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     ax_e.set_xlabel(r"Total boson number $N_{\mathrm{tot}}$")
     ax_e.set_ylabel(r"$\xi (U_1/t)^{1/6}$")
     _panel_tag(ax_e, "(e)", x=-0.27, y=1.0)
-    ax_e.legend(frameon=False, loc="upper left", fontsize=5.2, ncol=2,
-                columnspacing=0.35, handletextpad=0.2, borderpad=0.08)
-    ax_e.text(0.97, 0.05,
-              r"$U_1=50$: $\alpha=0.169(2)$" "\n" r"Joint: $\alpha=0.178(4),\,\beta=0.158(4)$",
-              transform=ax_e.transAxes, ha="right", va="bottom", fontsize=5.0, color="#1E293B")
+    ax_e.legend(frameon=False, loc="upper left", fontsize=5.6, ncol=2,
+                columnspacing=0.4, handletextpad=0.22, borderpad=0.1)
     ax_e.grid(alpha=0.2, ls=":")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -328,18 +319,12 @@ def draw_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     ax_b = fig.add_axes([0.555, y_top, 0.335, h_top])
     cax_ipr = fig.add_axes([0.903, y_top, 0.013, h_top])
 
-    # (a) L=12 U1-n IPR phase diagram at U2=0 (mask isolated high-n unconverged pixel (1e4, 0.5))
+    # (a) L=12 U1-n IPR phase diagram at U2=0 (honest raw heatmap; no artificial holes or contours)
     n_vals = 2.0 * k_pd["Nbos_list"] / (3.0 * (12.0 ** 2))
     u1_vals = k_pd["U1_list"]
     ipr_a = np.clip(k_pd["IPR_data"].T, 0.0, 1.0)
-    iu_khi = int(np.argmin(np.abs(u1_vals - 0.5)))
-    in_khi = int(np.argmin(np.abs(n_vals - 1.0e4)))
-    ipr_a_masked = np.ma.array(ipr_a, mask=np.zeros_like(ipr_a, dtype=bool))
-    ipr_a_masked.mask[iu_khi, in_khi] = True
-    cmap_kag = plt.get_cmap("inferno").copy()
-    cmap_kag.set_bad(color="#F8FAFC")
-    ax_a.pcolormesh(_cell_edges(n_vals), _cell_edges(u1_vals), ipr_a_masked,
-                    cmap=cmap_kag, norm=ipr_norm, shading="flat")
+    ax_a.pcolormesh(_cell_edges(n_vals), _cell_edges(u1_vals), ipr_a,
+                    cmap="inferno", norm=ipr_norm, shading="flat")
     n_edge_top = float(_cell_edges(n_vals)[-1])
     u1_edge_top = float(_cell_edges(u1_vals)[-1])
     stiff_patch = Rectangle(
@@ -353,32 +338,28 @@ def draw_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     ax_a.set_xlabel(r"Total filling $n = N_{\mathrm{tot}}/(3L^2)$")
     ax_a.set_ylabel(r"$U_1 / t$")
     _panel_tag(ax_a, "(a)", x=-0.19, y=1.0)
-    ax_a.text(14.0, 16.0, "Hexagonal Collapse", color="white", fontsize=6.8, fontweight="bold", ha="center", va="center")
-    ax_a.text(12.0, 0.00050, "Pair Superfluid (PSF)", color="white", fontsize=6.8, fontweight="bold", ha="center", va="center")
-    ax_a.text(3.2e4, 0.10, "PSF\n(high $n$)", color="white", fontsize=6.1, fontweight="bold", ha="center", va="center")
-    ax_a.text(3.2e4, 220.0, "Sampling\nstiffness", color="white", fontsize=5.8, fontweight="bold", ha="center", va="center",
+    ax_a.text(14.0, 22.0, "Hexagonal Collapse", color="white", fontsize=6.8, fontweight="bold", ha="center", va="center")
+    ax_a.text(12.0, 0.00048, "Pair Superfluid (PSF)", color="white", fontsize=6.8, fontweight="bold", ha="center", va="center")
+    ax_a.text(3.2e4, 0.075, "PSF\n(high $n$)", color="white", fontsize=6.1, fontweight="bold", ha="center", va="center")
+    ax_a.text(3.2e4, 300.0, "Sampling\nstiffness", color="white", fontsize=5.8, fontweight="bold", ha="center", va="center",
               bbox=dict(boxstyle="square,pad=0.14", fc="#1E293B", ec="none", alpha=0.75), zorder=5)
-    ax_a.text(0.062, 240.0, "Finite-$N$\ncluster", color="#1A202C", fontsize=5.8, fontweight="bold", ha="center", va="center")
+    ax_a.text(0.056, 360.0, "Finite-$N$\ncluster", color="#1A202C", fontsize=5.6, fontweight="bold", ha="center", va="center")
 
-    # (b) L=12 n=2 U1-|U2|/U1 IPR phase diagram (shared norm & colorbar; mask isolated (1.0, 0.1) glitch)
+    # (b) L=12 n=2 U1-|U2|/U1 IPR phase diagram (shared norm & colorbar; honest raw data, clean labels)
     u1_b = k_n2["U1_list"]
     r_all = k_n2["abs_U2_over_U1_list"]
     mask_pos = r_all > 0
     r_pos = r_all[mask_pos]
     ipr_b = np.clip(k_n2["IPR_data"][mask_pos, :].T, 0.0, 1.0)
-    i_u_kag = int(np.argmin(np.abs(u1_b - 0.1)))
-    i_r_kag = int(np.argmin(np.abs(r_pos - 1.0)))
-    ipr_b_masked = np.ma.array(ipr_b, mask=np.zeros_like(ipr_b, dtype=bool))
-    ipr_b_masked.mask[i_u_kag, i_r_kag] = True
-    im_ipr = ax_b.pcolormesh(_cell_edges(r_pos), _cell_edges(u1_b), ipr_b_masked,
-                             cmap=cmap_kag, norm=ipr_norm, shading="flat")
+    im_ipr = ax_b.pcolormesh(_cell_edges(r_pos), _cell_edges(u1_b), ipr_b,
+                             cmap="inferno", norm=ipr_norm, shading="flat")
     _clean_log_axes(ax_b, xlog=True, ylog=True)
     ax_b.set_xlabel(r"$|U_2| / U_1$")
     ax_b.set_ylabel(r"$U_1 / t$")
     _panel_tag(ax_b, "(b)", x=-0.19, y=1.0)
-    ax_b.text(0.0085, 0.00048, "Pair Superfluid (PSF)", color="white", fontsize=6.8, fontweight="bold", ha="center", va="center")
-    ax_b.text(0.015, 0.024, "Hexagonal\nCollapse", color="white", fontsize=6.8, fontweight="bold", ha="center", va="center")
-    ax_b.text(1.7, 0.020, "Single-Site\nCollapse", color="#1A202C", fontsize=6.8, fontweight="bold", ha="center", va="center")
+    ax_b.text(0.0062, 0.00038, "Pair Superfluid\n(PSF)", color="white", fontsize=6.5, fontweight="bold", ha="center", va="center")
+    ax_b.text(0.0065, 0.032, "Hexagonal\nCollapse", color="white", fontsize=6.7, fontweight="bold", ha="center", va="center")
+    ax_b.text(1.75, 0.017, "Single-Site\nCollapse", color="#1A202C", fontsize=6.7, fontweight="bold", ha="center", va="center")
 
     cb_ipr = fig.colorbar(im_ipr, cax=cax_ipr)
     cb_ipr.set_label(r"$\mathrm{IPR}$", fontsize=7.2)
@@ -448,27 +429,29 @@ def draw_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
                       label=f"$L={int(L_val)}$")
     ax_e.axhline(0.5, color="#64748B", lw=0.75, ls="--")
     _clean_log_axes(ax_e, xlog=True, ylog=False)
+    ax_e.set_xlim(7.5e-4, 2.2e-1)
     ax_e.set_ylim(-0.04, 1.06)
     ax_e.set_xlabel(r"$U_1 / t$")
     ax_e.set_ylabel(r"$R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$")
     _panel_tag(ax_e, "(e)", x=-0.22, y=1.0)
-    ax_e.legend(frameon=False, loc="lower left", fontsize=5.3, ncol=2,
-                columnspacing=0.4, handlelength=1.0, labelspacing=0.16)
+    ax_e.legend(frameon=False, loc="lower left", fontsize=5.2, ncol=2,
+                columnspacing=0.35, handlelength=0.95, labelspacing=0.14)
     ax_e.grid(alpha=0.2, ls=":")
 
-    ins_e = ax_e.inset_axes([0.52, 0.52, 0.44, 0.42])
+    ins_e = ax_e.inset_axes([0.62, 0.61, 0.35, 0.35], facecolor="white")
+    ins_e.patch.set_alpha(0.96)
     ins_e.errorbar(k_hi1["L_list"], k_hi1["RtPSF_data"][0], yerr=k_hi1["RtPSF_err"][0],
-                   fmt="o-", ms=2.0, lw=0.8, color="#0F766E", mfc="white",
+                   fmt="o-", ms=1.8, lw=0.8, color="#0F766E", mfc="white",
                    label=r"$U_1\!=\!0.1, n\!=\!2\!\times\!10^4$")
     ins_e.errorbar(k_hi2["L_list"], k_hi2["RtPSF_data"][0], yerr=k_hi2["RtPSF_err"][0],
-                   fmt="s--", ms=1.9, lw=0.8, color="#B45309", mfc="white",
+                   fmt="s--", ms=1.7, lw=0.8, color="#B45309", mfc="white",
                    label=r"$U_1\!=\!1, n\!=\!2\!\times\!10^3$")
     ins_e.set_ylim(-0.04, 1.06)
     ins_e.set_xticks([12, 24, 36, 48])
     ins_e.set_yticks([0.0, 0.5, 1.0])
-    ins_e.tick_params(labelsize=5.0, pad=1.0)
-    ins_e.set_xlabel(r"$L$", fontsize=5.2, labelpad=0.5)
-    ins_e.legend(frameon=False, loc="lower right", fontsize=4.6, handlelength=0.95, labelspacing=0.12)
+    ins_e.tick_params(labelsize=4.7, pad=1.2)
+    ins_e.set_xlabel(r"$L$", fontsize=5.0, labelpad=1.0)
+    ins_e.legend(frameon=False, loc="lower right", fontsize=4.2, handlelength=0.85, labelspacing=0.08)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, metadata={"CreationDate": None, "ModDate": None})
@@ -480,18 +463,19 @@ def draw_kagome_collapse(data_dir: pathlib.Path, out_path: pathlib.Path) -> None
     _apply_style()
     kc = np.load(data_dir / "kagome" / "kag_corr_snapshots.npz")
 
-    fig = plt.figure(figsize=(7.05, 2.25))
-    ax_a = fig.add_axes([0.035, 0.14, 0.235, 0.78])
-    ax_b = fig.add_axes([0.335, 0.18, 0.235, 0.73])
-    cax_b = fig.add_axes([0.578, 0.18, 0.011, 0.73])
-    ax_c = fig.add_axes([0.740, 0.18, 0.240, 0.73])
+    fig = plt.figure(figsize=(7.05, 2.32))
+    y_row, h_row = 0.18, 0.74
+    ax_a = fig.add_axes([0.038, y_row, 0.244, h_row])
+    ax_b = fig.add_axes([0.338, y_row, 0.280, h_row])
+    cax_b = fig.add_axes([0.625, y_row, 0.011, h_row])
+    ax_c = fig.add_axes([0.752, y_row, 0.230, h_row])
 
-    # (a) Clean hexagonal CLS (+,-,+,-,+,-) destructive-interference mechanism (zero text cards!)
-    ax_a.set_xlim(-2.35, 2.35)
-    ax_a.set_ylim(-2.15, 2.15)
+    # (a) Clean hexagonal CLS (+,-,+,-,+,-) destructive-interference mechanism (signs inside spheres!)
+    ax_a.set_xlim(-2.25, 2.25)
+    ax_a.set_ylim(-2.25, 2.25)
     ax_a.set_aspect("equal")
     ax_a.axis("off")
-    _panel_tag(ax_a, "(a)", x=-0.02, y=1.0)
+    _panel_tag(ax_a, "(a)", x=-0.04, y=1.0)
 
     ang = np.linspace(0, 2 * np.pi, 7)[:-1]
     hx, hy = np.cos(ang), np.sin(ang)
@@ -503,33 +487,33 @@ def draw_kagome_collapse(data_dir: pathlib.Path, out_path: pathlib.Path) -> None
         tips.append((tx, ty))
         ax_a.plot([hx[k], tx, hx[k2]], [hy[k], ty, hy[k2]], color="#CBD5E1", lw=0.95, zorder=1)
         ax_a.add_patch(FancyArrowPatch(
-            (hx[k] * 0.92 + tx * 0.08, hy[k] * 0.92 + ty * 0.08),
-            (hx[k] * 0.35 + tx * 0.65, hy[k] * 0.35 + ty * 0.65),
+            (hx[k] * 0.88 + tx * 0.12, hy[k] * 0.88 + ty * 0.12),
+            (hx[k] * 0.34 + tx * 0.66, hy[k] * 0.34 + ty * 0.66),
             arrowstyle="-|>,head_length=2.8,head_width=1.6",
             color="#64748B", lw=0.7, alpha=0.8, zorder=2,
         ))
         ax_a.add_patch(FancyArrowPatch(
-            (hx[k2] * 0.92 + tx * 0.08, hy[k2] * 0.92 + ty * 0.08),
-            (hx[k2] * 0.35 + tx * 0.65, hy[k2] * 0.35 + ty * 0.65),
+            (hx[k2] * 0.88 + tx * 0.12, hy[k2] * 0.88 + ty * 0.12),
+            (hx[k2] * 0.34 + tx * 0.66, hy[k2] * 0.34 + ty * 0.66),
             arrowstyle="-|>,head_length=2.8,head_width=1.6",
             color="#64748B", lw=0.7, alpha=0.8, zorder=2,
         ))
-    ax_a.plot(np.append(hx, hx[0]), np.append(hy, hy[0]), color="#334155", lw=1.3, zorder=2)
+    ax_a.plot(np.append(hx, hx[0]), np.append(hy, hy[0]), color="#334155", lw=1.35, zorder=2)
 
     for k in range(6):
         if k % 2 == 0:
-            _draw_sphere(ax_a, hx[k], hy[k], 0.21, "#60A5FA", "#1D4ED8", zorder=4)
-            ax_a.text(hx[k] * 0.63, hy[k] * 0.63, "+", fontsize=8.0, fontweight="bold",
-                      color="#1D4ED8", ha="center", va="center", zorder=5)
+            _draw_sphere(ax_a, hx[k], hy[k], 0.25, "#3B82F6", "#1D4ED8", zorder=4)
+            ax_a.text(hx[k], hy[k], "+", fontsize=8.4, fontweight="bold",
+                      color="white", ha="center", va="center", zorder=6)
         else:
-            _draw_sphere(ax_a, hx[k], hy[k], 0.21, "#FCA5A5", "#B91C1C", zorder=4)
-            ax_a.text(hx[k] * 0.63, hy[k] * 0.63, "$-$", fontsize=8.0, fontweight="bold",
-                      color="#B91C1C", ha="center", va="center", zorder=5)
+            _draw_sphere(ax_a, hx[k], hy[k], 0.25, "#EF4444", "#B91C1C", zorder=4)
+            ax_a.text(hx[k], hy[k], "$-$", fontsize=8.4, fontweight="bold",
+                      color="white", ha="center", va="center", zorder=6)
     for tx, ty in tips:
         ax_a.add_patch(Circle((tx, ty), 0.11, facecolor="white", edgecolor="#64748B", lw=0.8, zorder=4))
     ax_a.text(0.0, 0.0, r"$|\psi_{\mathrm{hex}}\rangle$" "\n" r"$\varepsilon_{\mathrm{flat}}=-2t$",
-              fontsize=6.6, color="#1E293B", ha="center", va="center", fontweight="bold")
-    ax_a.text(0.0, -2.02, r"$(+) + (-) = 0$ outside", fontsize=6.4, color="#475569", ha="center")
+              fontsize=6.3, color="#1E293B", ha="center", va="center", fontweight="bold")
+    ax_a.text(0.0, -2.12, r"$(+) + (-) = 0$ outside", fontsize=6.4, color="#475569", ha="center")
 
     # (b) REAL QMC 2D Hexagonal Collapse density correlation on exact kagome sublattices
     a1 = np.array([2.0, 0.0])
@@ -567,13 +551,13 @@ def draw_kagome_collapse(data_dir: pathlib.Path, out_path: pathlib.Path) -> None
     sc_h = ax_b.scatter(all_x, all_y, c=all_v, cmap="YlOrRd", vmin=0.0, vmax=76.0,
                         s=32.0, edgecolors="#475569", linewidths=0.45, zorder=3)
     ax_b.set_aspect("equal")
-    ax_b.set_xlim(-3.2, 3.2)
-    ax_b.set_ylim(-2.2, 2.2)
+    ax_b.set_xlim(-2.55, 2.55)
+    ax_b.set_ylim(-2.22, 2.22)
     ax_b.set_xticks([-2, 0, 2])
     ax_b.set_yticks([-2, 0, 2])
     ax_b.set_xlabel(r"$r_x$")
     ax_b.set_ylabel(r"$r_y$")
-    _panel_tag(ax_b, "(b)", x=-0.22, y=1.0)
+    _panel_tag(ax_b, "(b)", x=-0.19, y=1.0)
 
     cb_h = fig.colorbar(sc_h, cax=cax_b)
     cb_h.set_label(r"$\langle \hat n_{a,0} \hat n_{a,\boldsymbol{r}}\rangle$", fontsize=6.8, labelpad=1.5)
@@ -614,7 +598,7 @@ def draw_kagome_collapse(data_dir: pathlib.Path, out_path: pathlib.Path) -> None
 
     ax_c.axhline(0.0, color="#94A3B8", lw=0.65, ls=":")
     ax_c.set_xlim(0.5, 20.5)
-    ax_c.set_ylim(-0.08, 0.92)
+    ax_c.set_ylim(-0.12, 0.96)
     ax_c.set_xticks([0, 5, 10, 15, 20])
     ax_c.set_xlabel(r"Distance $r / a$")
     ax_c.set_ylabel("Norm. correlation")
@@ -878,8 +862,8 @@ def draw_sm_kagome(data_dir: pathlib.Path, out_path: pathlib.Path) -> None:
     ax.set_xlabel(r"$U_1 / t$")
     ax.set_ylabel(r"$R_{\mathrm{PSF}}(\boldsymbol{\Gamma})$")
     _panel_tag(ax, "(a)", x=-0.20, y=1.0)
-    ax.legend(frameon=False, loc="lower left", fontsize=5.8, ncol=2,
-              columnspacing=0.45, handlelength=1.1)
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.01, 0.02),
+              fontsize=5.3, ncol=1, handlelength=1.0, labelspacing=0.16)
     ax.grid(alpha=0.2, ls=":")
 
     # (b) Finite-N_b cluster crossover -> 1/6 hexagonal plateau -> high-n drop (L=12)
